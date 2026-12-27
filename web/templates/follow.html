@@ -3,266 +3,521 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#192525">
+  <meta name="theme-color" content="#0f151d">
   <title>小车控制台 · WHEELTEC C30D</title>
   <style>
     :root {
+      color-scheme: dark;
+      --page: #0b1016; --bar: #0f151d; --panel: #141c26; --raised: #1b2632; --inset: #0e151e;
+      --ink: #edf3f8; --muted: #a0afc0; --quiet: #8596ab; --line: #2a3644; --edge: #38495c;
+      --accent: #52e0bd; --solid: #54dfbc; --solid-ink: #082d26; --fill: #183b39;
+      --good: #62e1b5; --warn: #ffc074; --bad: #ff9695; --stop: #e04449; --blue: #85bbff;
+      --disabled: #202b37; --shadow: 0 3px 12px #00000012; --dock: 78px; --gap: 18px; --pad: 20px;
+      --numeric: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --surface: clamp(573px, calc(100svh - 186px), 778px);
+    }
+    :root[data-theme="light"] {
       color-scheme: light;
-      --page: #f1f3ee;
-      --paper: #fff;
-      --ink: #172724;
-      --muted: #58675f;
-      --line: #d5dcd3;
-      --deep: #192525;
-      --teal: #155647;
-      --lime: #c7f16f;
-      --good: #196344;
-      --warn: #835511;
-      --bad: #a53230;
-      --numeric: "IBM Plex Mono", Consolas, monospace;
+      --page: #eef2f5; --bar: #fff; --panel: #fff; --raised: #f0f4f7; --inset: #f3f6f8;
+      --ink: #152231; --muted: #4d6174; --quiet: #5b6c7e; --line: #dbe3e9; --edge: #bfd0db;
+      --accent: #006c5c; --solid: #087b68; --solid-ink: white; --fill: #e1f4ee;
+      --good: #007153; --warn: #9c5404; --bad: #bc3039; --blue: #2765b0; --disabled: #edf1f4;
+      --shadow: 0 3px 12px #27384607;
     }
-    *, *::before, *::after { box-sizing: border-box; }
+    * { box-sizing: border-box; }
     [hidden] { display: none !important; }
-    body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 "Inter", "Microsoft YaHei", system-ui, sans-serif; }
-    h1, h2, h3, p, dl, dd { margin: 0; }
+    html { scroll-padding-block: 16px calc(var(--dock) + 22px + env(safe-area-inset-bottom)); }
+    body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.5 Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+    h1,h2,h3,p,dl,dd { margin: 0; }
+    h2 { font-size: 17px; line-height: 1.4; font-weight: 650; }
     button, input, select, textarea { font: inherit; }
-    button, summary, select { cursor: pointer; }
-    button, select, textarea, input[type="password"] { border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--paper); }
-    button { font-size: 14px; font-weight: 650; min-height: 42px; padding: 8px 13px; }
-    button:hover:enabled { border-color: var(--teal); }
-    button:disabled, select:disabled { cursor: default; color: #69736c; background: #eef1ec; border-color: #dce1da; }
-    :focus-visible { outline: 3px solid #16846a; outline-offset: 3px; }
-    .wrap { width: min(1456px, 100%); margin-inline: auto; padding-inline: clamp(16px, 3.8vw, 64px); }
-    .mast { color: #f4f7ed; background: var(--deep); border-bottom: 3px solid #afd96b; }
-    .mast-inner, .brand, .connection-group, .signals, .heading-row, .card-head, .head-meta, .stream-info,
-    .stream-id, .task-field, .control-footer, .device-row { display: flex; align-items: center; }
-    .mast-inner { min-height: 59px; justify-content: space-between; gap: 12px; }
-    .brand { gap: 11px; }
-    .brand-mark { display: inline-block; width: 28px; height: 24px; color: var(--lime); transform: skewX(-14deg); background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 9px); clip-path: polygon(0 0,100% 0,100% 75%,65% 100%,0 100%); }
-    .brand strong { font: 800 clamp(16px, 2vw, 21px)/1 "Inter", Arial, sans-serif; letter-spacing: .06em; }
-    .product { color: #b4c3b8; font: 14px/1 var(--numeric); border-left: 1px solid #51615c; padding-left: 12px; }
-    .connection-group { gap: 18px; font-size: 13px; }
-    .signal { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+    button, select, summary, input[type=checkbox] { cursor: pointer; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    button, select, textarea, input[type=password] { color: var(--ink); border: 1px solid var(--edge); background: var(--inset); border-radius: 9px; }
+    button, .btn { display: inline-flex; justify-content: center; align-items: center; gap: 7px; min-height: 42px; padding: 8px 13px; font-weight: 600; background: var(--raised); text-decoration: none; transition: background-color .14s, color .14s, border-color .14s; }
+    button:hover:enabled, .btn:hover { border-color: var(--accent); color: var(--accent); }
+    button:active:enabled { filter: brightness(.93); }
+    button:disabled, select:disabled { cursor: not-allowed; color: var(--quiet); background: var(--disabled); border-color: var(--line); }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+    ::placeholder { color: var(--quiet); }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; flex: none; }
+    .icons { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .wrap { width: min(1632px,100%); margin-inline: auto; padding-inline: clamp(16px, 3.1vw, 56px); }
+    .row, .brand, .nav, .top, .link, .status-set, .battery, .connection-group, .card-head, .head-tools, .control-footer, .task-field, .actions, .session, .device-row, .stream-info, .badge, .signal, .readout, .switch, .history-row { display: flex; align-items: center; }
+    .row, .link, .card-head h2, .head-tools, .badge, .actions, .signal, .session, .switch { gap: 8px; }
+    .top, .card-head, .control-footer, .task-field, .device-row, .stream-info, .readout, .switch { justify-content: space-between; }
+    .mast { background: var(--bar); border-bottom: 1px solid var(--line); }
+    .top { min-height: 68px; gap: clamp(14px, 2.6vw, 44px); }
+    .brand { gap: 10px; font-size: 19px; font-family: "Segoe UI", Arial, sans-serif; font-weight: 800; letter-spacing: .035em; line-height: 1; }
+    .brand svg { width: 36px; color: var(--accent); }
+    .brand small { color: var(--muted); font: bold 12px/1 var(--numeric); border: 1px solid var(--edge); padding: 5px 7px; border-radius: 6px; }
+    .nav { align-self: stretch; margin-right: auto; gap: clamp(4px, 1.2vw, 20px); }
+    .nav a { height: 100%; color: var(--muted); font-weight: 550; text-decoration: none; padding-inline: 8px; position: relative; white-space: nowrap; }
+    .nav a:hover, .nav [aria-current] { color: var(--accent); }
+    .nav [aria-current]::after { content: ""; position: absolute; bottom: -1px; height: 3px; background: currentColor; inset-inline: 2px; border-radius: 4px 4px 0 0; }
+    .connection-group { gap: 18px; color: var(--muted); white-space: nowrap; font-size: 13px; }
+    .signal { color: var(--muted); font-size: 13px; white-space: nowrap; }
     .signal::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
-    .signal[data-tone="good"], [data-tone="good"] { color: var(--good); }
-    .signal[data-tone="warn"], [data-tone="warn"] { color: var(--warn); }
-    .signal[data-tone="bad"], [data-tone="bad"] { color: var(--bad); }
-    .mast .signal { color: #c3cfc7; }
-    .mast [data-tone="good"] { color: #c3e9a3; }
-    .mast [data-tone="warn"] { color: #ffce80; }
-    .mast [data-tone="bad"] { color: #ffaaaa; }
-    .battery { display: inline-flex; gap: 9px; align-items: center; font-variant-numeric: tabular-nums; }
-    .battery-icon { position: relative; display: flex; width: 21px; height: 11px; padding: 2px; border: 1px solid currentColor; border-radius: 3px; }
-    .battery-icon::after { content: ""; position: absolute; right: -4px; top: 2px; width: 2px; height: 5px; background: currentColor; }
-    .battery-fill { width: 0; background: currentColor; }
-    main { padding-block: 28px 40px; }
-    .heading-row { justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
-    h1 { font-size: clamp(28px, 3vw, 41px); line-height: 1.14; letter-spacing: -.045em; font-weight: 780; }
-    .signals { flex-wrap: wrap; gap: 8px 18px; }
-    .signals a { color: var(--teal); font-weight: 650; text-underline-offset: 3px; }
-    .dashboard { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(335px, 1fr); gap: 18px; align-items: start; }
-    .column { display: grid; min-width: 0; gap: 18px; }
-    .card { min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); overflow: hidden; }
-    .card-head { justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; padding: 17px 20px; }
-    h2 { font-size: 19px; line-height: 1.3; letter-spacing: -.035em; }
-    .head-meta { gap: 8px; color: var(--muted); font-size: 13px; }
-    .stream { background: var(--deep); color: #f2f6ed; border-color: #233431; }
-    .stream .card-head { padding-block: 13px; }
-    .stream .head-meta { color: #d4decf; }
-    .live-mark { display: inline-flex; align-items: center; gap: 7px; }
-    .live-mark::before { content: ""; width: 6px; height: 6px; border: 1px solid #839087; border-radius: 50%; }
-    .live-mark[data-live="true"]::before { background: var(--lime); border-color: var(--lime); }
-    .viewport { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 2.05; background-color: #101918; background-image: radial-gradient(#2b3633 1px, transparent 1px); background-size: 12px 12px; overflow: hidden; }
-    .viewport img { position: absolute; width: 100%; height: 100%; object-fit: contain; }
-    .video-placeholder { z-index: 1; padding: 8px 15px; border-radius: 5px; color: #e0e7db; background: #202d2b; font-size: 14px; }
-    .stream-info { justify-content: space-between; flex-wrap: wrap; gap: 5px 14px; padding: 10px 20px; color: #c3cec5; font-size: 12px; }
-    .stream-id { gap: 8px; }
-    .stream-id strong { font: 600 12px/1.4 var(--numeric); color: var(--lime); }
-    .metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); background: #fff; color: var(--ink); padding-block: 15px; }
-    .metrics > div { padding-inline: clamp(10px,1.6vw,23px); }
-    .metrics > div + div { border-left: 1px solid var(--line); }
+    [data-tone="good"] { color: var(--good); }
+    [data-tone="warn"] { color: var(--warn); }
+    [data-tone="bad"] { color: var(--bad); }
+    .battery { gap: 10px; font-variant-numeric: tabular-nums; }
+    .battery-icon { position: relative; display: flex; width: 23px; height: 13px; padding: 2px; border: 1.5px solid currentColor; border-radius: 3px; }
+    .battery-icon::after { content: ""; position: absolute; right: -4px; top: 3px; width: 2px; height: 5px; border-radius: 0 1px 1px 0; background: currentColor; }
+    .battery-fill { width: 0; background: currentColor; border-radius: 1px; }
+    .icon-btn { padding: 0; width: 36px; min-height: 36px; background: transparent; color: var(--muted); border-color: var(--line); }
+    .icon-btn[aria-pressed=true] { color: var(--accent); background: var(--fill); }
+    .model-link { text-decoration: none; border-radius: 5px; padding: 4px; color: var(--muted); font-size: 13px; }
+    .model-link:hover { color: var(--accent); }
+    .model-link .icon { color: var(--accent); }
+    #model-panel:target { border-color: var(--accent); }
+    #model-panel { scroll-margin-top: 12px; }
+    .small, .camera-links a { font-size: 13px; min-height: 36px; padding: 6px 11px; }
+    .small .icon, .mode-switch .icon, .camera-links .icon { width: 16px; height: 16px; }
+    .primary { background: var(--solid); color: var(--solid-ink); border-color: transparent; }
+    .primary:hover:enabled { color: var(--solid-ink); filter: brightness(1.07); border-color: transparent; }
+    .secondary { color: var(--accent); background: var(--fill); border-color: transparent; }
+    main { padding-block: 20px calc(var(--dock) + env(safe-area-inset-bottom) + 26px); }
+    .dashboard, .side, .lower, .telemetry, .metrics, .mode-switch, .decision, .radar-body { display: grid; }
+    .dashboard, .lower { grid-template-columns: minmax(0, 1.58fr) minmax(420px, 1fr); gap: var(--gap); }
+    .dashboard { align-items: start; }
+    .side { min-width: 0; gap: var(--gap); min-height: var(--surface); grid-template-rows: auto 1fr; }
+    .lower, .telemetry-card, .devices { margin-top: var(--gap); }
+    .card { min-width: 0; border: 1px solid var(--line); border-radius: 15px; background: var(--panel); overflow: hidden; box-shadow: var(--shadow); }
+    .card-head { min-height: 58px; gap: 8px; padding: 12px var(--pad); }
+    .card-head h2>.icon, .card-head h2 .row>.icon { width: 20px; height: 20px; color: var(--accent); }
+    .badge { width: fit-content; border-radius: 6px; color: var(--muted); background: var(--raised); padding: 4px 9px; font-size: 12px; font-weight: 550; }
+    .badge[data-tone=good] { color: var(--accent); background: var(--fill); }
+    .badge[data-tone=warn] { color: var(--warn); }
+    .meta, .timing, .head-meta, .stream-info, .operation-note, .session-info p { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .mono, .head-meta, .stream-id { font-family: var(--numeric); }
+    .stream { display: flex; flex-direction: column; height: var(--surface); position: sticky; top: 14px; }
+    .stream .card-head { padding-block: 10px; }
+    .head-tools { flex: none; }
+    .stream-title { gap: 14px; }
+    .stream-id { font-size: 12px; color: var(--accent); }
+    .viewport { isolation: isolate; position: relative; display: grid; place-items: center; flex: 1; min-height: 0; width: 100%; background: #080d13; overflow: hidden; }
+    .viewport::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#8bacc20b 1px,transparent 1px),linear-gradient(90deg,#8bacc20b 1px,transparent 1px); background-size: 32px 32px; mask-image: radial-gradient(ellipse,black 20%,#0004); }
+    .viewport img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .viewport .guide { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: #dcfff6cf; }
+    .guide .icon { width: 54px; height: 54px; stroke-width: .8; filter: drop-shadow(0 0 2px #001a18); }
+    .video-placeholder { z-index: 1; text-align: center; padding: 20px; color: #b6c6d7; letter-spacing: .015em; }
+    .video-placeholder .icon { display: block; width: 56px; height: 56px; stroke-width: 1.1; margin: 0 auto 14px; color: #6e8498; }
+    .video-placeholder small { display: block; margin-top: 6px; color: #8da2b6; font-size: 12px; }
+    .stream-info { flex-wrap: wrap; padding: 9px var(--pad); gap: 6px 12px; border-bottom: 1px solid var(--line); font-size: 12px; }
+    .stream-info .row { gap: 12px; }
+
+    .stream-info .icon { width: 15px; height: 15px; }
+    #status { text-align: right; flex: 1; }
+    .metrics { grid-template-columns: repeat(3,minmax(0,1fr)); padding-block: 16px; }
+    .metrics>div { padding: 0 var(--pad); min-width: 0; }
+    .metrics>div+div { border-left: 1px solid var(--line); }
     dt, .field-label { color: var(--muted); font-size: 13px; }
-    .metrics dd { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 6px; font: 600 clamp(19px,2.15vw,31px)/1.25 var(--numeric); margin-top: 4px; letter-spacing: -.06em; }
-    .metrics small { font: 12px/1.2 var(--numeric); color: var(--muted); letter-spacing: 0; }
-    .control-body { padding: 0 20px 18px; }
-    .mode-switch { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 4px; gap: 4px; margin-bottom: 14px; border-radius: 9px; background: #eef1eb; }
-    .search-picture { position: relative; margin: 10px 0; background: var(--deep); }
+    .metrics dt .icon { width: 16px; height: 16px; color: var(--accent); }
+    .metrics dd { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 8px; font: 600 clamp(23px,2.1vw,32px)/1.16 var(--numeric); margin-top: 6px; letter-spacing: -.045em; }
+    .metrics small { font: 13px/1.25 var(--numeric); color: var(--muted); letter-spacing: 0; }
+    .control-body { padding: 0 var(--pad) var(--pad); }
+    .mode-switch { grid-template-columns: repeat(3,1fr); padding: 4px; gap: 4px; margin-bottom: 16px; border-radius: 11px; background: var(--inset); border: 1px solid var(--line); }
+    .mode-switch button { min-height: 39px; padding: 6px 4px; border-color: transparent; background: transparent; color: var(--muted); border-radius: 7px; }
+    .mode-switch button[aria-pressed=true] { color: var(--accent); background: var(--fill); }
+    .field-label { display: block; color: var(--ink); font-weight: 550; }
+    .task-field { gap: 8px; margin-bottom: 9px; }
+    select, textarea, input[type=password] { width: 100%; padding: 10px 12px; }
+    select { min-height: 44px; }
+    textarea { min-height: 74px; resize: vertical; vertical-align: top; }
+    .trial-mode { display: flex; align-items: center; gap: 8px; width: fit-content; padding: 13px 0 3px; font-size: 13px; color: var(--muted); cursor: pointer; }
+    input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+    .launches, .camera-links, .dialog-actions, .model-actions, .query-tips { display: flex; flex-wrap: wrap; gap: 9px; }
+    .launches { margin-top: 14px; }
+    .launches button { flex: 1 1 115px; }
+    .switch { font-weight: 500; font-size: 13px; color: var(--muted); padding: 4px 0; min-height: 26px; background: transparent; border: 0; }
+    .switch:disabled { background: transparent; opacity: .7; }
+    .switch::after { content: ""; height: 17px; width: 31px; border-radius: 20px; background: radial-gradient(circle at 9px 50%, white 5px, transparent 6px), var(--edge); }
+    .switch[aria-checked=true]::after { background: radial-gradient(circle at 22px 50%, white 5px, transparent 6px), #0b9e7e; }
+    #search-message[data-tone=good] { color: var(--good); }
+    #search-message[data-tone=""] { color: var(--muted); }
+    .notice { font-size: 13px; margin: 8px 0 0; color: var(--warn); overflow-wrap: anywhere; }
+    .timing:not(:empty) { margin-top: 6px; }
+    .query-tips { margin-top: 10px; gap: 6px; }
+    .query-tips button { font-size: 12px; padding: 4px 10px; min-height: 30px; font-weight: 500; color: var(--muted); border-color: var(--line); }
+    .search-picture { position: relative; margin-top: 12px; border-radius: 9px; overflow: hidden; background: var(--inset); }
     .search-picture img { display: block; width: 100%; height: auto; }
-    .search-box { position: absolute; border: 2px solid #e1fe6c; background: transparent; color: white; min-height: 0; padding: 0; border-radius: 0; }
-    .search-box span { position: absolute; left: 0; top: 0; background: #193c30; padding: 0 4px; }
-    #object-picture .search-box span { white-space: nowrap; font-size: 12px; }
-    .mode-switch button { min-height: 36px; border: 1px solid transparent; background: transparent; color: var(--muted); }
-    .mode-switch button[aria-pressed="true"] { color: var(--teal); background: white; border-color: #d1dbce; box-shadow: 0 1px 2px #192a1f11; }
-    .field-label { display: block; margin-bottom: 5px; font-weight: 600; }
-    select, textarea, input[type="password"] { width: 100%; padding: 9px 10px; }
-    select { min-height: 43px; }
-    textarea { min-height: 64px; resize: vertical; vertical-align: top; }
-    .trial-mode { display: flex; align-items: center; gap: 7px; width: fit-content; padding-block: 7px; font-size: 13px; color: var(--muted); }
-    input[type="checkbox"] { accent-color: var(--teal); width: 16px; height: 16px; margin: 0; }
-    .launches { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
-    .launches button { flex: 1 1 120px; }
-    .primary { background: var(--lime); border-color: #b2da63; color: #19341b; }
-    .primary:hover:enabled { background: #b9e967; }
-    .secondary { color: var(--teal); border-color: #aac4b5; }
-    .camera-links { display: flex; flex-wrap: wrap; gap: 16px; margin: 0 0 12px; }
-    .camera-links a { color: var(--teal); font-size: 14px; font-weight: 650; text-underline-offset: 3px; }
-    .detection { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); margin-top: 14px; padding-top: 11px; font-size: 13px; }
-    .detection button, .device-row button { min-height: 36px; font-size: 13px; padding: 5px 10px; }
-    .notice { font-size: 13px; margin: 6px 0; color: var(--warn); overflow-wrap: anywhere; }
-    .task-field { justify-content: space-between; gap: 6px; margin-bottom: 5px; }
-    .task-field label { margin: 0; }
-    .decision { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border-block: 1px solid var(--line); margin: 13px 0 7px; padding: 10px 0; gap: 6px; }
-    .decision dd { font-size: 16px; font-weight: 690; font-variant-numeric: tabular-nums; }
-    .timing { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .control-footer { gap: 10px; justify-content: space-between; background: #f7f8f4; border-top: 1px solid var(--line); padding: 12px 20px; }
-    .session-info { min-width: 0; }
-    .session-info strong { display: block; font-size: 14px; }
-    .session-info p { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
-    .stop { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; background: #fcebe8; color: var(--bad); border-color: #dfaaa2; }
-    .stop::before { content: ""; width: 9px; height: 9px; border-radius: 1px; background: currentColor; }
-    .stop:hover:enabled { border-color: var(--bad); background: #f9d9d4; }
-    .session-info #action-error { margin-top: 3px; color: var(--bad); }
-    .radar-body { display: grid; grid-template-columns: minmax(110px,.8fr) minmax(0,1.4fr); align-items: center; gap: clamp(10px,2vw,30px); padding: 0 20px 20px; }
-    .scope { display: grid; place-items: center; position: relative; height: 151px; overflow: hidden; border-radius: 9px; background-color: #1b302b; background-image: linear-gradient(#9cb49813 1px, transparent 1px), linear-gradient(90deg,#9cb49813 1px,transparent 1px); background-size: 16px 16px; }
-    .ring { position: absolute; width: 116px; height: 116px; border-radius: 50%; border: 2px solid #687c71; }
-    .ring::before { content: ""; position: absolute; inset: 15px; border: 1px dashed #657d6d; border-radius: 50%; }
-    .chassis { position: relative; width: 21px; height: 38px; border-radius: 6px 6px 3px 3px; background: #c4e4b0; box-shadow: -6px 0 0 -2px #6a8477, 6px 0 0 -2px #6a8477; }
-    .chassis::before { content: ""; position: absolute; top: -11px; left: 6px; width: 9px; height: 7px; background: #cbf178; clip-path: polygon(50% 0,100% 100%,0 100%); }
-    .chassis::after { content: ""; position: absolute; inset: 9px 3px 15px; border-radius: 2px; background: #486354; }
-    .ranges { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 14px; }
-    .ranges > div { border-left: 2px solid #d8e0d2; padding-left: 10px; }
-    .ranges dd { font: 600 20px/1.25 var(--numeric); margin: 2px 0; }
-    .ranges small { display: block; margin-top: 3px; color: var(--muted); font: 12px/1.4 "Microsoft YaHei", sans-serif; }
-    .ranges [data-inside="true"] dd, .ranges [data-inside="true"] small { color: var(--bad); }
-    .telemetry { display: grid; padding: 0 20px 10px; }
-    .telemetry > div { display: grid; grid-template-columns: minmax(90px,.85fr) minmax(0,1.8fr); align-items: baseline; gap: 12px; border-top: 1px solid #e5e9e2; padding-block: 9px; font-size: 13px; }
-    .telemetry dd { text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-    .devices { margin-top: 18px; }
-    .device-row { justify-content: space-between; gap: 12px; padding: 12px 20px; flex-wrap: wrap; }
-    .model-panel { border-top: 1px solid var(--line); gap: 8px 12px; font-size: 14px; }
-    .model-panel strong { margin-right: 10px; }
-    .model-panel .timing { margin-top: 3px; font-size: 13px; }
-    .model-panel .notice { flex-basis: 100%; margin: 0; }
-    .model-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .search-box { position: absolute; border: 2px solid #57ffca; background: transparent; color: white; min-height: 0; padding: 0; border-radius: 0; }
+    button.search-box:hover:enabled { color: #fff; background: #38f0c033; border-color: white; }
+    .search-box span { position: absolute; left: 0; top: 0; background: #123c34; padding: 1px 5px; font-size: 12px; }
+    #object-picture .search-box span { white-space: nowrap; }
+    .history-row { background: var(--inset); gap: 12px; margin-top: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
+    .history-row>.icon { color: var(--accent); width: 26px; height: 26px; flex: none; }
+    .search-picture[aria-busy=true]:not([hidden])::after { content: "更新中"; position: absolute; right: 6px; bottom: 6px; color: white; background: #0c1723d9; border-radius: 5px; font-size: 12px; padding: 3px 7px; }
+    .history-row strong { color: var(--ink); font-size: 14px; display: block; }
+    .history-row small { color: var(--muted); font-size: 12px; display: block; }
+    .history-row .warning { color: var(--warn); }
+    #search-pane>a { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-size: 13px; margin-top: 14px; }
+    .decision { grid-template-columns: repeat(3,minmax(0,1fr)); border-block: 1px solid var(--line); margin: 14px 0 8px; padding: 12px 0; gap: 8px; }
+    .decision dd { font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 3px; }
+    .radar { display: flex; flex-direction: column; }
+    .radar-body { flex: 1; grid-template-columns: minmax(130px, 1fr) minmax(180px,1.25fr); align-items: center; gap: 18px; padding: 0 var(--pad) var(--pad); }
+    .scope { width: 100%; max-width: 258px; justify-self: center; }
+    .scope text { font: bold 11px var(--numeric); fill: var(--muted); }
+    .scope .grid { color: var(--edge); }
+    .scope .sector { fill: none; stroke: var(--edge); stroke-width: 5; stroke-linecap: round; transition: stroke .2s; }
+    .scope .sector[data-tone] { stroke: currentColor; }
+    .scope .sector[data-tone=""] { stroke: var(--edge); }
+    .ranges { display: grid; gap: 4px; }
+    .ranges>div { display: flex; align-items: center; padding: 7px 0; gap: 7px; }
+    .ranges>div+div { border-top: 1px solid var(--line); }
+    .ranges dd { display: flex; align-items: baseline; flex: 1; justify-content: flex-end; gap: 4px; font: 600 18px/1.35 var(--numeric); }
+    .ranges dd em { font: normal 12px var(--numeric); color: var(--quiet); }
+    .ranges small { min-width: 57px; text-align: right; color: var(--quiet); font: 12px/1.4 var(--numeric); margin-left: 5px; }
+    .ranges [data-tone=bad] small, .ranges [data-tone=warn] small { color: currentColor; }
+    .ranges [data-tone=good] dd { color: var(--ink); }
+    .ranges dt { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .ranges dt .icon { width: 15px; height: 15px; }
+    .radar-caption { display: flex; justify-content: space-between; padding: 10px var(--pad); border-top: 1px solid var(--line); color: var(--quiet); font-size: 12px; gap: 8px; }
+    #object-detection .card-head, .model-panel .card-head { padding-bottom: 8px; }
+    .object-tools, .model-data { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; justify-content: space-between; }
+    .camera-links { gap: 4px; }
+    .camera-links a { padding-inline: 0; background: transparent; }
+    .model-data .timing { margin: 0; }
+    .memory-track { height: 5px; background: var(--edge); border-radius: 5px; margin-top: 12px; overflow: hidden; }
+    .memory-track span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+    .lower { align-items: start; }
+    .telemetry { grid-template-columns: repeat(4,1fr); gap: 12px; padding: 0 var(--pad) var(--pad); }
+    .telemetry dd { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; margin-top: 4px; }
+    .device-row { gap: 14px; padding: 12px var(--pad); flex-wrap: wrap; }
     details { flex: 1 1 200px; }
-    summary { font-weight: 650; font-size: 14px; width: fit-content; }
-    .operation-note { margin-top: 8px; color: var(--muted); font-size: 13px; }
-    .operation-note p + p { margin-top: 4px; }
-    dialog { width: min(395px, calc(100% - 32px)); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); padding: 24px; }
-    dialog::backdrop { background: #11251fc2; }
-    dialog h2, dialog p, dialog input { margin-bottom: 12px; }
-    dialog p { color: var(--muted); font-size: 14px; }
-    .dialog-actions { display: flex; justify-content: end; gap: 8px; }
-    @media (max-width: 850px) {
-      .dashboard { grid-template-columns: minmax(0,1.3fr) minmax(290px,1fr); gap: 12px; }
-      .card-head, .control-footer, .device-row { padding-inline: 14px; }
-      .control-body, .radar-body, .telemetry { padding-inline: 14px; }
-      .radar-body { grid-template-columns: minmax(75px,.65fr) minmax(0,1.3fr); }
+    summary { font-weight: 600; color: var(--muted); width: fit-content; padding: 5px 0; }
+    .operation-note { margin-top: 8px; }
+    .operation-note p+p { margin-top: 6px; }
+    #shutdown-host { color: var(--muted); background: transparent; }
+    #shutdown-host:hover { color: var(--bad); border-color: var(--bad); }
+    .dock { z-index: 12; position: fixed; inset: auto 0 0; padding-bottom: env(safe-area-inset-bottom); background: var(--bar); border-top: 1px solid var(--edge); box-shadow: 0 -5px 24px #030b1514; }
+    .control-footer { min-height: var(--dock); gap: clamp(12px, 3vw, 46px); padding-block: 10px; }
+    .session { min-width: 0; gap: 14px; }
+    .pulse { width: 40px; height: 40px; border-radius: 12px; background: var(--raised); display: grid; place-items: center; flex: none; color: var(--muted); }
+    .pulse .icon { width: 22px; height: 22px; }
+    .pulse[data-active=true] { background: var(--fill); color: var(--accent); }
+    .session-info { min-width: 0; max-height: 6.2em; overflow: auto; }
+    .session-info strong { font-size: 15px; }
+    .session-info p { margin-top: 2px; }
+    .session-info #action-error { color: var(--bad); }
+    .status-set { gap: clamp(12px, 2vw, 32px); margin-left: auto; }
+    .stop { flex: none; min-height: 46px; padding-inline: 20px; color: #fff; background: var(--stop); border-color: #ffffff17; font-size: 15px; gap: 10px; }
+    .stop::before { content: ""; width: 12px; height: 12px; border-radius: 2px; background: currentColor; }
+    .stop:hover:enabled { background: #c8313a; border-color: transparent; color: white; }
+    kbd { padding: 3px 5px; font: 12px/1 var(--numeric); border: 1px solid #ffffff70; border-radius: 4px; }
+    dialog { width: min(410px,calc(100% - 32px)); border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 24px; border-radius: 15px; }
+    dialog::backdrop { background: #050a13bd; }
+    dialog h2,dialog p,dialog input { margin-bottom: 14px; }
+    dialog p { color: var(--muted); }
+    .dialog-actions { justify-content: end; }
+    body.focus-view { overflow: hidden; }
+    .focus-view .stream { position: fixed; inset: 0 0 calc(var(--dock) + env(safe-area-inset-bottom)); z-index: 10; border: none; border-radius: 0; height: auto; }
+    .focus-view .metrics { display: none; }
+    .solo .dashboard { grid-template-columns: minmax(0,1.65fr) minmax(340px,1fr); }
+    .solo .side { min-height: 0; }
+    @media (max-width: 1280px) {
+      :root { --gap: 14px; --pad: 16px; }
+      .top,.connection-group { gap: 13px; }
+      .wrap { padding-inline: 20px; }
+      .nav { gap: 6px; }
+      .nav a { padding-inline: 5px; }
+      .brand small,.model-link { display: none; }
+      .battery { gap: 7px; }
+      .telemetry { grid-template-columns: 1fr 1fr; }
+      .ranges small { min-width: 48px; }
+      .radar-body { gap: 14px; }
+      .brand { font-size: 17px; }
     }
-    @media (max-width: 700px) {
-      main { padding-block: 20px calc(106px + env(safe-area-inset-bottom)); }
-      .mast-inner { min-height: 52px; }
-      .brand { gap: 7px; }
-      .brand-mark { width: 20px; height: 19px; background-size: 8px; }
-      .product { padding-left: 7px; font-size: 12px; }
-      .connection-group { gap: 9px; font-size: 11px; }
-      .mast .signal { font-size: 11px; gap: 4px; }
+    @media (max-width: 1000px) {
+      .top { display: grid; grid-template-columns: 1fr auto; gap: 0; padding-top: 14px; }
+      .nav { grid-area: 2/1/3/-1; height: 48px; gap: 16px; }
+      .brand small { display: inline; }
+      .dashboard, .lower, .solo .dashboard { grid-template-columns: minmax(0,1.25fr) minmax(368px,1fr); }
+      .mode-switch button { font-size: 13px; gap: 5px; }
+      .status-set { gap: 14px; }
+      .status-set .signal { font-size: 12px; gap: 5px; }
+      .metrics>div { padding-inline: 10px; }
+      .metrics dt { font-size: 12px; gap: 5px; }
+      .metrics small { font-size: 11px; }
+      .metrics dd { font-size: 20px; gap: 4px; }
+      .radar-body { gap: 8px; grid-template-columns: minmax(104px,1fr) minmax(170px,1.35fr); }
+      .ranges>div { gap: 0; }
+      .ranges small { font-size: 11px; }
+      .stream-title { gap: 6px; }
+      .stream-title h2>.icon { display: none; }
+      .head-tools { gap: 6px; }
+      .stream-info { min-height: 51px; }
+      .stream-info #status { text-align: left; flex: 1 1 130px; }
+      .session { gap: 8px; }
+      .pulse { display: none; }
+      .control-footer { gap: 16px; }
+      .stop { padding-inline: 14px; }
+    }
+    @media (max-width: 800px) {
+      :root { --dock: 76px; --pad: 16px; --gap: 14px; }
+      .wrap { padding-inline: 16px; }
+      .dashboard, .lower, .solo .dashboard { grid-template-columns: minmax(0,1fr); }
+      .stream { position: static; height: auto; }
+      .viewport { aspect-ratio: 4/3; max-height: 55svh; flex: auto; }
+      .focus-view .viewport { aspect-ratio: auto; max-height: none; }
+      .side { min-height: 0; }
+      .card-head { min-height: 54px; }
+      .metrics { padding-block: 12px; }
+      .metrics>div { padding-inline: 14px; }
+      .stream-info { min-height: 0; padding-block: 7px; }
+      .stream-info #status { text-align: right; }
+      .radar-body { grid-template-columns: minmax(105px,1fr) minmax(170px,1.2fr); gap: 14px; }
+      .scope { max-width: 205px; }
+      .status-set { display: none; }
+      .session-info { max-height: 5em; }
+      .session-info p { font-size: 12px; line-height: 1.42; }
+      .nav { overflow-x: auto; scrollbar-width: none; gap: 14px; }
+      .nav a { padding-inline: 3px; font-size: 13px; }
+      .connection-group { gap: 14px; }
+      .top { grid-template-columns: minmax(0,1fr) auto; padding-top: 10px; }
+      .focus-view .stream { bottom: calc(var(--dock) + env(safe-area-inset-bottom)); }
+      .mode-switch button { font-size: 15px; }
+      select, textarea, input[type=password] { font-size: 16px; }
+      .launches button { min-height: 44px; }
+      main { padding-top: 14px; }
+      .stop kbd { display: none; }
+      .stream-title h2>.icon { display: inline; }
+      .quick-health { display: flex; align-items: center; justify-content: space-evenly; gap: 10px; padding-block: 9px; border-top: 1px solid var(--line); }
+      .quick-health .signal { font-size: 12px; }
+    }
+    @media (max-width: 580px) {
+      :root { --pad: 14px; --gap: 10px; --dock: 70px; }
+      .wrap { padding-inline: 12px; }
+      .brand { font-size: 15px; gap: 6px; }
+      .brand svg { width: 29px; }
+      .brand small, .connection-group .signal::before, .metrics .icon, .mode-switch .icon, .nav .icon, .stream-title h2>.icon { display: none; }
+      .connection-group { gap: 10px; }
+      #connection, .battery { font-size: 11px; }
       .battery { gap: 6px; }
-      .heading-row { align-items: start; margin-bottom: 14px; }
-      .signals { gap: 8px 12px; }
-      .dashboard { grid-template-columns: minmax(0,1fr); }
-      .column { display: contents; }
-      .stream { order: 0; }
-      .tasks { order: 1; }
-      .radar { order: 2; }
-      .telemetry-card { order: 3; }
-      .viewport { aspect-ratio: 1.65; }
-      .control-footer { position: fixed; inset: auto 0 0; z-index: 5; padding: 9px max(16px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)); box-shadow: 0 -2px 12px #1b312119; }
-      .session-info p { max-height: 2.9em; line-height: 1.4; overflow: auto; }
-      .radar-body { grid-template-columns: minmax(94px,.8fr) minmax(0,1.4fr); }
-      .scope { height: 128px; }
-      .stream-info { padding-inline: 14px; }
+      .battery-icon { width: 19px; height: 11px; }
+      .battery-icon::after { top: 2px; height: 4px; }
+      .nav { gap: 13px; justify-content: space-between; height: 44px; }
+      .nav a { padding-inline: 0; }
+      .card { border-radius: 12px; }
+      h2 { font-size: 16px; }
+      .metrics>div { padding-inline: 10px; }
+      .metrics dd { margin-top: 4px; }
+      .mode-switch button { min-height: 39px; font-size: 14px; }
+      .telemetry { grid-template-columns: 1fr; }
+      .telemetry>div { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 12px; }
+      .telemetry dd { text-align: right; margin: 0; font-size: 13px; }
+      .icon-btn { min-height: 33px; width: 33px; }
+      .stream .card-head { min-height: 48px; padding-block: 7px; }
+      .stream-info { font-size: 11px; }
+      .stream-info .row { gap: 7px; }
+      .session-info strong { font-size: 14px; }
+      .stop { font-size: 14px; padding-inline: 12px; gap: 7px; }
+      .radar-body { gap: 8px; }
+      .device-row { gap: 8px; }
+      details { flex-basis: 130px; }
+      .launches button { padding-inline: 8px; }
+      main { padding-top: 10px; }
+      body:not(.solo) .tasks .card-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      body:not(.solo) .tasks .control-body { padding-block: 10px 12px; }
+      body:not(.focus-view) .viewport { max-height: clamp(148px, calc(100svh - 605px - env(safe-area-inset-bottom)), 330px); }
+      .metrics { padding-block: 9px; }
+      .stream-info, .quick-health { padding-block: 5px; }
+      .task-field { margin-bottom: 4px; }
+      .mode-switch { margin-bottom: 6px; padding: 3px; }
+      .launches { margin-top: 9px; }
+      .trial-mode { padding: 9px 0 1px; }
+      .control-footer { padding-block: 7px; }
+      .search-picture { margin-top: 8px; }
+      #target { font-size: 14px; }
     }
-    @media (max-width: 420px) {
-      .mast-inner { flex-wrap: wrap; gap: 4px 8px; padding-block: 8px; }
-      .mast .connection-group { flex-wrap: wrap; }
-      .heading-row { display: grid; }
-      .metrics { padding-block: 11px; }
-      .scope .ring { width: 84px; height: 84px; }
+    @media (max-width: 380px) {
+      .stream-info #status { flex: 1 1 80px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+      .stream-info .row { gap: 5px; }
+      body:not(.focus-view) .viewport { max-height: clamp(128px, calc(100svh - 592px - env(safe-area-inset-bottom)), 250px); }
+      .connection-group { gap: 7px; }
+      .brand { font-size: 13px; }
+      .battery-icon, .ranges dt .icon, .head-tools .badge { display: none; }
+      .nav a { font-size: 12px; }
+      .nav { gap: 10px; }
+      .metrics dd { font-size: 17px; }
+      .radar-body { gap: 4px; grid-template-columns: minmax(80px,1fr) minmax(152px,1.4fr); }
+      .launches { gap: 6px; }
+      .launches button { font-size: 13px; }
+      .metrics>div { padding-inline: 7px; }
+      .control-footer { gap: 8px; }
     }
+    @media (min-width: 801px) {
+      .quick-health { display: none; }
+    }
+    @media (min-width: 1001px) and (max-height: 830px) {
+      :root { --pad: 17px; --gap: 14px; --dock: 70px; --surface: clamp(532px, calc(100svh - 160px), 650px); }
+      .top { min-height: 60px; }
+      main { padding-top: 14px; }
+      .card-head { min-height: 52px; padding-block: 10px; }
+      .metrics { padding-block: 12px; }
+      .metrics dd { font-size: 26px; }
+      .radar .card-head { padding-bottom: 6px; min-height: 45px; }
+      .radar .scope { max-width: 178px; }
+      .ranges>div { padding-block: 4px; }
+      .radar-caption { padding-block: 7px; }
+      .mode-switch { margin-bottom: 10px; }
+      .trial-mode { padding-top: 10px; }
+      .launches { margin-top: 10px; }
+    }
+    @media (max-height: 560px) and (orientation: landscape) {
+      :root { --dock: 58px; }
+      .control-footer { padding-block: 5px; }
+      .session-info { max-height: 48px; }
+      .focus-view .stream .stream-info, .focus-view .quick-health { display: none; }
+      .stream { position: static; }
+    }
+    @media (min-width: 648px) and (max-height: 560px) and (orientation: landscape) {
+      :root { --gap: 9px; --pad: 12px; --surface: clamp(223px,calc(100svh - 130px), 360px); }
+      .wrap { padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
+      .top { display: flex; gap: 8px; padding-block: 0; min-height: 44px; }
+      .nav { height: 44px; gap: 8px; }
+      .brand { font-size: 14px; gap: 6px; }
+      .brand svg { width: 26px; }
+      .brand small, .nav .icon, .connection-group #connection, .head-tools .badge { display: none; }
+      .nav a, .battery { font-size: 12px; padding-inline: 2px; }
+      .connection-group { gap: 9px; }
+      main { padding-top: 7px; }
+      .dashboard, .solo .dashboard { grid-template-columns: minmax(0,1.3fr) minmax(290px,1fr); }
+      body:not(.focus-view) .stream { position: sticky; top: 7px; height: var(--surface); }
+      body:not(.focus-view) .stream .stream-info, .stream .metrics, .quick-health { display: none; }
+      .stream .viewport { max-height: none; aspect-ratio: auto; }
+      .stream .card-head { padding-block: 5px; min-height: 42px; }
+      .icon-btn { width: 32px; min-height: 32px; }
+      body:not(.solo) .tasks .card-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      body:not(.solo) .tasks .control-body { padding-block: 10px; }
+      .mode-switch .icon { display: none; }
+      .mode-switch { margin-bottom: 5px; padding: 3px; }
+      .mode-switch button, .launches button { font-size: 13px; min-height: 36px; padding-inline: 3px; }
+      .task-field { margin-bottom: 4px; }
+      #target { min-height: 36px; font-size: 13px; padding: 7px; }
+      .trial-mode { padding-block: 7px; }
+      .launches { margin-top: 3px; }
+      .status-set { display: flex; }
+      .stop { min-height: 42px; }
+      .radar-body { grid-template-columns: minmax(90px,1fr) minmax(148px,1.4fr); }
+      .ranges dt .icon { display:none; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
+  <script>
+    try { if (localStorage.getItem('wheeltec.theme') === 'light') document.documentElement.dataset.theme='light'; } catch {}
+  </script>
 </head>
-<body>
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true"><use href="#i-{{ name }}"/></svg>
+{%- endmacro %}
+<body{% if not edge %} class="solo"{% endif %}>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-dashboard" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+    <symbol id="i-drive" viewBox="0 0 24 24"><path d="M8 17l-2 2a2.5 2.5 0 0 1-4-2.4l1.5-8A4 4 0 0 1 7.5 5h9a4 4 0 0 1 4 3.6l1.5 8a2.5 2.5 0 0 1-4 2.4l-2-2H8ZM6 11h5m-2.5-2.5v5M15 12h.1M18 10h.1"/></symbol>
+    <symbol id="i-lab" viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></symbol>
+    <symbol id="i-tracking" viewBox="0 0 24 24"><path d="M3 9V4a1 1 0 0 1 1-1h5M15 3h5a1 1 0 0 1 1 1v5M21 15v5a1 1 0 0 1-1 1h-5M9 21H4a1 1 0 0 1-1-1v-5M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13A9.2 9.2 0 0 1 11 3 9 9 0 1 0 21 13Z"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 5h10q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2Zm12 5 6-4v12l-6-4"/></symbol>
+    <symbol id="i-offline" viewBox="0 0 24 24"><path d="M3 3L21 21M7 5H13Q15 5 15 7V10L21 6V16M15 18Q15 19 13 19H5Q3 19 3 17V8"/></symbol>
+    <symbol id="i-guide" viewBox="0 0 24 24"><path d="M2 12h7m6 0h7M12 2v7m0 6v7M5 8V5h3m8 0h3v3m0 8v3h-3m-8 0H5v-3"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
+    <symbol id="i-distance" viewBox="0 0 24 24"><path d="M3 5v14M21 5v14M6 12h12M9 9l-3 3 3 3m6-6 3 3-3 3"/></symbol>
+    <symbol id="i-forward" viewBox="0 0 24 24"><path d="M5 12l7-7 7 7M5 19l7-7 7 7"/></symbol>
+    <symbol id="i-turn" viewBox="0 0 24 24"><path d="M4 19v-5a7 7 0 0 1 7-7h9M15 2l5 5-5 5"/></symbol>
+    <symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M6 4h4v4H6zM3 12h11m4 0h3m-7-2h4v4h-4zM3 18h5m4 0h9m-13-2h4v4H8z"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM5 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/></symbol>
+    <symbol id="i-path" viewBox="0 0 24 24"><path d="M8 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM8 17h10a2.7 2.7 0 0 0 0-5H6a3 3 0 1 1 0-6h13M16 3l3 3-3 3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0ZM15.5 15.5 21 21"/></symbol>
+    <symbol id="i-radar" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l8-8M12 11.4a.6.6 0 1 0 .1 0"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></symbol>
+    <symbol id="i-gpu" viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 18h18M5 14V9m5 5V4m5 10V7m5 7v-4"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h4l3-8 5 16 3-8h5"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 5v5h5m-5 0a9 9 0 1 1 1.2 7M12 7v5l3 2"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12ZM15 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0Z"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 22V4c6-5 9 4 15 0v11c-6 4-9-4-15 0"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24"><path d="M12 2V5m0 14v3M2 12h3m14 0h3M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM12 11V13"/></symbol>
+  </svg>
   <header class="mast">
-    <div class="wrap mast-inner">
-      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><strong>WHEELTEC</strong><span class="product">C30D</span></div>
+    <div class="wrap top">
+      <h1 class="brand" aria-label="WHEELTEC C30D 小车控制台">
+        <svg viewBox="0 0 40 28" aria-hidden="true" fill="currentColor"><path d="M0 4h7l4.5 13L17 4h6l5.5 13L33 4h7L32 25h-7L20 13l-5 12H8Z"/></svg>
+        WHEELTEC <small>C30D</small>
+      </h1>
+      <nav class="nav" aria-label="控制台导航">
+        <a class="link" href="/" aria-current="page">{{ icon('dashboard') }}控制台</a>
+        {% if edge %}
+        <a class="link" href="/teleop">{{ icon('drive') }}遥控驾驶</a>
+        <a class="link" href="/lab" title="实验室建图与 AI 补图">{{ icon('lab') }}实验室建图</a>
+        <a class="link" href="/room">{{ icon('map') }}房间地图</a>
+        <a class="link" href="http://127.0.0.1:8770/" title="纸团高速追踪">{{ icon('tracking') }}纸团追踪</a>
+        {% endif %}
+      </nav>
       <div class="connection-group">
+        {% if edge %}<a class="link model-link" id="model-link" href="#model-panel" hidden>{{ icon('gpu') }}模型管理</a>{% endif %}
         <span class="signal" id="connection">正在连接</span>
         <span class="battery" id="battery-state"><span class="battery-icon" aria-hidden="true"><span class="battery-fill" id="battery-fill"></span></span><span id="battery-label">电池 —%</span></span>
+        <button class="icon-btn" id="theme" type="button" title="切换显示主题" aria-label="切换显示主题">{{ icon('sun') }}</button>
       </div>
     </div>
   </header>
-  <main class="wrap">
-    <div class="heading-row">
-      <h1>小车控制台</h1>
-      <div class="signals" aria-label="传感器与底盘状态">
-        {% if edge %}
-        <a href="/lab">实验室建图 · AI 补图</a>
-        <a href="/teleop">打开遥控驾驶 ↗</a>
-        {% endif %}
-        <span class="signal" id="video-state">相机等待中</span><span class="signal" id="depth-state">雷达等待中</span><span class="signal" id="control-state">底盘等待中</span>
-      </div>
-    </div>
+  <main class="wrap" id="main">
     <div class="dashboard">
-      <div class="column">
-      <section class="card stream" aria-labelledby="camera-title">
-        <header class="card-head"><h2 id="camera-title">前视相机</h2><span class="head-meta live-mark" id="track-count">等待跟踪数据</span></header>
+      <section class="card stream" id="stream" aria-labelledby="camera-title">
+        <header class="card-head">
+          <div class="row stream-title">
+            <h2 class="row" id="camera-title">{{ icon('camera') }}前视相机</h2>
+            <span class="signal" id="preview-state">连接中</span>
+          </div>
+          <div class="head-tools">
+            <span class="badge" id="track-count">等待目标</span>
+            <button id="guides" type="button" class="icon-btn" title="画面中心参考线" aria-label="画面中心参考线" aria-pressed="false">{{ icon('guide') }}</button>
+            <button id="focus" type="button" class="icon-btn" aria-label="放大相机" title="放大相机" aria-pressed="false">{{ icon('expand') }}</button>
+          </div>
+        </header>
         <div class="viewport">
-          <img id="video" {% if edge %}data-snapshots="1"{% else %}src="/video"{% endif %} alt="小车前方实时画面">
-          <p id="video-placeholder" class="video-placeholder">正在连接小车相机…</p>
+          <img id="video" {% if edge %}data-snapshots="1"{% else %}src="/video"{% endif %} alt="小车前方实时画面" hidden>
+          <div id="reticle" class="guide" hidden>{{ icon('guide') }}</div>
+          <div id="video-placeholder" class="video-placeholder">{{ icon('offline') }}<p id="camera-message">正在连接小车相机…</p><small id="camera-help">收到新画面后自动显示</small></div>
         </div>
-        <div class="stream-info"><span class="stream-id"><strong id="stream-fps">— FPS</strong>{{ 'YOLO11n' if edge else 'YOLO · BoT-SORT' }}</span><span id="status">正在读取识别状态…</span></div>
+        <div class="stream-info">
+          <div class="row"><strong class="stream-id" id="stream-fps">— FPS</strong><span class="mono">{{ 'YOLO11n' if edge else 'YOLO · BoT-SORT' }}</span></div>
+          <span id="status">正在读取识别状态…</span>
+        </div>
         <dl class="metrics">
-          <div><dt id="distance-label">车头到人物</dt><dd><span id="distance">—</span><small>m</small></dd></div>
-          <div><dt>跟随计划前进</dt><dd><span id="forward">—</span><small>m/s</small></dd></div>
-          <div><dt>跟随计划转向</dt><dd><span id="turn">—</span><small>rad/s</small></dd></div>
+          <div><dt class="row">{{ icon('distance') }}<span id="distance-label">车头到人物</span></dt><dd><span id="distance">—</span><small>m</small></dd></div>
+          <div><dt class="row">{{ icon('forward') }}<span id="forward-label">计划前进</span></dt><dd><span id="forward">—</span><small>m/s</small></dd></div>
+          <div><dt class="row">{{ icon('turn') }}<span id="turn-label">计划转向</span></dt><dd><span id="turn">—</span><small>rad/s</small></dd></div>
         </dl>
+        <div class="quick-health" id="mobile-signals"></div>
       </section>
-      {% if edge %}
-      <section class="card" id="object-detection" aria-labelledby="object-title">
-        <header class="card-head"><h2 id="object-title">地面物品识别</h2><button type="button" class="secondary" id="object-detect">识别当前画面</button></header>
-        <div class="control-body">
-          <nav class="camera-links" aria-label="相机视图"><a href="http://127.0.0.1:8770/" target="_blank" rel="noopener">打开纸团高速追踪 ↗</a><a href="/camera/color.mjpg" target="_blank" rel="noopener">查看原速相机 ↗</a></nav>
-          <p class="timing" id="object-result" role="status">瓶子、糖果、纸、纸杯、鞋 · 车端 YOLO26n</p>
-          <div class="search-picture" id="object-picture" hidden></div>
-        </div>
-      </section>
-      <section class="card radar" aria-labelledby="radar-title">
-        <header class="card-head"><h2 id="radar-title">四向雷达净距</h2><span class="head-meta">单位 m · 车头朝上</span></header>
-        <div class="radar-body">
-          <div class="scope" aria-hidden="true"><span class="ring" id="sector-ring"></span><span class="chassis"></span></div>
-          <dl class="ranges">
-            {% for side, label in [('front', '前方'), ('left', '左侧'), ('right', '右侧'), ('rear', '后方')] %}
-            <div><dt>{{ label }}</dt><dd><span id="range-{{ side }}">—</span><small id="coverage-{{ side }}">等待扫描</small></dd></div>
-            {% endfor %}
-          </dl>
-        </div>
-      </section>
-      {% endif %}
-      </div>
-      <div class="column">
+      <div class="side">
       <section class="card tasks" aria-labelledby="controls-title">
-        <header class="card-head"><h2 id="controls-title">任务控制</h2></header>
+        <header class="card-head">
+          <h2 class="row" id="controls-title">{{ icon('tune') }}任务控制</h2>
+          <span class="badge" id="task-state">检查中</span>
+        </header>
         <div class="control-body">
           {% if edge %}
           <div class="mode-switch" role="group" aria-label="切换任务面板">
-            <button id="mode-follow" aria-pressed="true" aria-controls="follow-pane" type="button">人物跟随</button>
-            <button id="mode-passage" aria-pressed="false" aria-controls="passage-pane" type="button">多模态通行</button>
-            <button id="mode-search" aria-pressed="false" aria-controls="search-pane" type="button">找物</button>
+            <button id="mode-follow" aria-pressed="true" aria-controls="follow-pane" type="button">{{ icon('person') }}人物跟随</button>
+            <button id="mode-passage" aria-pressed="false" aria-controls="passage-pane" type="button">{{ icon('path') }}多模态通行</button>
+            <button id="mode-search" aria-pressed="false" aria-controls="search-pane" type="button">{{ icon('search') }}找物</button>
           </div>
           {% endif %}
           <section id="follow-pane" aria-label="人物跟随">
-            <label class="field-label" for="target">跟随目标</label>
+            <div class="task-field">
+              <label class="field-label" for="target">跟随目标</label>
+              <button type="button" class="switch" id="detection-toggle" role="switch" aria-checked="false" disabled>人物识别</button>
+            </div>
             <select id="target" disabled><option value="">自动选择人物</option></select>
             <p class="notice" id="target-hint" hidden></p>
             {% if edge %}
@@ -273,13 +528,13 @@
               <button type="button" class="primary" id="start" disabled>启动普通跟随</button>
               {% if edge %}<button type="button" class="secondary" id="start-unlocked" disabled>启动不认主跟随</button>{% endif %}
             </div>
-            <div class="detection"><span>人物识别</span><button type="button" id="detection-toggle" disabled>开启人物识别</button></div>
+            <p class="timing" id="start-hint" hidden></p>
           </section>
           {% if edge %}
           <section id="passage-pane" aria-label="多模态通行" hidden>
             <div class="task-field"><label class="field-label" for="passage-task">通行任务</label><span class="signal" id="gpu-state">等待 3090</span></div>
             <textarea id="passage-task" rows="2" maxlength="300">前方空旷就缓慢前进，遇到箱子朝有空间的一侧转。</textarea>
-            <div class="launches"><button type="button" class="primary" id="passage-watch" disabled>开始只观察</button><button type="button" class="secondary" id="passage-drive" hidden disabled>启动短程通行</button></div>
+            <div class="launches"><button type="button" class="primary" id="passage-watch" disabled>{{ icon('eye') }}开始只观察</button><button type="button" class="secondary" id="passage-drive" hidden disabled>启动短程通行</button></div>
             <dl class="decision">
               <div><dt>模型建议</dt><dd id="suggestion">—</dd></div><div><dt>底盘指令</dt><dd id="actual-action">—</dd></div><div><dt>总延迟</dt><dd id="total-latency">—</dd></div>
             </dl>
@@ -287,52 +542,115 @@
             <p class="timing" id="auto-clearance"></p>
           </section>
           <section id="search-pane" aria-label="找物" hidden>
-            <label class="field-label" for="search-query">寻找什么物体？</label>
-            <textarea id="search-query" rows="2" maxlength="300" placeholder="例如：帮我找右边那把黑色凳子"></textarea>
+            <div class="task-field"><label class="field-label" for="search-query">寻找什么物体？</label><span class="signal" id="search-state">等待 3090</span></div>
+            <textarea id="search-query" rows="2" maxlength="300" placeholder="例如，找靠门的黑色凳子"></textarea>
+            <div class="query-tips" id="query-tips" role="group" aria-label="填入示例，不会启动">
+              {% for label in ['白色纸团', '矿泉水瓶', '蓝色椅子', '纸箱'] %}<button type="button">{{ label }}</button>{% endfor %}
+            </div>
             <div class="launches"><button type="button" class="primary" id="search-start" disabled>开始静止找物</button><button type="button" id="search-patrol" hidden disabled>巡搜房间并靠近</button></div>
-            <p class="notice" id="search-message">等待任务</p>
+            <p class="notice" id="search-message" role="status">等待任务</p>
             <p class="timing" id="search-interpretation" hidden></p>
-            <div class="search-picture" id="search-picture" hidden></div>
             <p class="timing" id="search-reading"></p>
             <div class="launches">
-              <button type="button" id="recall" disabled>查历史位置</button>
-              <button type="button" id="remember" hidden disabled>记到地图</button>
+              <button type="button" id="recall" disabled>{{ icon('history') }}查历史位置</button>
+              <button type="button" id="remember" class="secondary" hidden disabled>{{ icon('map') }}记到地图</button>
             </div>
-            <p id="recall-note" class="timing" role="status" hidden></p>
+            <div class="search-picture" id="search-picture" hidden></div>
+            <div id="recall-note" class="timing" role="status" hidden></div>
             <p id="remember-note" class="timing" role="status" hidden></p>
-            <a href="/room">房间地图、物体记录与禁入区</a>
+            <a href="/room">房间地图、物体记录与禁入区 {{ icon('right') }}</a>
           </section>
           {% endif %}
         </div>
-        <div class="control-footer">
-          <div class="session-info"><strong id="session-name">当前会话</strong><p id="follow-status" role="status">等待连接</p><p id="action-error" role="alert" hidden></p></div>
-          <button type="button" class="stop" id="stop">停止当前任务</button>
+      </section>
+      {% if edge %}
+      <section class="card radar" aria-labelledby="radar-title">
+        <header class="card-head">
+          <h2 class="row" id="radar-title">{{ icon('radar') }}四向雷达净距</h2>
+          <span class="signal" id="scan-state">等待扫描</span>
+        </header>
+        <div class="radar-body">
+          <svg class="scope" viewBox="0 0 224 224" aria-hidden="true">
+            <defs>
+              <radialGradient id="scope-bg"><stop stop-color="var(--accent)" stop-opacity=".12"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".01"/></radialGradient>
+              <linearGradient id="body-paint" x2="1" y2="1"><stop stop-color="#bfdbdf"/><stop offset="1" stop-color="#648597"/></linearGradient>
+            </defs>
+            <g fill="none" stroke="currentColor" class="grid">
+              <circle cx="112" cy="112" r="93" fill="url(#scope-bg)"/>
+              <circle cx="112" cy="112" r="74" stroke-dasharray="3 4"/>
+              <circle cx="112" cy="112" r="53"/>
+              <path d="M112 19v186M19 112h186M46 46l132 132m0-132L46 178" stroke-dasharray="4 4"/>
+              <circle cx="112" cy="112" r="84" stroke-dasharray="1 5.6" stroke-width="4"/>
+            </g>
+            {% for side,angle in [('front',0), ('right',90), ('rear',180), ('left',270)] %}
+            <path class="sector" id="sector-{{ side }}" d="M52 41a93 93 0 0 1 120 0" transform="rotate({{ angle }} 112 112)"/>
+            {% endfor %}
+            <g text-anchor="middle"><text x="112" y="10">前</text><text x="112" y="222">后</text><text x="7" y="116">左</text><text x="217" y="116">右</text></g>
+            <path fill="var(--accent)" d="M112 44l-7 12 7-3 7 3Z"/>
+            <g fill="#0e1b28" stroke="#70859a" stroke-width="1.2">
+              {% for x in [76,137] %}{% for y in [78,122] %}
+              <rect x="{{ x }}" y="{{ y }}" width="11" height="25" rx="4"/>
+              <path stroke="#50677b" d="M{{ x+2 }} {{ y+6 }}h7m-7 6h7m-7 6h7"/>
+              {% endfor %}{% endfor %}
+              <rect x="87" y="71" width="50" height="82" rx="12" fill="url(#body-paint)" stroke="#aec5cc"/>
+              <rect x="91" y="77" width="42" height="69" rx="8" fill="#213544" stroke="#415d6c"/>
+              <rect x="100" y="68" width="24" height="9" rx="3" fill="#334f60"/>
+              <path stroke="#6ff5d5" stroke-width="3" stroke-linecap="round" d="M104 72h16"/>
+              <circle cx="112" cy="99" r="15" fill="#182835"/>
+              <circle cx="112" cy="99" r="10" fill="#294851" stroke="#58d6bd"/>
+              <circle cx="112" cy="99" r="4" fill="#6cead0" stroke="none"/>
+              <path stroke="#7997a9" stroke-width="2" d="M101 124h22m-22 5h22m-22 5h22"/>
+            </g>
+          </svg>
+          <dl class="ranges">
+            {% for side,label,angle in [('front','前方',0),('left','左侧',-90),('right','右侧',90),('rear','后方',180)] %}
+            <div><dt><svg class="icon" aria-hidden="true" style="transform:rotate({{ angle }}deg)"><use href="#i-up"/></svg>{{ label }}</dt>
+              <dd><span id="range-{{ side }}">—</span><em>m</em><small id="coverage-{{ side }}">— / —</small></dd></div>
+            {% endfor %}
+          </dl>
         </div>
-        {% if edge %}
-        <section class="device-row model-panel" id="model-panel" aria-label="多模态模型开关" hidden>
-          <div>
-            <strong>多模态模型</strong><span class="signal" id="model-state" role="status">检查中</span>
-            <p class="timing" id="model-memory">RTX 3090 · 正在读取显存</p>
-          </div>
-          <div class="model-actions">
-            <button type="button" class="secondary" id="model-pause" disabled>暂停并释放显存</button>
-            <button type="button" class="primary" id="model-resume" hidden disabled>恢复模型</button>
-          </div>
-          <p class="notice" id="model-note" hidden></p>
-        </section>
-        {% endif %}
+        <div class="radar-caption"><span>以车体外廓为基准</span><span>有效覆盖 / 总格数</span></div>
       </section>
-      <section class="card telemetry-card" aria-labelledby="data-title">
-        <header class="card-head"><h2 id="data-title">运行遥测</h2><span class="head-meta" id="version"></span></header>
-        <dl class="telemetry">
-          <div><dt>模式与状态</dt><dd id="mode-state">—</dd></div>
-          <div><dt>跟随测距与限速</dt><dd id="range-state">—</dd></div>
-          <div><dt>下发 / 实际前进</dt><dd id="speed-state">—</dd></div>
-          <div><dt>识别与控制性能</dt><dd id="health-detail">—</dd></div>
-        </dl>
-      </section>
+      {% endif %}
       </div>
     </div>
+    {% if edge %}
+    <div class="lower">
+      <section class="card" id="object-detection" aria-labelledby="object-title">
+        <header class="card-head"><h2 class="row" id="object-title">{{ icon('cube') }}地面物品识别</h2><button type="button" class="secondary small" id="object-detect">{{ icon('tracking') }}识别当前画面</button></header>
+        <div class="control-body">
+          <div class="object-tools">
+            <p class="timing" id="object-result" role="status">车端 YOLO26n · 瓶子、糖果、纸、纸杯、鞋</p>
+            <nav class="camera-links" aria-label="相机视图"><a class="btn" href="/camera/color.mjpg">原速相机 {{ icon('right') }}</a></nav>
+          </div>
+          <div class="search-picture" id="object-picture" hidden></div>
+        </div>
+      </section>
+      <section class="card model-panel" id="model-panel" aria-label="多模态模型开关" hidden>
+        <header class="card-head"><h2 class="row">{{ icon('gpu') }}多模态模型</h2><span class="signal" id="model-state" role="status">检查中</span></header>
+        <div class="control-body">
+          <div class="model-data">
+            <span class="timing" id="model-memory">RTX 3090 · 正在读取显存</span>
+            <div class="model-actions">
+              <button type="button" class="small" id="model-pause" disabled>暂停并释放显存</button>
+              <button type="button" class="small primary" id="model-resume" hidden disabled>恢复模型</button>
+            </div>
+          </div>
+          <div class="memory-track" id="memory-track" hidden><span id="memory-used"></span></div>
+          <p class="notice" id="model-note" hidden></p>
+        </div>
+      </section>
+    </div>
+    {% endif %}
+    <section class="card telemetry-card" aria-labelledby="data-title">
+      <header class="card-head"><h2 class="row" id="data-title">{{ icon('chart') }}运行遥测</h2><span class="head-meta" id="version"></span></header>
+      <dl class="telemetry">
+        <div><dt>模式与状态</dt><dd id="mode-state">—</dd></div>
+        <div><dt>跟随测距与限速</dt><dd id="range-state">—</dd></div>
+        <div><dt>下发 / 实际前进</dt><dd id="speed-state">—</dd></div>
+        <div><dt>识别与控制性能</dt><dd id="health-detail">—</dd></div>
+      </dl>
+    </section>
     <aside class="card devices" aria-label="设备与运行说明">
       <div class="device-row">
         <details><summary>运行参数与说明</summary>
@@ -342,11 +660,12 @@
             {% if edge %}
             <p>跟随优先采用雷达测距，远距离可用画面低速辅助。近距离缺少可靠回波、丢失人物或遇障时，车端停车等待。</p>
             <p>试跑限速 {{ "%.2f"|format(trial_speed) }} m/s，最晚到时停车。试跑期间请在车旁看护。</p>
-            <p>四向净距按车体保守外廓计算。覆盖数表示本区有有效回波的角度格数。只观察模式显示模型建议，底盘保持停车。</p>
+            <p>四向净距以车体外廓为基准。绿色表示雷达覆盖完整，黄色表示部分覆盖，红色表示低于通行模式净距要求。灰色表示正在等待有效数据。</p>
+            <p>只观察模式显示模型建议，底盘保持停车。按 Esc 可停止当前任务。关机确认窗口打开时，Esc 用于取消关机。</p>
             {% endif %}
           </div>
         </details>
-        {% if edge %}<button type="button" id="shutdown-host">关闭车载主机</button>{% endif %}
+        {% if edge %}<button type="button" id="shutdown-host" class="small">{{ icon('power') }}关闭车载主机</button>{% endif %}
       </div>
     </aside>
     {% if edge %}
@@ -357,6 +676,24 @@
     </form></dialog>
     {% endif %}
   </main>
+  <footer class="dock">
+    <div class="control-footer wrap">
+      <div class="session">
+        <span id="pulse" class="pulse">{{ icon('pulse') }}</span>
+        <div class="session-info">
+          <strong id="session-name">当前会话</strong>
+          <p id="follow-status" role="status">等待连接</p>
+          <p id="action-error" role="alert" hidden></p>
+        </div>
+      </div>
+      <div class="status-set" aria-label="传感器与底盘状态">
+        <span class="signal" id="video-state">相机等待中</span>
+        <span class="signal" id="depth-state">雷达等待中</span>
+        <span class="signal" id="control-state">底盘等待中</span>
+      </div>
+      <button type="button" class="stop" id="stop" aria-keyshortcuts="Escape"><span id="stop-text">停止当前任务</span><kbd>Esc</kbd></button>
+    </div>
+  </footer>
   <script>
     const get = id => document.getElementById(id);
     const target = get('target');
@@ -388,6 +725,55 @@
     let paneChosen = false;
     let followSequence = 0;
     const nextFollowSequence = () => (followSequence = Math.max(Date.now(), followSequence + 1));
+
+    function switchIcon(button, name, label) {
+      button.querySelector('use').setAttribute('href', '#i-' + name);
+      button.title = label;
+      button.setAttribute('aria-label', label);
+    }
+
+    function setTheme(light) {
+      document.documentElement.dataset.theme = light ? 'light' : 'dark';
+      document.querySelector('meta[name="theme-color"]').content = light ? '#ffffff' : '#0f151d';
+      switchIcon(get('theme'), light ? 'moon' : 'sun', light ? '使用深色主题' : '使用浅色主题');
+    }
+    setTheme(document.documentElement.dataset.theme === 'light');
+    get('theme').onclick = () => {
+      setTheme(document.documentElement.dataset.theme !== 'light');
+      try { localStorage.setItem('wheeltec.theme', document.documentElement.dataset.theme); } catch {}
+    };
+
+    const mobileLayout = matchMedia('(max-width: 647px), (max-width: 800px) and (min-height: 561px)');
+    function layoutSignals() {
+      const holder = mobileLayout.matches ? get('mobile-signals') : document.querySelector('.status-set');
+      for (const id of ['video-state', 'depth-state', 'control-state']) holder.append(get(id));
+    }
+    layoutSignals();
+    mobileLayout.addEventListener('change', layoutSignals);
+    get('guides').onclick = () => {
+      const button = get('guides');
+      button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+      renderCamera();
+    };
+    function focusCamera(expand) {
+      document.body.classList.toggle('focus-view', expand);
+      const button = get('focus');
+      switchIcon(button, expand ? 'shrink' : 'expand', expand ? '还原相机' : '放大相机');
+      button.setAttribute('aria-pressed', String(expand));
+      for (const node of document.querySelectorAll('.mast,.side,.lower,.telemetry-card,.devices')) {
+        node.inert = expand;
+      }
+      button.focus({preventScroll:true});
+    }
+    get('focus').onclick = () => focusCamera(!document.body.classList.contains('focus-view'));
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || event.repeat || event.isComposing || event.keyCode === 229 || event.defaultPrevented ||
+          get('shutdown-dialog')?.open) return;
+      event.preventDefault();
+      if (document.body.classList.contains('focus-view')) focusCamera(false);
+      if (!pageState || pendingActions || pageState.lab_mission?.active || pageState.teleop?.active ||
+          pageState.passage?.session_id || followActive(pageState)) stop.click();
+    });
 
     get('object-detect')?.addEventListener('click', async event => {
       const button = event.currentTarget;
@@ -448,7 +834,7 @@
 
     const formatted = (value, places) => Number.isFinite(value) ? value.toFixed(places) : '—';
     const milliseconds = value => Number.isFinite(value) ? Math.round(value) + ' ms' : '—';
-    const followActive = s => Boolean(s?.follow.automatic || s?.follow.target != null);
+    const followActive = s => Boolean(s?.follow.automatic || s?.follow.unlocked || s?.follow.target != null);
 
     function renderCamera() {
       const s = pageState;
@@ -457,8 +843,11 @@
       video.hidden = !fresh;
       const placeholder = get('video-placeholder');
       placeholder.hidden = Boolean(fresh);
-      placeholder.textContent = s ? '等待新的相机画面…' : '正在连接小车相机…';
-      get('track-count').dataset.live = String(Boolean(fresh));
+      const offline = !s && get('connection').dataset.tone === 'bad';
+      get('camera-message').textContent = offline ? '车端连接中断' : s ? '等待新的相机画面…' : '正在连接小车相机…';
+      get('camera-help').textContent = offline ? '正在重连，请确认小车和控制服务在线' : '收到新画面后自动显示';
+      get('reticle').hidden = !fresh || get('guides').getAttribute('aria-pressed') !== 'true';
+      signal('preview-state', fresh ? '实时' : offline ? '离线' : '等待画面', fresh ? 'good' : offline ? 'bad' : '');
       signal('video-state', s ? (fresh ? '相机在线' : '相机等待中') : '相机未知', s ? (fresh ? 'good' : 'warn') : '');
     }
 
@@ -472,8 +861,9 @@
       const badge = get('battery-state');
       const voltage = battery?.voltage;
       const available = Number.isFinite(voltage) && voltage > 0;
-      const percent = available && Number.isFinite(battery?.percent) ? battery.percent : null;
-      get('battery-label').textContent = percent === null ? '电池 —%' : '估算 ' + percent + '% · ' + voltage.toFixed(2) + ' V';
+      const percent = available && Number.isFinite(battery?.percent) ? Math.round(Math.max(0, Math.min(100, battery.percent))) : null;
+      get('battery-label').textContent = !available ? '电池 —%' :
+        (percent === null ? '电量未知' : '估算 ' + percent + '%') + ' · ' + voltage.toFixed(2) + ' V';
       get('battery-fill').style.width = (percent ?? 0) + '%';
       badge.dataset.tone = percent === null ? '' : percent <= 5 ? 'bad' : percent <= 20 ? 'warn' : 'good';
       badge.title = available
@@ -526,7 +916,7 @@
     }
 
     async function refreshPreview() {
-      if (document.visibilityState !== 'visible' || pendingActions || previewRequest) return;
+      if (document.visibilityState !== 'visible' || !pageState?.video || pendingActions || previewRequest) return;
       const controller = new AbortController();
       previewRequest = controller;
       const deadline = setTimeout(() => controller.abort(), 850);
@@ -534,7 +924,7 @@
         const response = await fetch('/preview.jpg', {cache: 'no-store', signal: controller.signal});
         if (!response.ok) return;
         const blob = await response.blob();
-        if (controller.signal.aborted || pendingActions) return;
+        if (controller.signal.aborted || !pageState?.video || pendingActions) return;
         const oldUrl = previewUrl;
         previewUrl = URL.createObjectURL(blob);
         video.src = previewUrl;
@@ -575,18 +965,33 @@
     function showPlan() {
       const follow = pageState?.follow;
       const passage = pageState?.passage;
-      const meters = follow?.target === null && !follow?.unlocked ?
-        pageState.distances_m[target.value] : follow?.distance_m;
-      get('distance').textContent = formatted(meters, 2);
       const manual = pageState?.teleop?.active;
-      get('forward').textContent = formatted(manual ? pageState.actuator?.sent?.forward_mps : passage?.session_id ? null : follow?.forward_mps, 3);
-      get('turn').textContent = formatted(manual ? pageState.actuator?.sent?.turn_rad_s : passage?.session_id ? null : follow?.turn_rad_s, 3);
+      const issued = manual || passage?.session_id;
+      const search = pageState?.search;
+      const values = issued ? pageState?.actuator?.sent : follow;
+      const meters = search ? search.distance_m : issued ? passage?.sectors?.front?.clearance_m :
+        follow?.target === null && !follow?.unlocked ? pageState.distances_m[target.value] : follow?.distance_m;
+      get('distance-label').textContent = search ? '车头到物体' : issued ? '前方净距' : '车头到人物';
+      get('forward-label').textContent = issued ? '下发前进' : '计划前进';
+      get('turn-label').textContent = issued ? '下发转向' : '计划转向';
+      get('distance').textContent = formatted(meters, 2);
+      get('forward').textContent = formatted(values?.forward_mps, 3);
+      get('turn').textContent = formatted(values?.turn_rad_s, 3);
       const labels = {idle:'待机', confirming:'确认目标', following:'跟随中', arrived:'到达距离',
         waiting_person:'等待人物', waiting_corridor:'等待通道', fault_paused:'故障暂停', manual_stop:'人工停止'};
-      const sessionName = manual ? '遥控驾驶' : pageState?.search ? (pageState.patrol ? '房间巡搜' : '静止找物') : passage?.session_id ? (passage.execute ? '多模态短程通行' : '多模态只观察') :
+      const lab = pageState?.lab_mission?.active;
+      const sessionName = lab ? '实验室补图' : manual ? '遥控驾驶' : pageState?.search ? (pageState.patrol ? '房间巡搜' : '静止找物') : passage?.session_id ? (passage.execute ? '多模态短程通行' : '多模态只观察') :
         followActive(pageState) ? (follow.unlocked ? '不认主跟随' : '普通跟随') : pageState ? '当前无任务' : '会话状态未知';
       get('session-name').textContent = sessionName;
-      get('mode-state').textContent = manual ? sessionName + ' · ' + pageState.teleop.reason : passage?.session_id ? sessionName + ' · ' + (pageState.search?.reason || passage.reason) :
+      const busy = Boolean(lab || manual || passage?.session_id || followActive(pageState));
+      const phase = get('task-state');
+      const viewOnly = pageState?.view_only;
+      const paused = Boolean(follow?.pause_reason);
+      phase.textContent = !pageState ? '未连接' : viewOnly ? '仅查看' : issued ? sessionName :
+        busy ? labels[follow.state] || sessionName : pageState.control_ready ? '待机' : '底盘未就绪';
+      phase.dataset.tone = paused || viewOnly ? 'warn' : busy ? 'good' : '';
+      get('pulse').dataset.active = String(busy);
+      get('mode-state').textContent = lab ? sessionName + ' · ' + pageState.lab_mission.reason : manual ? sessionName + ' · ' + pageState.teleop.reason : passage?.session_id ? sessionName + ' · ' + (pageState.search?.reason || passage.reason) :
         follow ? (followActive(pageState) ? sessionName + ' · ' : '') + (labels[follow.state] || follow.state) : '—';
       get('range-state').textContent = follow && !manual && !passage?.session_id ? ({lidar:'雷达', visual:'画面辅助', none:'等待测距'}[follow.source] || '等待测距') +
         ' · ' + (follow.limit_mps ?? 0).toFixed(2) + ' m/s · ' + follow.limit_reason : '—';
@@ -595,18 +1000,19 @@
         formatted(odom?.age_s < 1 ? odom.forward_mps : null, 3) + ' m/s';
       const p = pageState?.performance;
       get('version').textContent = pageState?.version ? 'v' + pageState.version : '';
-      get('stream-fps').textContent = formatted(p?.fps, 1) + ' FPS';
+      get('stream-fps').textContent = '识别 ' + formatted(p?.fps, 1) + ' FPS';
       get('health-detail').textContent = p ? '延迟 P95 ' + milliseconds(p.latency_p95_ms) +
         (pageState.calibration?.braking ? '' : ' · 制动实测待完成') : '—';
     }
 
-    const directions = {front:'Top', left:'Left', right:'Right', rear:'Bottom'};
+    const directions = ['front', 'left', 'right', 'rear'];
     const modelLabels = {on:'已开启', off:'已暂停', partial:'未完全就绪', starting:'正在加载', stopping:'正在释放'};
     const modelsBlocked = () => modelChanging || Boolean(models.state && models.state !== 'on');
 
     function renderModels(s) {
       if (get('model-panel').hidden) return;
       const state = models.state;
+      get('model-link').title = 'RTX 3090 · ' + (modelLabels[state] || '检查中');
       const busy = s?.passage?.session_id || s?.search || s?.patrol || s?.lab_mission?.active;
       const label = models.loading ? '正在加载 ' + models.loading :
         modelLabels[state] || (modelError ? '状态未知' : '检查中');
@@ -658,13 +1064,20 @@
           get('model-memory').textContent = 'RTX 3090 · ' + (pending ? '已用 ' + (models.elapsed_s || 0) + ' 秒' : mem ?
             '可用 ' + (mem.free_mib / 1024).toFixed(1) + ' / ' + (mem.total_mib / 1024).toFixed(1) + ' GiB' : '显存暂不可用');
           updateButtons();
+          const track = get('memory-track');
+          track.hidden = pending || !Number.isFinite(mem?.total_mib) || !Number.isFinite(mem?.free_mib) || mem.total_mib <= 0;
+          if (!track.hidden) {
+            const used = Math.min(100, Math.max(0, Math.round(100 * (1 - mem.free_mib / mem.total_mib))));
+            get('memory-used').style.width = used + '%';
+            track.title = '显存已用 ' + used + '%';
+          }
           modelTimer = setTimeout(requestModels, pending ? 1500 : 6000);
         }
       }
     }
 
     function renderPassage(p, sent) {
-      const active = Boolean(p?.session_id);
+      const active = Boolean(p?.session_id && !pageState?.search && !pageState?.lab_mission?.active);
       const latency = active ? p.latency : null;
       const names = {stop:'停车',forward:'前进',left:'左转',right:'右转'};
       const hasSpeed = Number.isFinite(sent?.forward_mps) && Number.isFinite(sent?.turn_rad_s);
@@ -673,7 +1086,7 @@
       const available = p?.online && !modelsBlocked();
       signal('gpu-state', available ? '3090 在线' : modelsBlocked() ? modelLabels[models.state] : '等待 3090', available ? 'good' : 'warn');
       const task = get('passage-task');
-      task.readOnly = active;
+      task.readOnly = Boolean(p?.session_id);
       if (active && task.value !== p.task) task.value = p.task;
       get('suggestion').textContent = latency?.total_ms != null ? names[p.suggestion] || '—' : '—';
       get('actual-action').textContent = actual;
@@ -685,16 +1098,24 @@
       get('total-latency').textContent = milliseconds(latency?.total_ms);
       get('timing').textContent = latency?.total_ms != null ? '取帧 ' + milliseconds(latency.fetch_ms) +
         ' · 推理 ' + milliseconds(latency.infer_ms) + ' · 回传往返 ' + milliseconds(p.reply_ms) : '等待本次任务的推理结果';
-      for (const [side, border] of Object.entries(directions)) {
+      const hasScan = Boolean(p?.sectors);
+      const freshScan = hasScan && Number.isFinite(p?.scan_age_s);
+      signal('scan-state', freshScan ? milliseconds(p.scan_age_s * 1000) + ' 前' : hasScan ? '已接收' :
+        Number.isFinite(p?.scan_age_s) ? '扫描已过期' : '等待扫描', hasScan ? 'good' : p ? 'warn' : '');
+      for (const side of directions) {
         const sector = p?.sectors?.[side];
         const measured = Number.isFinite(sector?.clearance_m);
         const complete = measured && sector.total_bins > 0 && sector.covered_bins === sector.total_bins;
-        const inside = measured && sector.clearance_m < 0;
+        const near = measured && sector.clearance_m < (p.auto_clearance_m ?? 0);
+        const tone = !sector ? '' : near ? 'bad' : complete ? 'good' : 'warn';
         const reading = get('range-' + side);
         reading.textContent = formatted(sector?.clearance_m, 2);
-        reading.closest('dl > div').dataset.inside = String(inside);
-        get('coverage-' + side).textContent = sector ? (inside ? '外廓内 · ' : '覆盖 ') + sector.covered_bins + '/' + sector.total_bins : '等待扫描';
-        get('sector-ring').style['border' + border + 'Color'] = !sector ? '#687c71' : inside ? '#ffa59a' : complete ? '#b4db84' : '#edb771';
+        const row = reading.closest('dl > div');
+        row.dataset.tone = get('sector-' + side).dataset.tone = tone;
+        row.title = !sector ? '等待有效扫描' : near ? '低于通行模式净距要求' :
+          complete ? '本区覆盖完整' : '本区覆盖不完整';
+        get('coverage-' + side).textContent = sector && Number.isFinite(sector.total_bins)
+          ? sector.covered_bins + ' / ' + sector.total_bins : '— / —';
       }
     }
 
@@ -704,7 +1125,7 @@
       const trialBlocked = s?.sensors.trial_block_reason;
       const automatic = useAutoTarget();
       const psg = s?.passage;
-      const running = followActive(s) || Boolean(psg?.session_id) || Boolean(s?.teleop?.active);
+      const running = followActive(s) || Boolean(psg?.session_id || s?.teleop?.active || s?.lab_mission?.active);
       if (get('passage-watch')) {
         renderModels(s);
         renderSearch(s, running);
@@ -735,13 +1156,20 @@
         startUnlocked.disabled = pendingActions > 0 || !s?.enabled || s.view_only || running ||
           !s.control_ready || trialSelected;
       }
-      stop.textContent = s?.teleop?.active ? '停止遥控驾驶' : s?.search ? '停止找物' : psg?.session_id ? '停止多模态通行' : s?.follow.unlocked ? '停止不认主跟随' : followActive(s) ? '停止跟随' : '停止当前任务';
+      get('stop-text').textContent = s?.lab_mission?.active ? '停止补图' : s?.teleop?.active ? '停止遥控驾驶' : s?.search ? '停止找物' : psg?.session_id ? '停止多模态通行' : s?.follow.unlocked ? '停止不认主跟随' : followActive(s) ? '停止跟随' : '停止当前任务';
       detection.disabled = pendingActions > 0 || !s || s.follow.unlocked || Boolean(psg?.session_id) || s.teleop?.active;
-      detection.textContent = s?.enabled ? '关闭人物识别' : '开启人物识别';
+      detection.setAttribute('aria-checked', String(Boolean(s?.enabled)));
+      detection.title = s?.enabled ? '关闭人物识别' : '开启人物识别';
+      const hint = get('start-hint');
+      hint.textContent = !s ? '等待车端连接' : s.view_only ? '只读模式，无法启动跟随' :
+        running ? '如需切换任务，请先停止当前任务。' : !s.enabled ? '请先开启人物识别' :
+        !s.control_ready ? s.control_error || '等待底盘就绪' :
+        !snapshots && !s.sensors.aligned ? '正在等待相机和深度对齐' : '';
+      hint.hidden = !hint.textContent;
     }
 
     async function refresh() {
-      if (refreshing) return;
+      if (refreshing || document.hidden) return;
       refreshing = true;
       try {
         const response = await fetch('/status', {cache: 'no-store', signal: AbortSignal.timeout(1800)});
@@ -751,17 +1179,17 @@
         if (backendSession && session && session !== backendSession) target.value = '';
         backendSession = session;
         pageState = s;
-        signal('connection', '控制台在线', 'good');
+        signal('connection', s.backend === 'robot' ? '车端在线' : '控制台在线', 'good');
         const lidarReady = s.follow?.target != null ? s.sensors.lidar : !!s.passage?.sectors;
         signal('depth-state', lidarReady ? '雷达可用' : '雷达待确认', lidarReady ? 'good' : 'warn');
         signal('control-state', s.control_ready ? '底盘已连接' : '底盘未就绪', s.control_ready ? 'good' : 'warn');
-        showBattery(s.battery);
+        showBattery({...s.battery, voltage:s.battery?.voltage ?? s.battery_voltage});
         get('control-state').title = s.control_error || '';
         get('status').textContent = s.status;
-        get('track-count').textContent = s.ids.length + ' 个跟踪目标';
+        get('track-count').textContent = s.enabled ? s.ids.length + ' 个目标' : '识别已关';
         const followStatus = get('follow-status');
         const remaining = s.follow.local_trial_seconds;
-        const followMessage = s.teleop?.active ? s.teleop.reason : s.patrol ? s.patrol.reason : s.search ? s.search.reason : s.passage?.session_id ? s.passage.reason : remaining == null ? s.follow.status :
+        const followMessage = s.lab_mission?.active ? s.lab_mission.reason : s.teleop?.active ? s.teleop.reason : s.patrol ? s.patrol.reason : s.search ? s.search.reason : s.passage?.session_id ? s.passage.reason : remaining == null ? s.follow.status :
           s.follow.status + ' · 剩余 ' + Math.ceil(remaining) + ' 秒';
         if (followStatus.textContent !== followMessage) followStatus.textContent = followMessage;
         followStatus.dataset.tone = s.follow.status.startsWith('已暂停') ? 'warn' : s.follow.target !== null ? 'good' : '';
@@ -774,15 +1202,15 @@
         signal('control-state', '底盘未知', '');
         showBattery(null);
         get('status').textContent = '正在重新连接…';
-        get('track-count').textContent = '跟踪状态未知';
-        get('follow-status').textContent = '跟随状态未知';
+        get('track-count').textContent = '跟踪未知';
+        get('follow-status').textContent = '连接中断，无法确认小车是否已停';
         get('follow-status').dataset.tone = 'warn';
         target.disabled = true;
       } finally {
+        refreshing = false;
         renderCamera();
         showPlan();
         updateButtons();
-        refreshing = false;
       }
     }
 
@@ -796,25 +1224,33 @@
       query.readOnly = Boolean(search) && s?.passage?.execute && search.phase !== 'ambiguous';
       if (search && query.dataset.session !== search.session_id) query.value = search.query;
       query.dataset.session = search?.session_id || '';
+      get('query-tips').hidden = Boolean(search);
+      const available = s?.search_available && !modelsBlocked();
+      signal('search-state', available ? '3090 在线' : modelsBlocked() ? modelLabels[models.state] : '等待 3090', available ? 'good' : 'warn');
       const refine = search && !query.readOnly && query.value.trim() !== search.query;
       const history = get('recall-note');
       get('recall').disabled = !s || s.view_only || !query.value.trim() || readingHistory;
       if (history.dataset.query !== query.value.trim() || history.dataset.session !== query.dataset.session) {
         history.hidden = true;
       }
+      const id = search?.observation_id;
+      const key = id ? search.session_id + '/' + id + '/' + search.phase : '';
       const save = get('remember'), note = get('remember-note');
       save.hidden = !search || s.view_only || s.passage?.execute;
-      save.disabled = savingPosition || refine || picture.hidden || search?.phase !== 'confirmed' ||
+      save.disabled = savingPosition || refine || picture.hidden || picture.dataset.shown !== key || search?.phase !== 'confirmed' ||
         !Number.isFinite(search?.distance_m) || pendingActions > 0;
       if (note.dataset.session !== query.dataset.session) {
         note.dataset.session = query.dataset.session;
         note.textContent = '载入已存地图并定位后，可记录两帧确认且测距可靠的物体。';
       }
       note.hidden = save.hidden;
+      get('search-start').parentElement.hidden = Boolean(search && !refine);
       get('search-start').textContent = refine ? '按新描述查找' : '开始静止找物';
       get('search-start').disabled = modelsBlocked() || !s?.search_available || s?.view_only || (running && !refine) || !query.value.trim() || pendingActions > 0;
       get('search-patrol').hidden = !s?.search_commissioned;
       get('search-patrol').disabled = get('search-start').disabled || running || !s?.control_ready || !s?.enabled;
+      get('search-message').dataset.tone = !available || ['ambiguous','error','stale'].includes(search?.phase) ? 'warn' :
+        search?.phase === 'confirmed' && Number.isFinite(search?.distance_m) ? 'good' : '';
       get('search-message').textContent = modelsBlocked() ? '多模态模型' + modelLabels[models.state] :
         s?.patrol?.reason || search?.reason || (s?.last_patrol ? s.last_patrol.query + ' · ' + s.last_patrol.reason :
         s?.search_available ? '输入物体描述开始找物' : '等待 3090 找物服务');
@@ -824,19 +1260,28 @@
       const interpretation = get('search-interpretation');
       interpretation.hidden = !search?.interpretation;
       interpretation.textContent = search?.interpretation ? '模型把「' + search.query + '」理解为「' + search.interpretation + '」' : '';
-      const id = search?.observation_id;
-      const key = id ? search.session_id + '/' + id + '/' + search.phase : '';
       if (picture.dataset.key === key) return;
+      // Keep the previous photo and boxes together only while refreshing a confirmed result.
+      const keep = search?.phase === 'confirmed' && picture.dataset.shown?.startsWith(search.session_id + '/') &&
+        picture.dataset.shown.endsWith('/confirmed');
       picture.dataset.key = key;
       save.disabled = true;
-      picture.hidden = true;
-      picture.replaceChildren();
-      if (!id) return;
+      if (!keep) {
+        picture.hidden = true;
+        picture.replaceChildren();
+        picture.dataset.shown = '';
+      }
+      if (!id) {
+        picture.removeAttribute('aria-busy');
+        return;
+      }
+      picture.setAttribute('aria-busy', 'true');
       const img = new Image();
       img.alt = '模型用于本次判断的照片';
       img.onload = () => {
         if (picture.dataset.key !== key) return;
-        picture.append(img);
+        const contents = document.createDocumentFragment();
+        contents.append(img);
         for (const [index, box] of search.boxes.entries()) {
           const selectable = search.phase === 'ambiguous';
           const mark = document.createElement(selectable ? 'button' : 'div');
@@ -851,22 +1296,65 @@
             mark.setAttribute('aria-label','选择候选 '+(index+1));
             mark.onclick = () => send('/search/select', {session_id:search.session_id, observation_id:id, index});
           }
-          picture.append(mark);
+          contents.append(mark);
         }
+        picture.replaceChildren(contents);
+        picture.dataset.shown = key;
+        picture.setAttribute('aria-busy', 'false');
         picture.hidden = false;
         updateButtons();
       };
-      img.onerror = () => { if (picture.dataset.key === key) picture.dataset.key = ''; };
+      img.onerror = () => {
+        if (picture.dataset.key !== key) return;
+        picture.dataset.key = picture.dataset.shown = '';
+        picture.hidden = true;
+        picture.replaceChildren();
+        picture.removeAttribute('aria-busy');
+      };
       img.src = '/search/photo/' + encodeURIComponent(search.session_id) + '/' + encodeURIComponent(id);
     }
-    function describeSighting(item) {
-      const time = new Date(Number(item.stamp)/1e6).toLocaleString('zh-CN', {hour12:false});
-      if (!Number.isFinite(item.range_m)) return time + ' 记录于地图，请先定位再查方向';
+    get('query-tips')?.addEventListener('click', event => {
+      const choice = event.target.closest('button');
+      if (!choice) return;
+      const input = get('search-query');
+      input.value = choice.textContent;
+      updateButtons();
+      input.focus({preventScroll:true});
+    });
+
+    function sightingRow(item) {
+      const row = document.createElement('div');
+      row.className = 'history-row';
       const deg = item.bearing_deg;
-      const direction = deg == null ? '车身附近' : Math.abs(deg) <= 5 ? '正前方' :
-        Math.abs(deg) >= 175 ? '正后方' : (deg > 0 ? '向左 ' : '向右 ') + Math.abs(deg) + '°';
-      return time + ' · ' + direction + ' · 距车身原点约 ' + item.range_m.toFixed(2) + ' m' +
-        (item.possible_occlusion ? ' · 地图显示视线可能受阻或经过未知区' : '');
+      const directional = Number.isFinite(deg) && Number.isFinite(item.range_m);
+      const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      arrow.setAttribute('class','icon');
+      arrow.setAttribute('aria-hidden','true');
+      const use = document.createElementNS(arrow.namespaceURI, 'use');
+      use.setAttribute('href', directional ? '#i-up' : '#i-map');
+      if (directional) arrow.style.transform = 'rotate(' + (-deg) + 'deg)';
+      arrow.append(use);
+      const info = document.createElement('div'), label = document.createElement('strong');
+      label.textContent = item.label;
+      if (Number.isFinite(item.range_m)) {
+        const direction = !directional ? '车身附近' : Math.abs(deg) <= 5 ? '正前方' :
+          Math.abs(deg) >= 175 ? '正后方' : (deg > 0 ? '向左 ' : '向右 ') + Math.abs(deg) + '°';
+        label.textContent += ' · ' + direction + ' · ' + item.range_m.toFixed(2) + ' m';
+      } else {
+        label.textContent += ' · 请先定位再查方向';
+      }
+      const detail = document.createElement('small');
+      detail.textContent = new Date(Number(item.stamp)/1e6).toLocaleString('zh-CN', {hour12:false}) +
+        ' · 记录 ' + item.count + ' 次';
+      info.append(label, detail);
+      if (item.possible_occlusion) {
+        const warning = document.createElement('small');
+        warning.className = 'warning';
+        warning.textContent = '地图显示视线可能受阻或经过未知区';
+        info.append(warning);
+      }
+      row.append(arrow, info);
+      return row;
     }
     get('recall')?.addEventListener('click', async () => {
       const input = get('search-query'), note = get('recall-note');
@@ -887,10 +1375,10 @@
         if (!response.ok) throw Error(result.error || '请先载入已存地图');
         const matches = result.sightings.filter(item => normalize(item.label) === wanted ||
           (accepted && normalize(item.label) === normalize(accepted)));
-        note.textContent = matches.length ? '共 ' + matches.length + ' 处历史位置。方位按查询时车头计算，需重新识别。' :
+        note.textContent = matches.length ? '共 ' + matches.length + ' 处历史位置。以查询时的车头朝向和车身原点为准，需重新识别。' :
           '本地图没有同名记录，可到房间地图按关键词筛选。';
         for (const item of matches.slice(0, 3)) {
-          note.append(document.createElement('br'), document.createTextNode(item.label + ' · ' + describeSighting(item)));
+          note.append(sightingRow(item));
         }
       } catch (e) {
         note.textContent = e.message || '读取历史位置失败';
@@ -984,9 +1472,19 @@
         setTimeout(() => { video.src = '/video?reconnect=' + Date.now(); }, 1000);
       });
     }
-    document.addEventListener('visibilitychange', heartbeat);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        previewRequest?.abort();
+        previewReceived = -Infinity;
+        return;
+      }
+      heartbeat();
+      refresh();
+      if (snapshots) refreshPreview();
+    });
     if (get('model-panel') && ['http://127.0.0.1:8769','http://localhost:8769'].includes(location.origin)) {
       get('model-panel').hidden = false;
+      get('model-link').hidden = false;
       get('model-pause').addEventListener('click', () => requestModels(false));
       get('model-resume').addEventListener('click', () => requestModels(true));
       document.addEventListener('visibilitychange', () => requestModels());
