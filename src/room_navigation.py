@@ -26,6 +26,7 @@ from rclpy.time import Time
 from tf2_ros import Buffer, TransformListener, TransformException
 from lab_mjcf import export_mjcf, model_from_grid
 from room_grid import RoomGrid
+from semantic_memory import RoomMemory, recall
 
 ROOT = Path('/home/wheeltec/ros2_shared_dir/wheeltec-search')
 BASE = 'base_footprint'
@@ -56,6 +57,8 @@ class RoomNode(Node):
         self.lock = threading.RLock()
         self.children = []
         self.mode = 'idle'
+        self.memory = None
+        self.initialized_ns = None
         self.grid = self.covariance = None
         self.initialized = False
         self.revision = None
@@ -108,6 +111,7 @@ class RoomNode(Node):
                     child.wait(timeout=2)
         self.children.clear()
         self.mode, self.grid, self.covariance, self.initialized = 'idle', None, None, False
+        self.memory = self.initialized_ns = None
         self.revision = None
 
     def launch(self, args):
@@ -130,6 +134,8 @@ class RoomNode(Node):
             raise ValueError('请先保存房间地图')
         self.stop_stack()
         self.mode = mode
+        if mode == 'localize':
+            self.memory = RoomMemory(saved)
         self.stack_id = uuid.uuid4().hex
         epoch = self.epoch
         self.map_topic = self.create_subscription(
@@ -266,12 +272,23 @@ class RoomNode(Node):
         except TransformException:
             return None
 
+    def pose_at(self, stamp):
+        clock = self.get_clock()
+        try:
+            tf = self.buffer.lookup_transform(
+                'map', BASE, Time(nanoseconds=stamp, clock_type=clock.clock_type)
+            )
+        except TransformException as exc:
+            raise ValueError('缺少拍摄时刻的车身定位，请等待新画面') from exc
+        p = tf.transform.translation
+        return p.x, p.y, yaw(tf.transform.rotation)
+
     def ready_pose(self):
         if (
             self.mode != 'localize'
             or not self.initialized
             or self.covariance is None
-            or self.covariance > 0.15
+            or not 0 <= self.covariance <= 0.15
         ):
             return None
         return self.pose()
@@ -340,6 +357,26 @@ class RoomNode(Node):
             if path == '/model':
                 return model_from_grid(grid.cells, grid.res, grid.origin, height, thickness)
             return export_mjcf(grid.cells, grid.res, grid.origin, height, thickness, options.get('cloud'))
+        if path in ('/remember', '/forget', '/sightings'):
+            with self.lock:
+                if self.memory is None or self.grid is None or self.mode != 'localize':
+                    raise ValueError('请先载入已保存的房间地图并设置位姿')
+                pose = self.ready_pose()
+                if path == '/remember':
+                    if self.initialized_ns is None or pose is None:
+                        raise ValueError('等待 AMCL 定位稳定后再记录')
+                    item = self.memory.remember(
+                        data, self.grid, self.get_clock().now().nanoseconds, self.initialized_ns, self.pose_at
+                    )
+                    return dict(sighting=item)
+                if path == '/forget':
+                    if data.get('revision') != self.revision:
+                        raise ValueError('地图已切换，请重新读取')
+                    items = self.memory.forget(data.get('id'))
+                else:
+                    items = self.memory.read()
+                revision, grid = self.revision, self.grid
+            return dict(revision=revision, sightings=recall(items, pose, grid))
         with self.lock:
             if path == '/state':
                 return dict(
@@ -353,7 +390,7 @@ class RoomNode(Node):
                     raise ValueError('等待地图')
                 grid = self.grid
                 if self.mode == 'localize':
-                    zones = json.loads((self.current() / 'zones.json').read_text())
+                    zones = json.loads((self.memory.folder / 'zones.json').read_text())
                     grid = grid.restrict(zones['room'], zones['forbidden'])
                 h, w = grid.cells.shape
                 return dict(
@@ -385,12 +422,14 @@ class RoomNode(Node):
                 msg = PoseWithCovarianceStamped()
                 p = pose_msg(x, y, angle)
                 msg.header = p.header
-                msg.header.stamp = self.get_clock().now().to_msg()
+                initial_time = self.get_clock().now()
+                msg.header.stamp = initial_time.to_msg()
                 msg.pose.pose = p.pose
                 msg.pose.covariance[0] = msg.pose.covariance[7] = 0.04
                 msg.pose.covariance[35] = 0.08
                 self.covariance = None
                 self.initial.publish(msg)
+                self.initialized_ns = initial_time.nanoseconds
                 self.initialized = True
             elif path == '/cancel':
                 self.cancel()
@@ -422,9 +461,9 @@ def main():
 
         def reply(self, data):
             try:
-                if data is None and self.path not in ('/state', '/map', '/model'):
+                if data is None and self.path not in ('/state', '/map', '/model', '/sightings'):
                     raise ValueError('无效方法')
-                if data is not None and self.path in ('/state', '/map'):
+                if data is not None and (not isinstance(data, dict) or self.path in ('/state', '/map', '/sightings')):
                     raise ValueError('无效方法')
                 result = node.dispatch(self.path, data)
                 code = 200

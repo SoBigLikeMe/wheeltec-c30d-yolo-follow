@@ -18,6 +18,13 @@ from object_search import overlap
 from room_grid import Coverage, RoomGrid
 
 
+def target_offset(search, sensors):
+    """Target surface relative to base_footprint, forward/left in metres."""
+    u = (search.anchor[0] + search.anchor[2]) / 2000
+    z = search.distance + SETTINGS.camera_to_front_m
+    return search.distance + 0.13149, (sensors.center_x - u) * z / sensors.focal_x
+
+
 def bridge(path, data=None, timeout=2):
     payload = json.dumps(data).encode() if data is not None else None
     req = Request(
@@ -211,10 +218,7 @@ class Patrol:
     def map_result(self, search, pose, sensors):
         if search.distance is None or sensors is None:
             return None
-        u = (search.anchor[0] + search.anchor[2]) / 2000
-        z = search.distance + SETTINGS.camera_to_front_m
-        x = z + (SETTINGS.camera_to_front_m or 0) * -1 + 0.13149
-        y = (sensors.center_x - u) * z / sensors.focal_x
+        x, y = target_offset(search, sensors)
         cs, sn = math.cos(pose[2]), math.sin(pose[2])
         return pose[0] + x * cs - y * sn, pose[1] + x * sn + y * cs
 

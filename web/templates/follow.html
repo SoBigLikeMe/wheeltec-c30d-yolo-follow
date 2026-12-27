@@ -294,7 +294,13 @@
             <p class="timing" id="search-interpretation" hidden></p>
             <div class="search-picture" id="search-picture" hidden></div>
             <p class="timing" id="search-reading"></p>
-            <a href="/room">房间地图与禁入区</a>
+            <div class="launches">
+              <button type="button" id="recall" disabled>查历史位置</button>
+              <button type="button" id="remember" hidden disabled>记到地图</button>
+            </div>
+            <p id="recall-note" class="timing" role="status" hidden></p>
+            <p id="remember-note" class="timing" role="status" hidden></p>
+            <a href="/room">房间地图、物体记录与禁入区</a>
           </section>
           {% endif %}
         </div>
@@ -782,6 +788,7 @@
 
     target.addEventListener('change', () => { showPlan(); updateButtons(); });
     get('passage-task')?.addEventListener('input', updateButtons);
+    let savingPosition = false, readingHistory = false;
     function renderSearch(s, running) {
       const search = s?.search;
       const query = get('search-query');
@@ -790,6 +797,20 @@
       if (search && query.dataset.session !== search.session_id) query.value = search.query;
       query.dataset.session = search?.session_id || '';
       const refine = search && !query.readOnly && query.value.trim() !== search.query;
+      const history = get('recall-note');
+      get('recall').disabled = !s || s.view_only || !query.value.trim() || readingHistory;
+      if (history.dataset.query !== query.value.trim() || history.dataset.session !== query.dataset.session) {
+        history.hidden = true;
+      }
+      const save = get('remember'), note = get('remember-note');
+      save.hidden = !search || s.view_only || s.passage?.execute;
+      save.disabled = savingPosition || refine || picture.hidden || search?.phase !== 'confirmed' ||
+        !Number.isFinite(search?.distance_m) || pendingActions > 0;
+      if (note.dataset.session !== query.dataset.session) {
+        note.dataset.session = query.dataset.session;
+        note.textContent = '载入已存地图并定位后，可记录两帧确认且测距可靠的物体。';
+      }
+      note.hidden = save.hidden;
       get('search-start').textContent = refine ? '按新描述查找' : '开始静止找物';
       get('search-start').disabled = modelsBlocked() || !s?.search_available || s?.view_only || (running && !refine) || !query.value.trim() || pendingActions > 0;
       get('search-patrol').hidden = !s?.search_commissioned;
@@ -807,6 +828,7 @@
       const key = id ? search.session_id + '/' + id + '/' + search.phase : '';
       if (picture.dataset.key === key) return;
       picture.dataset.key = key;
+      save.disabled = true;
       picture.hidden = true;
       picture.replaceChildren();
       if (!id) return;
@@ -832,9 +854,78 @@
           picture.append(mark);
         }
         picture.hidden = false;
+        updateButtons();
       };
       img.onerror = () => { if (picture.dataset.key === key) picture.dataset.key = ''; };
       img.src = '/search/photo/' + encodeURIComponent(search.session_id) + '/' + encodeURIComponent(id);
+    }
+    function describeSighting(item) {
+      const time = new Date(Number(item.stamp)/1e6).toLocaleString('zh-CN', {hour12:false});
+      if (!Number.isFinite(item.range_m)) return time + ' 记录于地图，请先定位再查方向';
+      const deg = item.bearing_deg;
+      const direction = deg == null ? '车身附近' : Math.abs(deg) <= 5 ? '正前方' :
+        Math.abs(deg) >= 175 ? '正后方' : (deg > 0 ? '向左 ' : '向右 ') + Math.abs(deg) + '°';
+      return time + ' · ' + direction + ' · 距车身原点约 ' + item.range_m.toFixed(2) + ' m' +
+        (item.possible_occlusion ? ' · 地图显示视线可能受阻或经过未知区' : '');
+    }
+    get('recall')?.addEventListener('click', async () => {
+      const input = get('search-query'), note = get('recall-note');
+      const query = input.value.trim(), session = input.dataset.session;
+      const normalize = text => text.normalize('NFKC').toLowerCase().replace(/\s+/g,'')
+        .replace(/^(?:请)?(?:帮我)?(?:找一下|找找|寻找|找)/,'');
+      const wanted = normalize(query);
+      const accepted = pageState?.search?.query === query && pageState.search.interpretation;
+      readingHistory = true;
+      note.dataset.query = query;
+      note.dataset.session = session;
+      note.hidden = false;
+      note.textContent = '读取已载入地图的历史记录…';
+      updateButtons();
+      try {
+        const response = await fetch('/room/sightings', {cache:'no-store', signal:AbortSignal.timeout(3000)});
+        const result = await response.json();
+        if (!response.ok) throw Error(result.error || '请先载入已存地图');
+        const matches = result.sightings.filter(item => normalize(item.label) === wanted ||
+          (accepted && normalize(item.label) === normalize(accepted)));
+        note.textContent = matches.length ? '共 ' + matches.length + ' 处历史位置。方位按查询时车头计算，需重新识别。' :
+          '本地图没有同名记录，可到房间地图按关键词筛选。';
+        for (const item of matches.slice(0, 3)) {
+          note.append(document.createElement('br'), document.createTextNode(item.label + ' · ' + describeSighting(item)));
+        }
+      } catch (e) {
+        note.textContent = e.message || '读取历史位置失败';
+      } finally {
+        readingHistory = false;
+        updateButtons();
+      }
+    });
+    get('remember')?.addEventListener('click', async () => {
+      const observation = pageState?.search, note = get('remember-note');
+      if (!observation || savingPosition) return;
+      const same = () => pageState?.search?.session_id === observation.session_id;
+      savingPosition = true;
+      note.textContent = '正在核对照片拍摄时的位置…';
+      updateButtons();
+      try {
+        await post('/search/remember', {session_id:observation.session_id, observation_id:observation.observation_id});
+        if (same()) note.textContent = '已记录「' + (observation.interpretation || observation.query) + '」的估算位置，可在房间地图查看。';
+      } catch (e) {
+        if (same()) note.textContent = e.message || '未能确认记录，请读取地图。';
+      } finally {
+        savingPosition = false;
+        updateButtons();
+      }
+    });
+    if (get('search-query')) {
+      try {
+        const label = sessionStorage.getItem('room-search-label');
+        sessionStorage.removeItem('room-search-label');
+        if (label) {
+          get('search-query').value = label.slice(0, 300);
+          paneChosen = true;
+          selectPane('search');
+        }
+      } catch {}
     }
     get('search-query')?.addEventListener('input', updateButtons);
     get('search-query')?.addEventListener('keydown', event => {

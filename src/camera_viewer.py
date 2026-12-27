@@ -16,7 +16,7 @@ from follow_session import FollowSession
 from lab_mission import LabMission, candidates, map_picture, nav_path, scene_from, stationary
 from multimodal import Passage, TRIAL_SECONDS, TRIAL_STARTUP_SECONDS, TRIAL_SPEED_MPS, trial_clearance_reason
 from object_search import ObjectSearch
-from search_patrol import NavClient, Patrol, bridge as room_bridge, load_grid
+from search_patrol import NavClient, Patrol, bridge as room_bridge, load_grid, target_offset
 from teleop import OdomTrail, Teleop, VIDEO_TIMEOUT, drive_limits, drive_unavailable, preview_frames
 from teleop_recording import CameraRecorder
 from follow_settings import SETTINGS, TRIAL_BODY_CLEARANCE_M, VERSION
@@ -1009,6 +1009,29 @@ def select_search_object():
         return search.status()
 
 
+@app.post('/search/remember')
+def remember_search():
+    data = request.get_json(silent=True)
+    with lock:
+        if (not EDGE_MODEL or VIEW_ONLY or not isinstance(data, dict)
+                or not search.active(passage.id) or passage.execute or shutting_down
+                or data.get('session_id') != passage.id or data.get('observation_id') != search.last_id):
+            return {'error': '请在当前静止找物画面中记录'}, 409
+        sample = search.issued.get(search.last_id)
+        now = time.monotonic()
+        if (search.phase != 'confirmed' or not search.anchor or search.distance is None
+                or not sample or sample.sensors is None or sample.at != search.last_at
+                or not 0 <= now - sample.at <= 3 or now - passage.heartbeat > passage.link_timeout):
+            return {'error': '等待新画面确认目标与距离'}, 409
+        payload = dict(stamp=search.last_id, label=search.accepted_interpretation or search.query,
+                       source=search.source, offset=target_offset(search, sample.sensors))
+    # The ROS bridge resolves TF at exposure time. Never hold the control lock for I/O.
+    try:
+        return room_bridge('remember', payload)
+    except (OSError, ValueError, RuntimeError, HTTPException) as exc:
+        return {'error': str(exc)}, 409
+
+
 @app.post('/search/refine')
 def refine_search():
     global start_generation, patrol
@@ -1270,8 +1293,13 @@ def room_maps(operation):
     if not EDGE_MODEL or VIEW_ONLY:
         return {'error':'仅车端提供房间地图'}, 409
     try:
-        if request.method=='GET' and operation in ('map','state'):
+        if request.method=='GET' and operation in ('map','state','sightings'):
             return room_bridge(operation)
+        if request.method == 'POST' and operation == 'forget':
+            data = request.get_json(silent=True)
+            if not isinstance(data, dict):
+                return {'error': '记录请求无效'}, 400
+            return room_bridge('forget', dict(revision=data.get('revision'), id=data.get('id')))
         if request.method=='POST' and operation in ('mapping','save','localize','initial','idle'):
             with motion_lock:
                 with lock:

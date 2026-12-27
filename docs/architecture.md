@@ -22,6 +22,7 @@ flowchart LR
 | `src/follow_motion.py` | 车头净距、障碍等待、速度上限和加速度限制 |
 | `src/follow_control.py` | 传感器数据结构、人物测距关联和共享控制计算 |
 | `src/edge_*.py` | YOLO ONNX 推理、两阶段轨迹关联和 OSNet Re-ID |
+| `src/semantic_memory.py`、`src/room_navigation.py` | [房间物体记录](../validation/房间物体记忆.md)、拍摄时刻的 TF 查询和历史方位提示 |
 | `src/follow_actuator.py`、`src/follow_sensors.py` | 旧发布布局的兼容入口，转发到 ROS 节点实现 |
 | `src/follow_bridges/lab_geometry.py`、`src/lab_mjcf.py` | RGB-D 点投影、SLAM 占据格挤出与 MuJoCo MJCF 环境导出 |
 | `ros2_ws/src/follow_bridges/` | ROS 相机/雷达读取、速度下发、指令看门狗、电压保护和 HTTP 兼容接口 |

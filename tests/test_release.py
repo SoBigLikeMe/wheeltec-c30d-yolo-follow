@@ -74,6 +74,9 @@ def test_release_checksums_and_standalone_runtime(tmp_path):
     assert 'depth_width:=640 depth_height:=480 depth_fps:=30' in boot
     assert camera_profile in (runtime / 'ops/deploy-on-robot.sh').read_text(encoding='utf-8')
     assert 'lab_nav.py' in boot and 'lab_nav.py' in (runtime / 'ops/deploy-on-robot.sh').read_text(encoding='utf-8')
+    assert (runtime / 'semantic_memory.py').is_file()
+    assert 'semantic_memory.py' in boot
+    assert 'semantic_memory.py' in (runtime / 'ops/deploy-on-robot.sh').read_text(encoding='utf-8')
     for line in (runtime / 'SHA256SUMS').read_text().splitlines():
         digest, name = line.split('  ', 1)
         assert hashlib.sha256((runtime / name).read_bytes()).hexdigest() == digest
@@ -121,6 +124,9 @@ assert '雷达避障' in response.get_data(as_text=True)
 assert app.test_client().get('/status').json['passage']['obstacle_source'] == 'lidar'
 from multimodal import Passage
 from room_grid import BODY_RADIUS_M
+from semantic_memory import RoomMemory
+assert b'id="remember"' in response.data
+assert b'id="pins"' in app.test_client().get('/room').data
 from follow_settings import TRIAL_BODY_CLEARANCE_M
 from follow_bridges.follow_settings import TRIAL_BODY_CLEARANCE_M as ROS_TRIAL_CLEARANCE
 from follow_bridges.lidar_geometry import sector_clearances
