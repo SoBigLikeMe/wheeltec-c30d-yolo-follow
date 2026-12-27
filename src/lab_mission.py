@@ -13,14 +13,13 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
-from lab_exploration import (PREFERRED_SPACING_M, bounds_mask, decode_grid, propose,
-                             scan_overlay, survey_wall_margin)
+from lab_exploration import (MAX_ROUTE_M, PREFERRED_SPACING_M, bounds_mask, decode_grid,
+                             planning_window, scan_overlay, survey_proposal, survey_wall_margin)
 from multimodal import MAX_SCAN_AGE
 from room_grid import RoomGrid, required_spacing
 
 
 MAX_STOPS = 3
-MAX_ROUTE_M = 12.
 MAX_SESSION_S = 600.
 # Only a stationary, unarmed survey may wait for a cold 8B model load.
 # Neither the link timeout nor the sensor freshness limit changes.
@@ -78,8 +77,9 @@ def checked_path(scene, path, goal):
     return math.dist(previous, goal) <= .055
 
 
-def candidates(scene, bounds, blocked, visited):
-    result = propose(scene.grid, scene.pose, scene.hits, bounds, blocked, survey=True)
+def candidates(scene, bounds, blocked, visited, inspected=()):
+    result = survey_proposal(scene.grid, scene.pose, scene.hits, bounds, blocked,
+                             visited=visited, inspected=inspected)
     eligible = []
     for c in result['candidates']:
         if any(math.dist(c['xy'], old) < .45 for old in visited):
@@ -88,6 +88,22 @@ def candidates(scene, bounds, blocked, visited):
         if checked_path(scene, points, c['xy']):
             eligible.append(c)
     return eligible, result['review'], len(result['candidates']) - len(eligible)
+
+
+def observation_result(goal, review, grid):
+    """Count changes at the predicted frontier only. Walls under review were already known."""
+    targets = goal['targets']
+    change = dict(attempted=len(targets), review=review, new_free=0, new_occupied=0, unresolved=0)
+    if review or not targets:
+        return change
+    xy = np.floor((np.asarray(targets) - grid.origin[:2]) / grid.res).astype(int)
+    if not ((xy >= 0) & (xy < grid.cells.shape[::-1])).all():
+        raise ValueError('观察目标超出地图，需重新定位')
+    values = grid.cells[xy[:, 1], xy[:, 0]]
+    change.update(new_free=int(np.count_nonzero(values == 0)),
+                  new_occupied=int(np.count_nonzero(values == 100)),
+                  unresolved=int(np.count_nonzero(values < 0)))
+    return change
 
 
 def map_picture(scene, options):
@@ -130,8 +146,8 @@ def navigation_mask(scene, goal):
 
 
 def nav_path(scene, goal):
-    grid = scene.masked
-    allowed = navigation_mask(scene, goal)
+    grid, _ = planning_window(scene.masked, scene.pose)
+    allowed = navigation_mask(replace(scene, masked=grid), goal)
     if allowed is None:
         return []
     mask = np.where(allowed, 0, 100).astype('uint8')
@@ -168,6 +184,7 @@ class LabMission:
         self.scene = self.job = self.goal = self.choice = None
         self.stable_since = self.still_since = None
         self.visited, self.path = [], []
+        self.inspected, self.avoided, self.observations = [], [], []
         self.review, self.rejected, self.replans = False, 0, 0
         self.planned_m = 0.
         self.path_index = 0
@@ -193,6 +210,8 @@ class LabMission:
     def status(self, passage, now):
         return dict(active=self.active(passage), stage=self.stage, reason=self.reason, execute=self.execute,
                     choice=self.choice, review=self.review, rejected=self.rejected, stops=len(self.visited),
+                    observations=list(self.observations), blocked_goals=len(self.avoided),
+                    expected_cells=self.goal['visible'] if self.goal else 0,
                     distance_m=round(self.planned_m, 2), infer_ms=self.infer_ms,
                     elapsed_s=round((now if self.active(passage) else self.since) - self.started, 1),
                     revision=self.revision)
@@ -212,6 +231,9 @@ class LabMission:
             raise ValueError('地图坐标已变更，请重新选择范围')
         previous = self.scene
         if previous:
+            if (scene.grid.cells.shape != previous.grid.cells.shape or scene.grid.res != previous.grid.res
+                    or not np.array_equal(scene.grid.origin, previous.grid.origin)):
+                raise ValueError('地图坐标已变更，停止本轮补图')
             if scene.stamp <= previous.stamp:
                 if scene.stamp < previous.stamp:
                     raise ValueError('激光扫描时序异常')
@@ -230,7 +252,7 @@ class LabMission:
 
     def rank(self, passage, scene, options, picture, review, rejected, now):
         self.review, self.rejected = review, rejected
-        self.choice, self.infer_ms, self.planned_m = None, None, 0.
+        self.goal, self.choice, self.infer_ms, self.planned_m = None, None, None, 0.
         if not options:
             self.end(passage, now, '没有满足净距和禁入区要求的新观察位', done=True)
             return
@@ -242,9 +264,37 @@ class LabMission:
         self.job = dict(kind='lab', static_survey=not self.execute, session_id=self.session,
                         observation_id=secrets.token_hex(12),
                         jpeg=passage.frame['jpeg'], chart=picture, review=review,
+                        previous=[{k: row[k] for k in ('attempted', 'new_free', 'new_occupied', 'unresolved', 'review')}
+                                  for row in self.observations],
                         candidates=[{k: c[k] for k in ('id', 'visible', 'distance', 'min_gap_m')}
                                     for c in options])
         self.transition('rank', '3090 正在选择观察位', now)
+
+    def verify(self, passage, now):
+        """Require a later stationary scan before crediting a stop or choosing another one."""
+        scene = self.scene
+        if now - self.since > 5.:
+            self.end(passage, now, '到站后未收到有效的定位和扫描，已停车')
+            return
+        if (self.still_since is None or self.guard(now) or scene.stamp <= self.arrival_stamp
+                or scene.at < max(self.still_since, self.since) + .5):
+            return
+        if (math.dist(scene.pose[:2], self.goal['xy']) >= .08
+                or abs(math.remainder(scene.pose[2] - self.goal['yaw'], math.tau)) > .09):
+            self.end(passage, now, '复查时车身位姿已偏离观察位，已停车')
+            return
+        # SLAM can publish more slowly than the laser. An unchanged map can
+        # record a visit, but never a gain in known free or occupied cells.
+        if not self.review and scene.snapshot['image'] == self.image and now - self.since < 2.:
+            return
+        result = observation_result(self.goal, self.review, scene.grid)
+        self.observations.append(dict(result, choice=self.choice, xy=self.goal['xy']))
+        self.visited.append(self.goal['xy'])
+        self.inspected.extend(self.goal['targets'])
+        if len(self.visited) >= MAX_STOPS:
+            self.end(passage, now, '本轮观察位已复查完毕', done=True)
+        else:
+            self.transition('prepare', '到站复查完成，寻找尚未检查的边界', now)
 
     def accept(self, passage, data, now):
         if (self.stage != 'rank' or not self.job or data.get('observation_id') != self.job['observation_id']
@@ -380,6 +430,9 @@ class LabMission:
                 self.still_since = now
         else:
             self.still_since = None
+        if self.stage == 'verify':
+            self.verify(passage, now)
+            return 0., 0.
         if self.stage == 'rank' and not self.execute and now - self.since > 15.:
             self.reason = '等待 3090 加载模型或完成推理，底盘保持静止'
         if self.stage != 'drive' or not self.execute:
@@ -396,17 +449,15 @@ class LabMission:
                 return 0., 0.
             action = self.direction()
             if action == 'arrived':
-                self.visited.append(self.goal['xy'])
-                if len(self.visited) >= MAX_STOPS:
-                    self.end(passage, now, '本轮观察位已完成', done=True)
-                else:
-                    self.transition('prepare', '已到达，停稳后复查新地图', now)
+                self.arrival_stamp = self.scene.stamp
+                self.transition('verify', '已到达，停车复查目标区域的地图变化', now)
                 return 0., 0.
             if action == 'blocked':
                 if self.replans >= 2:
                     self.end(passage, now, '通道持续受阻，已停车')
                 else:
                     self.replans += 1
+                    self.avoided.append(self.goal['xy'])
                     self.transition('prepare', '通道变化，停车重新选路', now)
                 return 0., 0.
             if not self.progress or math.dist(self.progress[1], self.scene.pose) > .012:

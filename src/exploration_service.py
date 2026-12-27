@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 import model_power
-from lab_exploration import clearance_field, decode_grid, propose, scan_overlay
+from lab_exploration import clearance_field, decode_grid, scan_overlay, survey_proposal
 
 PORT = 8771
 VIEWER = 'http://127.0.0.1:8769'
@@ -207,7 +207,7 @@ def analyze(data):
     scan, pose, hits, gap = read_scan(grid)
     virtual = data.get('virtual', False)
     start_pose = [0., 0., 0.] if virtual else pose
-    result = propose(grid, start_pose, hits, data.get('bounds'), data.get('blocked', []), survey=True)
+    result = survey_proposal(grid, start_pose, hits, data.get('bounds'), data.get('blocked', []))
     result.update(virtual=virtual, live_pose=pose, lidar_reason=lidar_reason(status))
     result.update(snapshot=snapshot, scan_id=str(scan['stamp']), gap_m=gap, preview_only=True,
                   camera=None, verdict=None, plan_ms=round((time.monotonic() - start) * 1000),
@@ -235,8 +235,7 @@ def analyze(data):
             if clearance[y, x].min() <= result['padding_m']:
                 # A ranking only applies to the exact set of paths the model saw.
                 combined = hits | new_hits
-                result.update(propose(grid, start_pose, combined, data.get('bounds'), data.get('blocked', []),
-                                      survey=True))
+                result.update(survey_proposal(grid, start_pose, combined, data.get('bounds'), data.get('blocked', [])))
                 result.update(verdict=None, scan_points=np.argwhere(combined)[:, ::-1].tolist(),
                               warning='新回波进入候选路线，已撤销旧建议并重算。')
                 break

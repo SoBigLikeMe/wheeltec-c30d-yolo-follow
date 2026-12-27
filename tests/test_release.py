@@ -50,6 +50,8 @@ def test_release_checksums_and_standalone_runtime(tmp_path):
     runtime.mkdir()
     with tarfile.open(first, 'r:gz') as archive:
         members = archive.getmembers()
+        bridges = [m.name for m in members if m.name.startswith('follow_bridges/')]
+        assert bridges == sorted(bridges)
         assert all(member.isfile() and not Path(member.name).is_absolute() and '..' not in Path(member.name).parts
                    for member in members)
         for member in members:
@@ -111,6 +113,7 @@ lab = app.test_client().get('/lab')
 assert lab.status_code == 200
 assert 'MuJoCo MJCF' in lab.get_data(as_text=True)
 assert 'AI 补图演练' in lab.get_data(as_text=True)
+assert b'id="xp-memory"' in lab.data and '到站复查' in lab.get_data(as_text=True)
 assert 'start_gap_m' in lab.get_data(as_text=True)
 assert '画面提示' in lab.get_data(as_text=True)
 assert b'id="auto-clearance"' in response.data

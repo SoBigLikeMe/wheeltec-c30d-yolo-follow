@@ -3,6 +3,7 @@
     <div>
       <div class="xp-controls"><h2>3090 自主补图</h2><span class="pill" id="xp-stage">连接中</span></div>
       <div id="xp-outcome" role="status">正在检查车端任务</div>
+      <ol id="xp-memory" aria-label="本轮到站复查记录" hidden></ol>
       <p id="xp-gate">车身保护圈外保留 5 cm，另计制动余量。</p>
     </div>
     <div class="xp-controls">
@@ -26,6 +27,7 @@
         <button data-choose="area">框选补扫区</button>
         <button data-choose="block">添加禁入框</button>
         <button id="xp-undo" disabled>撤销禁入框</button>
+        <button id="xp-focus" aria-pressed="false" disabled>放大路线</button>
       </div>
       <div class="xp-surface">
         <canvas id="xp-map" aria-label="补图候选和路径，蓝点为车身中心"></canvas>
@@ -33,6 +35,7 @@
       </div>
       <div class="xp-key">
         <span style="--swatch:#fead43">待补边界</span><span style="--swatch:#59dabe">候选路线</span>
+        <span style="--swatch:#d75eb5">预计观察格</span><span id="xp-visit-key" style="--swatch:#9b8ed0" hidden>已复查站点</span>
         <span style="--swatch:#ff796c">窄道减速段</span><span style="--swatch:#73baff">实时回波</span>
       </div>
     </div>
@@ -67,6 +70,9 @@
   .xp-mission{background:#edf5ed;gap:12px}
   .xp-mission>div:first-child{flex:1 1 320px;min-width:0}
   #xp-outcome{font-size:14px;line-height:1.6;margin:6px 0 3px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  #xp-memory{margin:8px 0;padding:0;list-style:none;font-variant-numeric:tabular-nums}
+  #xp-memory li{display:flex;gap:4px 10px;flex-wrap:wrap;font-size:13px;padding:4px 0;color:#38554b}
+  #xp-memory b{color:#145b4a}
   #xp-stage{background:#d7eadb;color:#195847;font-size:12px}
   .xp-head h2{font-size:21px}.xp-head p,.xp-counts,.xp-results small,.xp-auto{color:var(--muted);font-size:12px}
   .xp-body{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr)}
@@ -108,7 +114,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   let ref=null,bitmap=null,plan=null,sel=0,bounds=null,zones=[],tool='all',corner=null,drag=null;
   let seq=0,pending=null,stamp=0,stale=false,advance=0,direction=0,clock=0,view=null,lastFix=0;
   let nextTry=0,lastAttempt=0,activeSession=null,initialized=false;
-  let samples=[],drifting=false,checking=false;
+  let samples=[],drifting=false,checking=false,visits=[],visitRevision=null,focused=false;
   const path=()=>plan?.candidates[sel]?.path||[];
   function setMap(m){
     ref=m;bitmap=null;
@@ -131,7 +137,15 @@ document.addEventListener('DOMContentLoaded',()=>{
     const W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(window.devicePixelRatio||1,2);
     if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
-    const {width:w,height:h,resolution:r,origin:o}=ref,k=Math.min((W-20)/w,(H-18)/h),x=(W-w*k)/2,y=(H-h*k)/2;
+    const {width:w,height:h,resolution:r,origin:o}=ref;
+    let k=Math.min((W-20)/w,(H-18)/h),x=(W-w*k)/2,y=(H-h*k)/2;
+    if(focused&&path().length){
+      const pts=path().concat([plan.candidates[sel].aim]);
+      const xs=pts.map(p=>p[0]+.5),ys=pts.map(p=>h-p[1]-.5);
+      const mx=Math.min(...xs),my=Math.min(...ys),dx=Math.max(...xs)-mx,dy=Math.max(...ys)-my;
+      k=Math.max(k,Math.min((W-48)/(dx+1.5/r),(H-48)/(dy+1.5/r)));
+      x=W/2-(mx+dx/2)*k;y=H/2-(my+dy/2)*k;
+    }
     view={k,x,y,w,h,o,r};
     el('empty').hidden=true;ctx.imageSmoothingEnabled=false;ctx.drawImage(bitmap,x,y,k*w,k*h);
     const pixel=([i,j])=>[x+(i+.5)*k,y+(h-.5-j)*k];
@@ -153,19 +167,31 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(drag)box(drag,tool==='block'?'#ef4d46':'#08b398');
     if(plan){
       ctx.globalAlpha=stale ? .46 : 1;
+      if(plan.window){
+        const [i,j,ww,hh]=plan.window;
+        if(ww<w||hh<h){
+          ctx.save();ctx.setLineDash([6,4]);ctx.strokeStyle='#3897ce';ctx.lineWidth=2;
+          ctx.strokeRect(x+i*k,y+(h-j-hh)*k,ww*k,hh*k);ctx.restore();
+        }
+      }
       for(const [arr,col,size] of [[plan.scan_points,'#3381df',2.4],[plan.edges,'#ff9f23',Math.max(3,k)]]){
         ctx.fillStyle=col;
         for(const p of arr){const [a,b]=pixel(p);ctx.fillRect(a-size/2,b-size/2,size,size);}
       }
       const chosen=plan.candidates[sel];
       if(chosen){
+        ctx.fillStyle='#a43488';
+        for(const point of chosen.targets||[]){
+          const [px,py]=world(point);ctx.fillRect(px-2.5,py-2.5,5,5);
+        }
         const pts=chosen.path.map(pixel);
         line(pts,'#15534b',5);line(pts,'#51daba',2.3);
         for(const i of chosen.tight)line([pts[Math.max(0,i-1)],pts[i]],'#eb4e44',4);
         line([pixel(chosen.cell),pixel(chosen.aim)],'#935611',2,[4,4]);
         marker(pixel(chosen.aim),'#ec9426',4);
       }
-      plan.candidates.forEach((c,i)=>marker(pixel(c.cell),i===sel?'#007c69':'#4b615b',i===sel?12:10,c.id));
+      plan.candidates.forEach((c,i)=>{if(i!==sel)marker(pixel(c.cell),'#4b615b',10,c.id);});
+      if(chosen)marker(pixel(chosen.cell),'#007c69',12,chosen.id);
       const [a,b]=world(plan.pose),angle=plan.pose[2];
       line([[a,b],[a+19*Math.cos(angle),b-19*Math.sin(angle)]],'#1758ab',4);
       marker([a,b],plan.virtual?'#764cb4':'#225ca9',plan.virtual?12:7,plan.virtual?'起':'');
@@ -176,13 +202,19 @@ document.addEventListener('DOMContentLoaded',()=>{
       }
       ctx.globalAlpha=1;
     }
+    if(visitRevision===ref.revision)visits.forEach((row,i)=>marker(world(row.xy),'#544a78',10,String(i+1)));
     ctx.restore();
-    const unit=Math.min(1,Math.max(.1,Math.floor((W*.22*r/k)*10)/10)),end=x+14+unit*k/r;
-    line([[x+14,y+h*k-14],[end,y+h*k-14]],'#fbfff1',2);
-    ctx.fillStyle='#fff';ctx.font='11px system-ui';ctx.textAlign='left';ctx.fillText(unit+' m',x+14,y+h*k-25);
+    const unit=Math.min(1,Math.max(.1,Math.floor((W*.22*r/k)*10)/10));
+    const sx=Math.max(0,x)+14,sy=Math.min(H,y+h*k)-14,end=sx+unit*k/r;
+    ctx.fillStyle='#142522cf';ctx.fillRect(sx-6,sy-27,Math.max(end-sx+12,48),34);
+    line([[sx,sy],[end,sy]],'#fbfff1',2);
+    ctx.fillStyle='#fff';ctx.font='11px system-ui';ctx.textAlign='left';ctx.fillText(unit+' m',sx,sy-11);
   }
   function controls(){
     const n=path().length;
+    el('focus').disabled=!n||!!pending;
+    el('focus').setAttribute('aria-pressed',String(focused));
+    text('focus',focused?'还原全图':'放大路线');
     el('play').disabled=n<2||!!pending||stale;el('back').disabled=el('play').disabled||advance<=0;
     text('play',direction?'暂停演练':advance>0&&advance<n-1?'继续演练':'模拟前往');
     text('progress',n>1?Math.round(100*advance/(n-1))+'%':'');
@@ -191,6 +223,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   function pause(){direction=0;controls();}
   function select(i){sel=i;advance=0;pause();draw();}
+  el('focus').onclick=()=>{focused=!focused;pause();draw();};
   function tick(now){
     if(!direction)return;
     advance=Math.max(0,Math.min(path().length-1,advance+direction*Math.min(.08,(now-clock)/1000)*1.25/ref.resolution));
@@ -207,7 +240,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     ++seq;pending?.abort();pending=null;pause();
   }
   function clear(){
-    abort();plan=null;stale=false;advance=0;el('options').replaceChildren();el('frame').hidden=true;
+    abort();plan=null;stale=false;focused=false;advance=0;el('options').replaceChildren();el('frame').hidden=true;
     text('label','观察点');text('counts','等待分析');text('time','待分析');text('choice','未运行');
     text('engine','模型复核');text('reason','点击「3090 分析」查看车头现场和建议。');text('frame-id','');controls();draw();
   }
@@ -218,10 +251,11 @@ document.addEventListener('DOMContentLoaded',()=>{
     text('time',p.plan_ms+' ms · 规划');
     text('label',p.review?'遮挡轮廓复核':'边界观察点');
     const lidar=p.lidar_reason===''?'雷达净距通过':(p.lidar_reason||'等待雷达');
-    text('counts',p.groups+' 组待补边界 · '+(p.review?'仅复核轮廓':p.reachable_groups+' 组可见')+' · 起点净距 '+gap(p.start_gap_m)+' · 实车'+lidar);
+    const local=p.window&&(p.window[2]<p.snapshot.width||p.window[3]<p.snapshot.height);
+    text('counts',(local?'蓝色虚线内局部规划 · ':'')+p.groups+' 组待补边界 · '+(p.review?'仅复核轮廓':p.reachable_groups+' 组可见')+' · 起点净距 '+gap(p.start_gap_m)+' · 实车'+lidar);
     for(const [i,c] of p.candidates.entries()){
       const b=document.createElement('button'),id=document.createElement('em'),tip=document.createElement('small');
-      id.textContent=c.id;tip.textContent='可见 '+c.visible+' 格 · 最小净距 '+gap(c.min_gap_m);
+      id.textContent=c.id;tip.textContent='预计可见 '+c.visible+' 格 · 最小净距 '+gap(c.min_gap_m);
       b.append(id,c.distance.toFixed(2)+' m',tip);b.onclick=()=>select(i);el('options').appendChild(b);
     }
     const msg=[p.virtual?'紫色为模拟起点，蓝色为实车。':'',p.simulation?'红色为较窄路段。':'',p.review?'无法直接看到未知边界，只能复查遮挡面。':p.reason,!p.virtual&&!p.candidates.length?'可切换到建图原点模拟。':'',p.warning].filter(Boolean);
@@ -293,15 +327,33 @@ document.addEventListener('DOMContentLoaded',()=>{
   el('virtual').onchange=()=>{abort();run(false);};
   el('run').onclick=()=>run(true);el('refresh').onclick=()=>run(false);
   el('auto').onchange=()=>{if(el('auto').checked)run(true);else abort();};
-  const stages={idle:'待机',prepare:'核对定位',rank:'3090 选点',plan:'Nav2 复核',drive:'行驶中',done:'已完成',stopped:'已停止'};
+  const stages={idle:'待机',prepare:'核对定位',rank:'3090 选点',plan:'Nav2 复核',drive:'行驶中',verify:'到站复查',done:'已完成',stopped:'已停止'};
   let missionMark=null,starting=false;
+  function reviewText(row){
+    if(row.review)return '复核遮挡轮廓 '+row.attempted+' 格，不计新增';
+    return '目标 '+row.attempted+' 格 · 新确认空地 '+row.new_free+' 格 · 占用 '+row.new_occupied+' 格 · 仍未知 '+row.unresolved+' 格';
+  }
+  function showVisits(m){
+    const rows=m?.observations||[];
+    if(visitRevision===m?.revision&&JSON.stringify(rows)===JSON.stringify(visits))return;
+    visits=rows;visitRevision=m?.revision;
+    const list=el('memory');list.hidden=el('visit-key').hidden=!rows.length;list.replaceChildren();
+    rows.forEach((row,i)=>{
+      const item=document.createElement('li'),label=document.createElement('b');
+      label.textContent='第 '+(i+1)+' 站';item.append(label,reviewText(row));list.append(item);
+    });
+    draw();
+  }
   function showMission(s){
     const m=s?.lab_mission;
+    showVisits(m);
     missionMark=s?.start_status;
     text('stage',m?((m.active&&!m.execute?'静止 · ':'')+stages[m.stage]):'离线');
     const facts=[m?.reason||'未收到车端状态',m?.choice&&'观察位 '+m.choice,
       m?.distance_m>0&&'规划 '+m.distance_m.toFixed(2)+' m',m?.infer_ms&&'推理 '+m.infer_ms+' ms',
-      m?.rejected&&'排除 '+m.rejected+' 条路线',m?.execute&&'已到达 '+m.stops+' 处'];
+      m?.rejected&&'排除 '+m.rejected+' 条路线',m?.blocked_goals&&'跳过受阻点 '+m.blocked_goals+' 处',
+      m?.active&&['plan','drive','verify'].includes(m.stage)&&m.expected_cells>0&&'计划观察 '+m.expected_cells+' 格',
+      m?.execute&&'已复查 '+m.stops+' 处'];
     text('outcome',facts.filter(Boolean).join(' · '));
     const wait=!m?.available?'等待电脑补图服务':m.busy?'任务进行中':el('virtual').checked?'请关闭模拟起点':
       drifting?'请先复核定位':mapData?.mode!=='mapping'?'等待 SLAM 建图':'';

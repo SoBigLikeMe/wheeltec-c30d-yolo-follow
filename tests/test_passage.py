@@ -328,6 +328,8 @@ def test_gpu_survey_constrains_response_and_only_extends_stationary_timeout(gpu_
     def request(url, data, timeout):
         assert ':11438/' in url and '8b' in data['model']
         assert timeout == (75 if frame.get('static_survey') else 38)
+        context = gpu_module.json.loads(data['messages'][1]['content'][0]['text'])
+        assert context['previous'] == frame.get('previous', [])
         schema = data['response_format']['json_schema']['schema']
         assert schema['properties']['choice']['enum'] == ['A', 'C', 'hold']
         return {'choices': [{'message': {'content': next(replies)}}]}
@@ -335,6 +337,7 @@ def test_gpu_survey_constrains_response_and_only_extends_stationary_timeout(gpu_
     monkeypatch.setattr(gpu_module, 'request', request)
     assert gpu_module.select_waypoint(frame) == 'C'
     frame['static_survey'] = True
+    frame['previous'] = [dict(attempted=5, new_free=0, new_occupied=0, unresolved=5, review=False)]
     assert gpu_module.select_waypoint(frame) == 'hold'
     assert gpu_module.select_waypoint(frame) == 'hold'
 

@@ -1,5 +1,6 @@
 """Occupancy grid in ROS row order. Coordinates in the map editor are normalized image coordinates."""
 
+from functools import cached_property
 import math
 import numpy as np
 from scipy.ndimage import distance_transform_edt
@@ -52,8 +53,13 @@ class RoomGrid:
         self.origin = origin
         if len(origin) != 3 or abs(origin[2]) > 0.001 or not 0.01 <= resolution <= 0.2:
             raise ValueError('不支持当前地图旋转或分辨率')
-        free = np.pad((cells == 0).astype(np.uint8), 1)
-        self.clear = distance_transform_edt(free)[1:-1, 1:-1] * resolution
+
+    @cached_property
+    def clear(self):
+        # Survey scans need only the cells along a short swept segment. Build
+        # the full distance field only for consumers that actually use it.
+        free = np.pad((self.cells == 0).astype(np.uint8), 1)
+        return distance_transform_edt(free)[1:-1, 1:-1] * self.res
 
     def restrict(self, room, forbidden):
         if not isinstance(forbidden, list) or len(forbidden) > 12:

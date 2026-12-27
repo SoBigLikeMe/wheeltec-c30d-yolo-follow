@@ -1348,7 +1348,8 @@ def advance_lab(run):
                     or not 0 <= now - (passage.frame or {}).get('captured_at', 0.) < .35
                     or veto):
                 return
-            visited = list(run.visited)
+            visited = run.visited + run.avoided
+            inspected = list(run.inspected)
             goal = None
         elif run.stage == 'plan' and scene.at > run.since:
             if not run.same_origin(scene):
@@ -1367,7 +1368,7 @@ def advance_lab(run):
             if run.active(passage) and run.stage == 'plan':
                 run.pending_path, run.planned_at = path, time.monotonic()
         return
-    options, review, rejected = candidates(scene, run.bounds, run.blocked, visited)
+    options, review, rejected = candidates(scene, run.bounds, run.blocked, visited, inspected)
     picture = map_picture(scene, options)
     with lock:
         now = time.monotonic()

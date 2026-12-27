@@ -237,3 +237,114 @@ def test_navfn_isolated_planner_and_cell_alignment(monkeypatch):
     monkeypatch.setattr(lab.subprocess, 'run', planner)
     assert lab.nav_path(scene, PATH[-1]) == PATH
     assert scene.grid.origin == [-2., -2., 0.]
+
+
+def arriving(review=False):
+    p, run, scene, health, reply = survey()
+    targets = [list(scene.grid.world((x, 40))) for x in (62, 63, 64)]
+    scene.grid.cells[40, 62:65] = 100 if review else -1
+    run.options['C'].update(xy=[0., 0.], targets=targets, visible=3)
+    run.review = review
+    run.accept(p, reply, 10.01)
+    run.install(p, scene, [[0., 0.]], 10.04)
+    for i in range(1, 15):
+        now = 10.05 + i * .1
+        p.beat('worker', now)
+        p.frame['captured_at'] = p.scan_at = now
+        run.update(replace(scene, stamp=12 + i, at=now - .02), now)
+        assert run.tick(p, health, now, '') == (0., 0.)
+    assert run.stage == 'verify' and not run.visited
+    return p, run, scene, health
+
+
+def test_later_stationary_scan_counts_only_observed_frontier_and_informs_next_job():
+    p, run, scene, health = arriving()
+    cells = scene.grid.cells.copy()
+    cells[40, 62:65] = [0, 100, -1]
+    cells[0:5] = 100
+    updated = RoomGrid(cells, .05, scene.grid.origin)
+    for i in range(1, 8):
+        now = 11.45 + i * .1
+        p.beat('worker', now)
+        fresh = replace(scene, grid=updated, snapshot=dict(revision='r', image='new'),
+                        stamp=26 + i, at=now - .01)
+        run.update(fresh, now)
+        assert run.tick(p, health, now, '') == (0., 0.)
+    assert run.stage == 'prepare' and len(run.visited) == 1
+    assert run.inspected == run.goal['targets']
+    delta = dict(attempted=3, new_free=1, new_occupied=1, unresolved=1, review=False)
+    assert run.status(p, now)['observations'] == [dict(delta, xy=[0., 0.], choice='C')]
+    run.rank(p, fresh, [run.goal], 'map', False, 0, now)
+    assert run.job['previous'] == [delta]
+    assert 'targets' not in run.job['candidates'][0]
+
+
+@pytest.mark.parametrize('review', [False, True])
+def test_unchanged_map_never_credits_expected_coverage(review):
+    p, run, scene, health = arriving(review)
+    for i in range(1, 23):
+        now = 11.45 + i * .1
+        p.beat('worker', now)
+        run.update(replace(scene, at=now - .01, stamp=26 + i), now)
+        assert run.tick(p, health, now, '') == (0., 0.)
+        if not review and now - run.since < 1. and now < 12.:
+            assert not run.visited
+    assert len(run.observations) == 1
+    row = run.observations[0]
+    assert row['new_free'] == row['new_occupied'] == 0
+    assert row['unresolved'] == (0 if review else 3)
+
+
+@pytest.mark.parametrize('problem', ['stale', 'moving', 'drift', 'manual', 'link'])
+def test_failed_arrival_verification_never_credits_a_visit_or_restarts(problem):
+    p, run, scene, health = arriving()
+    if problem == 'manual':
+        run.end(p, 11.46, '人工停止')
+    if problem == 'moving':
+        health['odometry']['forward_mps'] = .03
+    for i in range(1, 56):
+        now = 11.45 + i * .1
+        if problem != 'link':
+            p.beat('worker', now)
+        if problem != 'stale':
+            pose = [min(i * .03, .1), 0., 0.] if problem == 'drift' else scene.pose
+            run.update(replace(scene, pose=pose, at=now - .01, stamp=26 + i), now)
+        assert run.tick(p, health, now, '') == (0., 0.)
+    assert run.stage == 'stopped' and not p.id and not run.visited and not run.inspected
+
+
+def test_blocked_goal_excluded_from_replan_but_not_counted_as_a_stop():
+    p, run, scene, health, reply = survey()
+    run.accept(p, reply, 10.01)
+    run.install(p, scene, PATH, 10.04)
+    run.path = [[.4, 0.]]  # No longer within reach of the next local waypoint.
+    for i in range(1, 15):
+        now = 10.05 + i * .1
+        p.beat('worker', now)
+        p.frame['captured_at'] = p.scan_at = now
+        run.update(replace(scene, stamp=12 + i, at=now - .02), now)
+        assert run.tick(p, health, now, '') == (0., 0.)
+    assert run.stage == 'prepare' and run.avoided == [[.4, 0.]]
+    assert not run.inspected and not run.visited
+
+
+def test_nav2_large_window_is_aligned_and_bounded(monkeypatch):
+    _, _, scene, _, _ = survey()
+    grid = RoomGrid(np.zeros((825, 830), np.int8), .05, [-25., -25., 0.])
+    scene.masked = scene.grid = grid
+    grid.cells[530, 515] = 100
+
+    def planner(cmd, **kwargs):
+        job = json.loads(kwargs['input'])
+        w, h = job['shape']
+        assert w * h <= 400_000
+        x, y = grid.cell(job['origin'])
+        assert x > 0 and y > 0
+        assert job['origin'][:2] == pytest.approx(grid.world((x, y)))
+        cells = np.frombuffer(lab.base64.b64decode(job['cells']), np.uint8).reshape(h, w)
+        assert cells[530 - y, 515 - x] == 100 and cells[500 - y, 500 - x] == 0
+        return SimpleNamespace(stdout=json.dumps({'path': PATH}))
+
+    monkeypatch.setattr(lab.subprocess, 'run', planner)
+    assert lab.nav_path(scene, PATH[-1]) == PATH
+    assert grid.cells.shape == (825, 830)

@@ -1,5 +1,6 @@
 import base64
 from io import BytesIO
+import json
 import math
 import shutil
 import subprocess
@@ -9,7 +10,8 @@ from PIL import Image
 import pytest
 
 import exploration_service as service
-from lab_exploration import _routes, _visible, clearance_field, decode_grid, plan, propose, scan_overlay
+from lab_exploration import (_routes, _visible, clearance_field, decode_grid, plan, propose,
+                             scan_overlay, survey_proposal)
 from room_grid import RoomGrid, required_spacing, route_gap
 from runtime_paths import TEMPLATES_DIR
 
@@ -35,6 +37,41 @@ def snapshot(g):
         data, 'PNG')
     return dict(image=base64.b64encode(data.getvalue()).decode(), width=g.cells.shape[1],
                 height=g.cells.shape[0], origin=g.origin, resolution=g.res, mode='mapping', revision='lab')
+
+
+def test_windowed_survey_restores_global_cells_and_keeps_live_hits_and_zones():
+    cells = np.full((825, 830), 100, np.int8)
+    cells[480:534, 480:548] = lab().cells
+    full = RoomGrid(cells, .05, [-25., -25., 0.])
+    grid = decode_grid(snapshot(full))
+    pose = [*grid.world((500, 500)), 0.]
+    hits = np.zeros_like(cells, bool)
+    result = survey_proposal(grid, pose, hits)
+    x, y, w, h = result['window']
+    assert x > 0 and y > 0 and w * h <= 400_000
+    assert result['candidates'] and result['edges']
+    for option in result['candidates']:
+        assert option['path'][0] == [500, 500] and option['path'][-1] == option['cell']
+        assert option['xy'] == pytest.approx(grid.world(option['cell']))
+        assert option['aim'] in result['edges']
+        assert all(cells[j, i] == 0 for i, j in option['path'])
+        assert all(cells[grid.cell(point)[::-1]] == -1 for point in option['targets'])
+    assert not survey_proposal(grid, pose, hits, blocked=[[-.1, -.1, .1, .1]])['candidates']
+    hits[500, 500] = True
+    assert not survey_proposal(grid, pose, hits)['candidates']
+    with pytest.raises(ValueError):
+        survey_proposal(grid, pose, hits[:30])
+    with pytest.raises(ValueError):
+        decode_grid(dict(snapshot(full), width=2500, height=2500))
+
+
+def test_expanded_map_without_walls_cannot_validate_scan():
+    grid = RoomGrid(np.zeros((825, 830), np.int8), .05, [-25., -25., 0.])
+    scan = dict(scan_age=.02, ranges=[1.] * 180, angle_increment=math.tau / 180, angle_min=0.,
+                range_min=.1, range_max=6., mapping=dict(pose=[0., 0., 0.], laser_xy=[0., 0.],
+                                                        axes=[[1., 0.], [0., 1.]]))
+    with pytest.raises(ValueError, match='定位'):
+        scan_overlay(grid, scan)
 
 
 def test_candidates_stay_in_known_space_and_avoid_blocked_rectangles():
@@ -79,6 +116,82 @@ def test_visible_obstruction_is_not_counted_as_explored_space():
     assert result['candidates'] and result['reachable_groups'] == 0
     for c in result['candidates']:
         assert grid.cells[tuple(c['aim'][::-1])] == 100
+
+
+@pytest.mark.parametrize('review', [False, True])
+def test_prior_stops_do_not_hide_alternate_views_or_block_the_start(review):
+    grid = lab()
+    if review:
+        grid.cells[:, 50] = 100
+    pose = [*grid.world((20, 20)), 0.]
+    bounds = [1.8, -.35, 1.85, 1.05]
+    first = propose(grid, pose, bounds=bounds, survey=True)
+    visited = [pose[:2], *[c['xy'] for c in first['candidates']]]
+    again = propose(grid, pose, bounds=bounds, survey=True, visited=visited)
+    assert first['candidates'] and again['candidates']
+    assert first['review'] == again['review'] == review
+    for item in again['candidates']:
+        assert item['path'][0] == [20, 20]
+        assert all(math.dist(item['xy'], old) >= .45 for old in visited)
+        assert item['visible'] == len(item['targets']) > 0
+        assert all(grid.cells[grid.cell(point)[::-1]] == (100 if review else -1)
+                   for point in item['targets'])
+    assert not propose(grid, pose, bounds=bounds, survey=True, visited=visited,
+                       max_route_m=.2)['candidates']
+
+
+def test_remembered_frontier_uses_world_coordinates_and_preserves_last_cell():
+    grid = lab()
+    pose = [*grid.world((20, 20)), 0.]
+    bounds = [1.8, -.35, 1.85, 1.05]
+    first = propose(grid, pose, bounds=bounds)
+    targets = json.loads(json.dumps(first['candidates'][0]['targets'], allow_nan=False))
+    assert len(targets) == len(first['edges']) > 5
+    shifted = RoomGrid(grid.cells[2:, 3:], grid.res,
+                       [grid.origin[0] + 3 * grid.res, grid.origin[1] + 2 * grid.res, 0.])
+    pending = propose(shifted, pose, bounds=bounds, inspected=targets[:-1])
+    assert pending['groups'] == len(pending['edges']) == 1
+    last = pending['candidates'][0]
+    assert last['visible'] == 1 and last['targets'][0] == pytest.approx(targets[-1])
+    # A wall would be eligible for review if an uninspected frontier were still present.
+    shifted.cells[:, 47] = 100
+    assert propose(shifted, pose, bounds=bounds)['review']
+    complete = propose(shifted, pose, bounds=bounds, inspected=targets)
+    assert complete['groups'] == 0 and not complete['candidates'] and not complete['review']
+    assert '均已检查' in complete['reason']
+
+
+def test_review_ignores_inspected_surface_and_honors_remaining_distance():
+    grid = lab()
+    grid.cells[:, 50] = 100
+    pose = [*grid.world((20, 20)), 0.]
+    first = propose(grid, pose)['candidates'][0]
+    checked = {tuple(xy) for xy in first['targets']}
+    again = propose(grid, pose, inspected=checked)
+    assert again['review'] and again['candidates']
+    assert all(checked.isdisjoint(map(tuple, c['targets'])) for c in again['candidates'])
+    nearby = propose(grid, pose, max_route_m=.01)
+    assert nearby['review'] and nearby['candidates'][0]['cell'] == [20, 20]
+
+
+def test_route_budget_uses_actual_path_and_includes_offset_to_start_cell():
+    grid = lab()
+    grid.cells[:32, 34] = 100
+    pose = [*grid.world((20, 20)), 0.]
+    bounds = [1.8, -.35, 1.85, 1.05]
+    unconstrained = plan(grid, pose, bounds=bounds, survey=True)
+    # This wall requires a detour. Straight-line filtering would keep the second view.
+    assert any(math.dist(pose[:2], c['xy']) < 1.4 < c['distance'] for c in unconstrained['candidates'])
+    limited = plan(grid, pose, bounds=bounds, survey=True, max_route_m=1.4)
+    assert limited['candidates'] and all(c['distance'] <= 1.4 for c in limited['candidates'])
+    # A shorter, lower-scoring path must not be swallowed by an over-budget winner.
+    short = plan(grid, pose, bounds=bounds, survey=True, max_route_m=.6)
+    assert .6 < unconstrained['candidates'][0]['distance']
+    assert short['candidates'] and all(c['distance'] <= .6 for c in short['candidates'])
+    grid = lab()
+    pose[0] += .02
+    assert plan(grid, pose, max_route_m=.021)['candidates']
+    assert not plan(grid, pose, max_route_m=.019)['candidates']
 
 
 def test_live_hits_block_path_and_conservative_margin_is_preserved():
@@ -308,6 +421,18 @@ def test_busy_or_moving_vehicle_blocks_analysis(monkeypatch):
     monkeypatch.setattr(service, 'read_robot', lambda key: dict(idle=True, control_age_s=.01, actuator=motor))
     with pytest.raises(ValueError, match='停稳'):
         service.analyze({})
+
+
+@pytest.mark.skipif(not shutil.which('node'), reason='Node.js is needed to exercise the page script')
+def test_review_display_separates_wall_checks_and_unresolved_cells():
+    page = (TEMPLATES_DIR / 'expedition.html').read_text(encoding='utf-8')
+    method = page[page.index('function reviewText('):page.index('function showVisits(')]
+    subprocess.run(['node', '-e', method + """
+const assert = require('node:assert/strict');
+const observation = {attempted:9,new_free:4,new_occupied:3,unresolved:2};
+assert.match(reviewText(observation), /目标 9 格.*空地 4 格.*占用 3 格.*仍未知 2 格/);
+assert.match(reviewText({...observation,review:true}), /轮廓 9 格，不计新增/);
+"""], check=True, timeout=10)
 
 
 @pytest.mark.skipif(not shutil.which('node'), reason='Node.js is needed to exercise the page script')
