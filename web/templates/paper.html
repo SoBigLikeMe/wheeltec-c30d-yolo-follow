@@ -1,147 +1,118 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101214">
-  <title>纸团追踪 · WHEELTEC C30D</title>
-  <style>
-    :root {
-      color-scheme:dark;
-      --bg:#0c0e10; --panel:#171a1d; --panel2:#202428; --line:#2b3034;
-      --ink:#f1f4f5; --muted:#a1aab0; --dim:#8b959d; --lime:#c2f665;
-      --orange:#ffb154; --red:#ff8a80; --radius:16px; --gap:16px;
-      --mono:"Cascadia Mono",Consolas,"Liberation Mono",monospace;
-      --pad:clamp(16px,2.55vw,46px); --top:74px; --foot:55px; --margin:22px;
-    }
-    * { box-sizing:border-box; }
-    [hidden] { display:none!important; }
-    body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif; font-variant-numeric:tabular-nums; }
-    button,select,a { font:inherit; color:inherit; -webkit-tap-highlight-color:transparent; }
-    button,select,a.button { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 15px; min-height:40px; border-radius:9px; background:var(--panel2); border:1px solid #343a3f; cursor:pointer; white-space:nowrap; text-decoration:none; font-weight:500; transition:background .14s,color .14s,border-color .14s; }
-    button:hover,select:hover,a.button:hover { background:#2c3236; border-color:#525b62; }
-    :focus-visible, .split input:focus-visible+span { outline:2px solid var(--lime); outline-offset:3px; }
-    :disabled,a[aria-disabled=true] { opacity:.45; pointer-events:none; cursor:default; }
-    button.main { color:#152009; background:var(--lime); border-color:transparent; font-weight:700; }
-    button.main:hover { background:#d2ff85; }
-    button.stop { background:#ff8b7d; color:#260c0a; border-color:transparent; }
-    button.stop:hover { background:#ffafa6; }
-    button.flat { background:transparent; border-color:transparent; color:var(--muted); }
-    button.flat:hover { color:white; background:#ffffff0c; }
-    .square { width:40px; flex-shrink:0; padding:0; }
-    .ico { display:block; flex:none; width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
-    .mono { font-family:var(--mono); font-variant-numeric:tabular-nums; }
-    .row,.between,h2,.brand,nav,.badge,.status,.legend,.legend span,.actions,.engine,.keys,.statline,.split { display:flex; align-items:center; }
-    .row,.between,.actions { gap:10px; }
-    .between { justify-content:space-between; }
-    h1,h2,figure,p,dl,dd { margin:0; }
-    h1 { font-size:21px; letter-spacing:.035em; font-weight:670; }
-    h2 { font-size:16px; gap:9px; font-weight:600; letter-spacing:.015em; }
-    h2 .ico { color:var(--muted); width:19px; height:19px; }
-    .subtle { color:var(--muted); font-size:13px; }
-    small { color:var(--dim); font-size:12px; }
-    .wrap { width:min(1570px,100% - var(--pad)*2); margin-inline:auto; }
-    .mast { border-bottom:1px solid #25292d; background:#101214; }
-    .mast .wrap { min-height:var(--top); display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:16px; }
-    .brand { gap:12px; }
-    .logo { width:37px; height:37px; color:var(--lime); }
-    .brand small { font:600 11px/1.3 var(--mono); letter-spacing:.085em; padding-left:14px; border-left:1px solid #404546; }
-    nav { height:100%; gap:14px; }
-    nav button { height:100%; position:relative; gap:9px; border:none; background:none; border-radius:0; color:var(--muted); font-size:15px; padding-inline:13px; font-weight:600; }
-    nav button[aria-pressed=true] { color:var(--lime); }
-    nav button[aria-pressed=true]::after { content:""; height:3px; background:var(--lime); position:absolute; bottom:-1px; left:10px; right:10px; border-radius:3px; }
-    nav button:hover { background:#ffffff05; }
-    #pending { font:600 12px var(--mono); border-radius:5px; background:#313a25; color:var(--lime); padding:3px 6px; }
-    .global { justify-self:end; gap:19px; }
-    .status { gap:8px; color:#bdc6cc; font-size:13px; white-space:nowrap; }
-    .dot { display:inline-block; width:7px; height:7px; background:var(--muted); border-radius:50%; flex:none; }
-    [data-mode=live] .dot,.healthy .dot { background:var(--lime); box-shadow:0 0 0 4px #bcf55e12; }
-    [data-mode=held] .dot,.pending .dot { background:var(--orange); }
-    .global a.button { min-height:36px; border-color:var(--line); background:transparent; font-size:13px; color:#d5dade; }
-    .global a.button:hover { background:var(--panel2); }
-    .global .ico { width:16px; height:16px; }
-    .workspace { display:grid; grid-template-columns:minmax(0,1fr) clamp(332px,27vw,396px); gap:var(--gap); align-items:stretch; margin-top:var(--margin); min-height:clamp(600px,100svh - var(--top) - var(--foot) - var(--margin) - 1px,945px); }
+{% extends 'console.html' %}
+{% set page = 'tracking' %}
+{% set title = '纸团追踪' %}
+{% block styles %}
+    :root { --foot: 50px; --radius: 15px; }
+    main { padding-bottom: env(safe-area-inset-bottom); }
+    figure { margin: 0; }
+    .paper-tabs { display: flex; align-items: center; width: fit-content; gap: 4px; background: var(--inset); border: 1px solid var(--line); border-radius: 12px; padding: 4px; margin-bottom: var(--gap); }
+    .paper-tabs button { border-color: transparent; background: transparent; min-height: 36px; padding: 6px 18px; color: var(--muted); }
+    .paper-tabs button[aria-pressed=true] { color: var(--accent); background: var(--fill); }
+    #pending { font: 600 12px var(--numeric); border-radius: 5px; background: var(--raised); color: var(--accent); padding: 3px 6px; }
+    .status { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .status.healthy { color: var(--good); }
+    .status.pending { color: var(--warn); }
+    .dot { display: inline-block; width: 7px; height: 7px; background: currentColor; border-radius: 50%; flex: none; }
+    [data-mode=live] .dot { background: #52e0bd; }
+    [data-mode=held] .dot { background: #ffc074; }
+    .split input:focus-visible+span { outline: 2px solid var(--blue); outline-offset: 2px; }
+    a[aria-disabled=true] { opacity: .55; pointer-events: none; }
+    button.main { background: var(--solid); color: var(--solid-ink); border-color: transparent; }
+    button.main:hover:enabled { filter: brightness(1.07); color: var(--solid-ink); }
+    button.stop { background: var(--stop); color: #fff; border-color: transparent; }
+    button.stop::before { display: none; }
+    button.flat { background: transparent; border-color: transparent; color: var(--muted); }
+    button.flat:hover:enabled { color: var(--accent); background: var(--raised); }
+    button.flat:disabled { opacity: .5; }
+    .square { width: 40px; flex-shrink: 0; padding: 0; }
+    .ico { display: block; flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .between, h2, .legend, .legend span, .engine, .keys, .statline, .split { display: flex; align-items: center; }
+    .between { justify-content: space-between; gap: 10px; }
+    h2 { gap: 9px; }
+    h2 .ico { color: var(--accent); width: 20px; height: 20px; }
+    .subtle { color: var(--muted); font-size: 13px; }
+    small { color: var(--quiet); font-size: 12px; }
+    .workspace { display: grid; grid-template-columns: minmax(0,1fr) clamp(332px,28vw,420px); gap: var(--gap); min-height: clamp(570px,100svh - 206px,920px); }
     .workspace>* { min-width:0; }
-    .panel { border:1px solid var(--line); background:var(--panel); border-radius:var(--radius); overflow:hidden; }
     .viewer,.editor-panel { display:flex; flex-direction:column; min-width:0; }
-    .viewer:fullscreen,.viewer.expanded { inset:0; width:100%; height:100dvh; border:none; border-radius:0; background:#07080a; }
+    .viewer:fullscreen,.viewer.expanded { inset:0; width:100%; height:100dvh; border:none; border-radius:0; background:var(--panel); }
     .viewer.expanded { position:fixed; z-index:20; }
     body:has(.expanded) { overflow:hidden; }
-    .screen,.review { position:relative; isolation:isolate; flex:1; min-height:0; display:grid; place-items:center; overflow:hidden; background-color:#090b0d; background-image:radial-gradient(#ffffff10 .9px,transparent 1px); background-size:18px 18px; }
+    .screen,.review { position:relative; isolation:isolate; flex:1; min-height:0; display:grid; place-items:center; overflow:hidden; background-color:#080d13; background-image:radial-gradient(#ffffff10 .9px,transparent 1px); background-size:18px 18px; }
     .screen img:not([src]) { visibility:hidden; }
     .screen img { position:absolute; width:100%; height:100%; inset:0; object-fit:contain; }
     .hud { position:absolute; inset:18px 19px auto; display:flex; justify-content:space-between; align-items:center; pointer-events:none; z-index:2; }
-    .badge { gap:9px; background:#0b0e11d9; border:1px solid #ffffff24; border-radius:8px; padding:7px 11px; font-size:12px; color:white; font-weight:550; }
-    .badge b { font:600 12px var(--mono); letter-spacing:.06em; }
-    [data-mode=live] .badge b { color:var(--lime); }
-    [data-mode=held] .badge b { color:var(--orange); }
-    .badge span+span { padding-left:10px; border-left:1px solid #ffffff40; }
+    .hud-tag { display:flex; align-items:center; gap:9px; background:#0b0e11d9; border:1px solid #ffffff24; border-radius:8px; padding:7px 11px; font-size:12px; color:white; font-weight:550; }
+    .hud-tag b { font:600 12px var(--numeric); letter-spacing:.06em; }
+    [data-mode=live] .hud-tag b { color:#52e0bd; }
+    [data-mode=held] .hud-tag b { color:#ffc074; }
+    .hud-tag span+span { padding-left:10px; border-left:1px solid #ffffff40; }
     .hud .mono { font-size:12px; font-weight:400; color:#d6dadd; letter-spacing:.02em; }
-    .empty { text-align:center; padding:20px; color:var(--muted); font-size:13px; }
-    .empty strong { color:var(--ink); font-size:17px; display:block; margin:12px auto 6px; font-weight:560; }
-    .empty .ico { margin:auto; width:36px; height:36px; color:var(--dim); stroke-width:1.3; }
-    .screen .empty { overflow-wrap:anywhere; position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; z-index:1; background:radial-gradient(ellipse at center,#1c2425cf,transparent 68%),#0b0e11; }
-    .screen .empty .ico { margin:0 auto; color:var(--lime); }
+    .empty { text-align:center; padding:20px; color:#b6c6d7; font-size:13px; }
+    .empty strong { color:#edf3f8; font-size:17px; display:block; margin:12px auto 6px; font-weight:560; }
+    .empty .ico { margin:auto; width:36px; height:36px; color:var(--quiet); stroke-width:1.3; }
+    .screen .empty { overflow-wrap:anywhere; position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; z-index:1; background:radial-gradient(ellipse at center,#1b2734cf,transparent 68%),#0b0e11; }
+    .screen .empty .ico { margin:0 auto; color:#52e0bd; }
     .screen .empty button { margin:14px auto 0; min-height:34px; }
     .deck,.edit-bar { padding:14px 18px; gap:12px; border-top:1px solid var(--line); }
-    .legend { flex-wrap:wrap; gap:10px 20px; font-size:13px; color:#bec6ca; }
+    .legend { flex-wrap:wrap; gap:10px 20px; font-size:13px; color:var(--muted); }
     .legend span { gap:7px; white-space:nowrap; }
     .key-box { width:11px; height:11px; border-radius:2px; border:2px solid #abff3b; }
     .key-box.candidate { border-color:#ffae40; }
     .legend .ico { color:#fed25e; width:19px; }
-    #toggle { font-size:14px; color:#eef1f2; }
-    #toggle.resume { background:var(--lime); color:#19240e; }
+    #toggle { font-size:14px; color:var(--ink); }
+    #toggle.resume { background:var(--solid); color:var(--solid-ink); }
     .deck .actions { gap:5px; }
-    .deck .flat { color:#d5dbdf; }
+    .deck .flat { color:var(--ink); }
     .deck .flat .ico { width:20px; height:20px; }
-    .deck .divider,.engine .divider { display:block; width:1px; height:18px; margin-inline:6px; background:#3b4045; flex:none; }
+    .deck .divider,.engine .divider { display:block; width:1px; height:18px; margin-inline:6px; background:var(--line); flex:none; }
     .rail { display:flex; flex-direction:column; gap:var(--gap); }
-    .rail .panel { padding:clamp(17px,1.5vw,23px); }
-    .readout { position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:space-between; gap:5px; min-height:204px; flex:.82; background:radial-gradient(ellipse 70% 140% at 88% 65%,#28312344,transparent),var(--panel); }
+    .rail .card { padding:var(--pad); }
+    .readout { position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:space-between; gap:5px; min-height:190px; flex:.82; background:radial-gradient(ellipse 70% 140% at 88% 65%,var(--fill),transparent),var(--panel); }
     .paper-art { position:absolute; width:54%; height:100%; top:0; right:1px; z-index:-1; pointer-events:none; }
     .statline { gap:13px; }
-    .number { font:500 clamp(58px,4.6vw,76px)/1 Bahnschrift,"Segoe UI",sans-serif; letter-spacing:-.05em; font-variant-numeric:tabular-nums; color:var(--lime); }
-    .statline .unit { padding-top:18px; color:#e8ebec; font-size:15px; }
+    .number { font:500 clamp(58px,4.6vw,76px)/1 Bahnschrift,"Segoe UI",sans-serif; letter-spacing:-.05em; font-variant-numeric:tabular-nums; color:var(--accent); }
+    .statline .unit { padding-top:18px; color:var(--muted); font-size:15px; }
     .candidates { color:var(--muted); font-size:13px; display:flex; align-items:center; gap:6px; }
-    .candidates b { color:var(--orange); font-weight:600; font-family:var(--mono); }
-    #state { display:flex; align-items:center; gap:7px; height:34px; flex:none; font-size:12px; color:var(--dim); overflow:auto; scrollbar-width:thin; }
+    .candidates b { color:var(--warn); font-weight:600; font-family:var(--numeric); }
+    #state { display:flex; align-items:center; gap:7px; height:34px; flex:none; font-size:12px; color:var(--quiet); overflow:auto; scrollbar-width:thin; }
     #state::-webkit-scrollbar { height:5px; }
-    .track { white-space:pre; display:inline-flex; align-items:center; gap:6px; flex:none; border-radius:5px; background:#253021; color:#d7f9a7; font:13px var(--mono); padding:5px 8px; }
-    .track.motion { background:#382d20; color:#ffc880; }
-    .performance { flex:1.22; min-height:254px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; }
+    .track { white-space:pre; display:inline-flex; align-items:center; gap:6px; flex:none; border-radius:5px; background:var(--fill); color:var(--accent); font:13px var(--numeric); padding:5px 8px; }
+    .track.motion { background:var(--raised); color:var(--warn); }
+    .performance { flex:1.22; min-height:236px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; }
     .stathead { display:flex; gap:9px; align-items:baseline; }
     .stathead b { font:500 34px/1 Bahnschrift,"Segoe UI",sans-serif; letter-spacing:-.03em; }
-    .stathead span { font:13px var(--mono); color:var(--lime); }
+    .stathead span { font:13px var(--numeric); color:var(--accent); }
     .chart { flex:1; position:relative; min-height:55px; max-height:172px; }
     .chart svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
-    #chartLine { fill:none; stroke:var(--lime); stroke-width:2; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+    #chartLine { fill:none; stroke:var(--accent); stroke-width:2; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
     .chart small { position:absolute; inset:0; display:grid; place-items:center; }
     .metrics { display:grid; grid-template-columns:1fr 1fr 1fr; padding-top:15px; border-top:1px solid var(--line); gap:8px; }
     dt { color:var(--muted); font-size:12px; }
     dd { margin-top:4px; font:500 21px/1.2 Bahnschrift,"Segoe UI",sans-serif; white-space:nowrap; }
-    dd small { font:11px var(--mono); margin-left:4px; }
+    dd small { font:11px var(--numeric); margin-left:4px; }
     .capture { display:flex; flex-direction:column; gap:15px; justify-content:space-between; }
     .capture .between { gap:6px; }
     #queue { padding:0; min-height:26px; font-size:13px; color:var(--muted); gap:4px; }
-    #queue:not(:disabled):hover { color:var(--lime); background:none; }
-    .split { flex:1; min-width:0; gap:2px; background:#0f1114; border:1px solid var(--line); padding:3px; border-radius:10px; }
+    #queue:not(:disabled):hover { color:var(--accent); background:none; }
+    .split { flex:1; min-width:0; gap:2px; background:var(--inset); border:1px solid var(--line); padding:3px; border-radius:10px; }
     .split label { flex:1; cursor:pointer; position:relative; }
     .split input { position:absolute; opacity:0; width:1px; }
     .split span { display:block; text-align:center; padding:8px 3px; border-radius:7px; white-space:nowrap; color:var(--muted); font-size:13px; }
-    .split input:checked+span { color:white; background:#2b3036; box-shadow:0 1px 4px #0003; }
+    .split input:checked+span { color:var(--accent); background:var(--fill); font-weight:600; }
     .split input:disabled+span { cursor:default; }
     #record { min-height:44px; padding:0 17px; }
     #progress { color:var(--muted); font-size:12px; line-height:1.6; }
-    #progress.alert,#errors { color:var(--red); }
-    progress { width:100%; height:4px; border:0; border-radius:3px; overflow:hidden; accent-color:var(--red); }
-    progress::-webkit-progress-bar { background:#323639; }
-    progress::-webkit-progress-value { background:var(--red); }
+    #progress.alert,#errors { color:var(--bad); }
+    progress { width:100%; height:4px; border:0; border-radius:3px; overflow:hidden; accent-color:var(--bad); }
+    progress::-webkit-progress-bar { background:var(--line); }
+    progress::-webkit-progress-value { background:var(--bad); }
     .engine,.keys { gap:9px; flex-wrap:wrap; }
-    footer { min-height:var(--foot); color:var(--dim); font-size:12px; }
+    footer { min-height:var(--foot); color:var(--quiet); font-size:12px; }
     .engine .ico { width:16px; height:16px; }
-    .engine .mono { color:#b2b9bf; }
+    .engine .mono { color:var(--muted); }
     .engine .divider { height:12px; margin-inline:1px; }
-    kbd { font:12px var(--mono); border:1px solid #373c40; border-radius:4px; min-width:20px; padding:2px 5px; text-align:center; color:#bec6cc; }
+    kbd { border-color:var(--edge); min-width:20px; text-align:center; color:var(--muted); }
     .keys kbd:not(:first-child) { margin-left:7px; }
     .edit-bar { border-top:0; border-bottom:1px solid var(--line); flex-wrap:wrap; }
     .edit-bar select { max-width:108px; }
@@ -149,50 +120,48 @@
     .review canvas { display:block; position:absolute; width:100%; height:100%; inset:0; object-fit:contain; cursor:crosshair; touch-action:none; }
     .review canvas.readonly { cursor:default; touch-action:auto; }
     .review-bottom { gap:10px; padding:15px 18px; border-top:1px solid var(--line); flex-wrap:wrap; }
-    #sampleInfo { min-height:40px; display:flex; align-items:center; font-size:13px; color:#d2d9de; }
+    #sampleInfo { min-height:40px; display:flex; align-items:center; font-size:13px; color:var(--muted); }
     .dataset,.edit-tools { display:flex; flex-direction:column; justify-content:center; gap:16px; }
     .dataset { flex:1; }
     .dataset .metrics { padding-top:0; border-top:0; }
     .dataset .metrics dd { font-size:25px; }
-    #download { min-height:36px; color:#d1f9a4; }
+    #download { display:flex; justify-content:center; align-items:center; gap:8px; border-radius:9px; padding:9px; background:var(--fill); text-decoration:none; font-weight:600; min-height:40px; color:var(--accent); }
     .edit-tools { flex:1; }
     #actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
     #actions .main { grid-column:1/-1; }
-    #exclude { color:var(--red); }
-    #trialNote { color:#90e6ff; }
-    #tryModel { min-width:103px; color:#c7f882; border-color:#48583c; background:#273023; }
-    #tryModel:hover { background:#36462a; }
-    .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); max-width:min(90%,560px); z-index:30; background:#23282c; border:1px solid #434a50; border-radius:10px; padding:12px 18px; box-shadow:0 6px 30px #0006; overflow-wrap:anywhere; }
+    #exclude { color:var(--bad); }
+    #trialNote { color:var(--blue); }
+    #tryModel { min-width:103px; color:var(--accent); border-color:transparent; background:var(--fill); }
+    #tryModel:hover { border-color:var(--accent); }
+    .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); max-width:min(90%,560px); z-index:30; background:var(--panel); border:1px solid var(--edge); border-radius:10px; padding:12px 18px; box-shadow:0 6px 30px #0006; overflow-wrap:anywhere; }
     .toast:empty { display:none; }
-    dialog { width:min(400px,90vw); background:var(--panel); border:1px solid #383e45; padding:22px; color:var(--ink); border-radius:var(--radius); }
+    dialog { width:min(400px,90vw); background:var(--panel); border:1px solid var(--line); padding:22px; color:var(--ink); border-radius:var(--radius); }
     dialog::backdrop { background:#0009; }
     dialog p { margin:12px 0 20px; color:var(--muted); }
     dialog .actions { justify-content:flex-end; }
     @media (max-height:810px) and (min-width:951px) {
-      :root { --top:64px; --foot:44px; --margin:16px; --gap:12px; }
-      .workspace { min-height:max(548px,100svh - 125px); }
-      .rail .panel { padding:15px 18px; }
+      :root { --foot:42px; --gap:12px; }
+      .workspace { min-height:max(565px,100svh - 176px); }
+      .rail .card { padding:15px 18px; }
       .readout { min-height:181px; gap:4px; }
       .number { font-size:52px; }
-      .performance { min-height:224px; gap:9px; }
+      .performance { min-height:213px; gap:9px; }
       .stathead b { font-size:28px; }
       .metrics { padding-top:11px; }
       .capture,.dataset,.edit-tools { gap:11px; }
       .deck,.edit-bar,.review-bottom { padding-block:10px; }
     }
     @media (max-width:1100px) {
-      :root { --pad:18px; --gap:12px; }
+      .deck .divider { display:none; }
+
       .workspace { grid-template-columns:minmax(0,1fr) 318px; }
       .legend { gap:12px; font-size:12px; }
-      .brand small,.deck .divider { display:none; }
       .deck { padding-inline:12px; }
-      .global { gap:11px; }
-      .rail .panel { padding:16px; }
+      .rail .card { padding:16px; }
       #record { padding:0 12px; }
       .engine .divider,.keys { display:none; }
     }
     @media (max-width:950px) {
-      :root { --margin:15px; --top:66px; --foot:48px; }
       .workspace { display:flex; flex-direction:column; }
       .viewer:not(:fullscreen):not(.expanded) .screen, .review { flex:none; height:auto; max-height:67svh; width:100%; aspect-ratio:4/3; }
       .rail { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
@@ -200,27 +169,16 @@
       .readout { min-height:190px; }
       .capture { grid-column:1; }
       .reviewing .capture { grid-column:1/-1; }
-      .global .status { display:none; }
       .workspace { min-height:0; }
-      nav { gap:4px; }
-      nav button { padding-inline:11px; font-size:14px; }
-      .brand { gap:8px; }
-      .logo { width:32px; height:32px; }
       .keys { display:none; }
-      .global a.button { font-size:12px; padding-inline:11px; }
     }
     @media(max-width:675px) {
-      :root { --pad:12px; --margin:12px; --gap:12px; --radius:13px; }
-      .mast .wrap { display:flex; flex-wrap:wrap; justify-content:space-between; padding-top:11px; gap:6px; }
-      h1 { font-size:18px; }
-      .global .status { display:flex; font-size:12px; }
-      .global .status span:last-child { max-width:75px; overflow:hidden; text-overflow:ellipsis; }
-      .global a.button { min-height:33px; }
-      nav { order:3; width:100%; }
-      nav button { flex:1; min-height:44px; }
-      nav button[aria-pressed=true]::after { left:18%; right:18%; }
+      .paper-tabs { width: 100%; }
+      .paper-tabs button { flex: 1; padding-inline: 4px; }
+      .status { font-size: 12px; max-width: 106px; white-space: normal; }
+
       .rail { display:flex; }
-      .rail .panel { padding:15px; }
+      .rail .card { padding:15px; }
       .readout { order:1; min-height:170px; gap:4px; }
       .number { font-size:46px; }
       .paper-art { width:46%; right:8px; }
@@ -229,9 +187,9 @@
       .dataset { order:3; }
       .chart { min-height:68px; }
       .hud { inset:10px 10px auto; }
-      .badge { padding:5px 8px; font-size:11px; gap:7px; }
-      .hud .mono,.badge b { font-size:11px; }
-      .badge .resolution { display:none; }
+      .hud-tag { padding:5px 8px; font-size:11px; gap:7px; }
+      .hud .mono,.hud-tag b { font-size:11px; }
+      .hud-tag .resolution { display:none; }
       .deck { flex-wrap:wrap; padding:10px 13px; gap:8px; }
       .legend { width:100%; justify-content:space-around; }
       .deck .actions { width:100%; justify-content:space-between; }
@@ -255,28 +213,23 @@
       .viewer.expanded .deck,.viewer:fullscreen .deck { padding-bottom:max(12px,env(safe-area-inset-bottom)); }
     }
     @media(max-width:370px) {
-      .global .status { display:none; }
-      .rail .panel { padding:12px; }
+      .rail .card { padding:12px; }
       #record { padding-inline:10px; gap:4px; }
       .split span { font-size:12px; }
     }
-    @media(prefers-reduced-motion:reduce) { * { transition:none!important; } }
-
-  </style>
-</head>
-<body>
+{% endblock %}
+{% block status %}
+        <div id="connection" class="status" role="status"><i class="dot"></i><span id="linkText">连接中</span></div>
+{% endblock %}
+{% block content %}
   <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <symbol id="i-focus" viewBox="0 0 24 24"><path d="M3 9V5a2 2 0 0 1 2-2h4m6 0h4a2 2 0 0 1 2 2v4m0 6v4a2 2 0 0 1-2 2h-4m-6 0H5a2 2 0 0 1-2-2v-4 M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z"/></symbol>
-      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 6h10v12H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2ZM14 10l7-4v12l-7-4Z"/></symbol>
       <symbol id="i-edit" viewBox="0 0 24 24"><path d="M3 3h4v4H3ZM17 17h4v4h-4ZM17 3h4v4h-4ZM3 17h4v4H3ZM7 5h10M7 19h10M19 7v10M5 7v10"/></symbol>
-      <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H4m6-6-6 6 6 6"/></symbol>
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
       <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
       <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
       <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z"/></symbol>
-      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M3 15v6h6m6 0h6v-6"/></symbol>
-      <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6"/></symbol>
       <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
       <symbol id="i-trace" viewBox="0 0 24 24"><path d="M2 18C8 4 14 4 21 10m-5 0h5V5"/></symbol>
       <symbol id="i-stats" viewBox="0 0 24 24"><path d="m2 12 5 0 3-8 4 16 3-8h5"/></symbol>
@@ -290,34 +243,19 @@
       <symbol id="i-photo" viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4v14H3Zm13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z"/></symbol>
     </defs>
   </svg>
-  <header class="mast">
-    <div class="wrap">
-      <div class="brand">
-        <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
-          <path d="M4 14V6h8m15 0h9v8m0 12v8h-9m-15 0H4v-8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/>
-          <path fill="currentColor" d="m8 19 22-8-6 19-7-6 9-10-12 8Z"/><path fill="currentColor" opacity=".6" d="m16 25 3 2-3 2Z"/>
-        </svg>
-        <h1>纸团追踪</h1><small>WHEELTEC<br>C30D</small>
-      </div>
-      <nav aria-label="工作区">
+  <main class="wrap">
+    <nav class="paper-tabs" aria-label="追踪工作区">
         <button id="liveTab" aria-pressed="true" aria-controls="viewer"><svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg> 实时追踪</button>
         <button id="reviewTab" aria-pressed="false" aria-controls="collection"><svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg> 数据标注<span hidden id="pending"></span></button>
-      </nav>
-      <div class="row global">
-        <div id="connection" class="status" role="status"><i class="dot"></i><span id="linkText">连接中</span></div>
-        <a class="button" href="http://127.0.0.1:8769/"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg> 控制台</a>
-      </div>
-    </div>
-  </header>
-  <main class="wrap">
+    </nav>
     <div class="workspace" id="workspace">
-      <figure class="panel viewer" id="viewer" aria-label="实时相机" data-mode="waiting">
+      <figure class="card viewer" id="viewer" aria-label="实时相机" data-mode="waiting">
         <div class="screen" id="screen">
           <img id="video" alt="车头相机，带纸团识别框和运动轨迹">
           <img id="still" hidden alt="带标注的相机定格画面">
           <div class="hud">
-            <span class="badge"><i class="dot"></i><b id="liveMode">待连接</b><span>车头相机</span></span>
-            <span class="badge mono"><span id="resolution" class="resolution">CAM 01</span><span id="detail"># —</span></span>
+            <span class="hud-tag"><i class="dot"></i><b id="liveMode">待连接</b><span>车头相机</span></span>
+            <span class="hud-tag mono"><span id="resolution" class="resolution">CAM 01</span><span id="detail"># —</span></span>
           </div>
           <div class="empty" id="waiting">
             <svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg>
@@ -340,7 +278,7 @@
           </div>
         </figcaption>
       </figure>
-      <section class="panel editor-panel" id="collection" aria-label="样本标注" hidden>
+      <section class="card editor-panel" id="collection" aria-label="样本标注" hidden>
         <div class="between edit-bar">
           <div class="row">
             <select id="filter" aria-label="样本状态" disabled>
@@ -366,21 +304,21 @@
         </div>
       </section>
       <aside class="rail" aria-label="追踪与采集信息">
-        <section class="panel readout" id="readout">
-            <svg class="paper-art" viewBox="0 0 194 168" aria-hidden="true">
+        <section class="card readout" id="readout">
+            <svg class="paper-art" style="color:var(--accent)" viewBox="0 0 194 168" aria-hidden="true">
               <defs>
-                <pattern id="pins" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r=".8" fill="#abc894" opacity=".33"/></pattern>
-                <linearGradient id="fold" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#c6fb72" stop-opacity=".35"/><stop offset="1" stop-color="#adf768" stop-opacity=".05"/></linearGradient>
+                <pattern id="pins" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r=".8" fill="currentColor" opacity=".33"/></pattern>
+                <linearGradient id="fold" x1="0" x2="1" y1="0" y2="1"><stop stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity=".05"/></linearGradient>
               </defs>
               <rect x="19" y="14" width="160" height="140" fill="url(#pins)"/>
-              <path d="M53 47V34h13m74 0h13v13m0 74v13h-13m-74 0H53v-13" fill="none" stroke="#bdf369" stroke-width="1.8"/>
-              <g stroke="#c8f98b" stroke-width="1.05" fill="url(#fold)" stroke-linejoin="round">
+              <path d="M53 47V34h13m74 0h13v13m0 74v13h-13m-74 0H53v-13" fill="none" stroke="currentColor" stroke-width="1.8"/>
+              <g stroke="currentColor" stroke-width="1.05" fill="url(#fold)" stroke-linejoin="round">
                 <path d="m67 79 8-16 14-4 8-13 22 8 4 8 14 7 3 20-8 12-2 10-20 9-11-4-14 1-10-13-9-7 4-9Z"/>
                 <path d="m75 63 13 10 1-14 13 5-5-18m5 18 17-10-6 14 10-6 1 13 13-6-4 16 7 4-11 1 3 11-14 2 12 8-24-1 4 10-15-12-10 9 2-15-12 2 4-16-13 9 4-9-3-9 21-6-9 15 17-7-8-8 14-9 11 4-7 11 18-4 5 15-16-3 5 16-16-9 4 16-11-2-8-6 15-8-6-13 10-2 7 8-11 7-7 14m-8-6-8-14m34-1 11-12m5 15-11 13M96 81l17 6" fill="none"/>
                 <path d="m67 79 21-6-9 15-9 0Z M88 73l14-9 4 15-10 2ZM113 68l11 7-18 4ZM129 90l-11 13-5-16ZM87 102l15-8-6-13ZM106 110l12-7 12 8Z"/>
               </g>
-              <path d="M5 139q24-29 56-32" fill="none" stroke="#c0ef6b" stroke-dasharray="3 5" stroke-linecap="round" opacity=".75"/>
-              <circle cx="6" cy="139" r="3" fill="#c0ef6b"/>
+              <path d="M5 139q24-29 56-32" fill="none" stroke="currentColor" stroke-dasharray="3 5" stroke-linecap="round" opacity=".75"/>
+              <circle cx="6" cy="139" r="3" fill="currentColor"/>
             </svg>
           <h2><svg class="ico" aria-hidden="true"><use href="#i-focus"/></svg> 识别结果</h2>
           <div class="statline">
@@ -389,17 +327,17 @@
           <div class="candidates">运动候选 <b id="moving">—</b></div>
           <div id="state"></div>
         </section>
-        <section class="panel performance" id="performance">
+        <section class="card performance" id="performance">
           <div class="between"><h2><svg class="ico" aria-hidden="true"><use href="#i-stats"/></svg> 识别帧率</h2><small>最近 30 秒</small></div>
           <div class="stathead"><b id="tracked">—</b><span>FPS</span></div>
-          <div class="chart">
+          <div class="chart" style="color:var(--accent)">
             <svg viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient id="fill" x1="0" x2="0" y1="0" y2="1">
-                  <stop stop-color="#bdf668" stop-opacity=".22"/><stop offset="1" stop-color="#bdf668" stop-opacity="0"/>
+                  <stop stop-color="currentColor" stop-opacity=".22"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/>
                 </linearGradient>
               </defs>
-              <path d="M0 5h300M0 40h300M0 75h300" stroke="#373f40" stroke-dasharray="3 4" fill="none"/>
+              <path d="M0 5h300M0 40h300M0 75h300" stroke="var(--edge)" stroke-dasharray="3 4" fill="none"/>
               <path id="chartArea" fill="url(#fill)"/><path id="chartLine"/>
             </svg>
             <small id="graphStatus">等待帧率数据</small>
@@ -410,7 +348,7 @@
             <div><dt>推理耗时</dt><dd><span id="time">—</span><small>ms</small></dd></div>
           </dl>
         </section>
-        <section id="dataset" class="panel dataset" hidden>
+        <section id="dataset" class="card dataset" hidden>
           <div class="between"><h2><svg class="ico" aria-hidden="true"><use href="#i-dataset"/></svg> 数据集</h2><small>0 · Paper</small></div>
           <dl class="metrics">
             <div><dt>训练集</dt><dd id="trainCount">—</dd></div>
@@ -420,7 +358,7 @@
           <div class="subtle" id="exportInfo">仅导出已确认样本</div>
           <a id="download" class="button" aria-disabled="true" download><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg> 下载 YOLO 数据集</a>
         </section>
-        <section class="panel edit-tools" id="reviewTools" hidden>
+        <section class="card edit-tools" id="reviewTools" hidden>
           <h2><svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg> <span id="toolTitle">标注工具</span></h2>
           <p id="editNote" class="subtle">在纸团上拖动画框，点框删除。每个纸团标一个框。</p>
           <p class="subtle" id="trialNote" hidden>蓝框显示当前模型的预测。可以翻页连续试识别，原标注会保留。</p>
@@ -429,7 +367,7 @@
             <button id="background">确认空背景</button><button id="exclude">排除样本</button>
           </div>
         </section>
-        <section class="panel capture" id="capture">
+        <section class="card capture" id="capture">
           <div class="between">
             <h2><svg class="ico" aria-hidden="true"><use href="#i-photo"/></svg> 数据采集</h2>
             <button class="flat" id="queue" disabled><span id="count">待复核 —</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
@@ -1018,5 +956,4 @@
     }
     poll();
   </script>
-</body>
-</html>
+{% endblock %}

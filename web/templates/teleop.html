@@ -1,141 +1,210 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>遥控驾驶 · WHEELTEC C30D</title>
-  <style>
-    :root{color-scheme:light;--ink:#192e29;--muted:#566b62;--line:#cfd9cf;--green:#156648;--lime:#c6f383;--red:#993b32;--mono:"IBM Plex Mono",Consolas,monospace}
-    *{box-sizing:border-box}body{margin:0;background:#f3f5ef;color:var(--ink);font:15px/1.5 Inter,"Microsoft YaHei",sans-serif}
-    a{color:var(--green);text-underline-offset:3px}button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:7px;background:#fff;padding:8px 14px;cursor:pointer}
-    button:hover:enabled{border-color:var(--green)}button:focus-visible,a:focus-visible{outline:3px solid #188268;outline-offset:3px}button:disabled{color:#79867e;background:#f0f2ed;cursor:default}
-    .wrap{max-width:1250px;padding-inline:clamp(14px,3vw,42px);margin:auto}header{background:#172923;color:#f2f6ec}.bar,.row,.title,.heading,.foot,.actions,.measure{display:flex;align-items:center;gap:12px}
-    .bar{min-height:52px;justify-content:space-between}.bar a{color:#e1eadc;text-decoration:none}.brand{font-weight:750;letter-spacing:.08em}.brand small{color:#c0d1c2;font:13px var(--mono);letter-spacing:0}
-    h1,h2,p{margin:0}.title{justify-content:space-between;margin:clamp(16px,2.2vw,28px) 0 15px}h1{font-size:clamp(25px,3vw,36px);letter-spacing:-.045em}h2{font-size:18px}
-    .pill{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:13px}.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:#a8b4aa}.pill[data-live="true"]::before{background:#52a363}
-    .layout{display:grid;grid-template-columns:1.15fr 1fr;grid-template-areas:"camera trail" "drive drive";gap:14px;padding-bottom:24px}
-    .panel{border:1px solid var(--line);background:#fff;border-radius:13px;overflow:hidden;min-width:0}.camera{grid-area:camera}.trail{grid-area:trail}.drive{grid-area:drive}
-    .heading,.foot{padding:12px 17px;justify-content:space-between}.heading{border-bottom:1px solid var(--line)}.foot{font-size:13px;color:var(--muted);min-height:44px;flex-wrap:wrap;gap:7px}
-    .media,.chart{height:clamp(225px,35vh,375px);position:relative}.media{background:#14221f;display:grid;place-items:center;overflow:hidden}.media canvas{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
-    .media[data-live="false"] canvas{opacity:.32}.overlay{position:absolute;color:#eff5e8;background:#112019da;border-radius:6px;padding:5px 12px;font-size:14px}.chart{background:#f2f6f0}.chart canvas{width:100%;height:100%;display:block}
-    .mono,output{font-family:var(--mono);font-variant-numeric:tabular-nums}.small{font-size:13px;color:var(--muted)}.text-button{font-size:13px;border:0;background:none;padding:3px 0;color:var(--green);text-decoration:underline;text-underline-offset:3px}
-    .text-button:disabled{background:none}.drive-inner{padding:16px 18px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(16px,3vw,42px)}
-    .pad{display:grid;grid-template-columns:repeat(3,56px);gap:5px}.key{padding:5px 2px;line-height:1.15;user-select:none;touch-action:none;background:#f3f6ef;box-shadow:0 2px 0 #cdd7cd}
-    .key b{font:600 18px var(--mono);display:block}.key span{font-size:11px}.key:first-child{grid-column:2}.key:nth-child(2){grid-column:1}.key.held{background:var(--lime);color:var(--ink);border-color:var(--green);box-shadow:inset 0 1px 2px #aac385}
-    .notice{font-weight:600;margin-bottom:4px}.actions{flex-wrap:wrap;margin-top:9px;gap:8px}.primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:650}.stop{background:#fff2ee;color:var(--red);border-color:#dfb4a9;font-weight:650}
-    .tools{padding:10px 17px;border-top:1px solid var(--line);justify-content:space-between;flex-wrap:wrap}.tools button,.tools a{font-size:13px}
-    .measure{gap:20px}.measure div{display:grid;gap:1px}.measure output{font-size:17px;font-weight:600}.measure span{color:var(--muted);font-size:12px}
-    .view-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 10px;color:var(--green);font-size:14px;font-weight:600;white-space:nowrap}
-    .view-button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-    .view-button[aria-pressed="false"] .shrink,.view-button[aria-pressed="true"] .expand{display:none}
-    [hidden]{display:none!important}@media(max-width:760px){.layout{grid-template-columns:1fr;grid-template-areas:"camera" "drive" "trail"}.media,.chart{height:clamp(180px,31vh,325px)}.drive-inner{grid-template-columns:auto 1fr;gap:12px}.measure{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px}.measure div{display:flex;align-items:baseline;gap:6px}.pad{grid-template-columns:repeat(3,46px)}}
-    @media(max-width:420px){.drive-inner{padding:12px}.pad{grid-template-columns:repeat(3,39px)}.actions button{padding:7px 9px}.bar,.title{gap:6px}.heading,.foot,.tools{padding-inline:12px}}
-    .camera .heading{flex-wrap:wrap;gap:6px;padding-block:8px}.camera .heading .row{gap:8px;margin-left:auto}
-    @media(max-width:360px){.camera h2{font-size:15px}.camera #videoInfo{font-size:12px}.view-button{padding-inline:6px}}
-    #camera{cursor:zoom-in}.full-view #camera{cursor:zoom-out}
-    html.camera-open{overflow:hidden}
-    .full-view{position:fixed;inset:0;z-index:10;display:block;background:#090f0e;color:#fff;padding:0;--edge:clamp(12px,2.2vw,32px)}
-    .full-view .panel{background:none;border:0;border-radius:0}
-    .full-view .trail,.full-view .foot,.full-view .tools,.full-view .instructions{display:none}
-    .full-view .camera,.full-view .media{height:100%;background:none}
-    .full-view .heading,.full-view .drive{position:absolute;inset-inline:0;z-index:1;pointer-events:none;text-shadow:0 1px 4px #000}
-    .full-view button{pointer-events:auto}
-    .full-view .heading{top:0;padding:var(--edge) var(--edge) 38px;border:0;background:linear-gradient(#050b0bce,transparent)}
-    .full-view h2{display:flex;align-items:center;gap:9px;font-size:16px}
-    .full-view h2::before{content:"";width:9px;height:9px;border-radius:50%;background:#ffad70}
-    .full-view .camera:has([data-live="true"]) h2::before{background:var(--lime);box-shadow:0 0 10px #c6f38380}
-    .full-view .heading .row{gap:18px}
-    #sourceSize{display:none}
-    @media(min-width:680px){.full-view #sourceSize{display:inline;color:#e0e9e4;font-size:13px;font-weight:400}}
-    .full-view #videoInfo{color:#fff;font-size:15px}
-    .full-view .view-button,.full-view .key:not(.held),.full-view #arm:disabled{color:#fff;background:#0e1c1be0;border-color:#ffffff50;box-shadow:none}
-    .full-view .view-button{min-height:40px;padding-inline:14px}
-    .full-view .drive{bottom:0;overflow:visible;background:linear-gradient(transparent,#050b0bd9)}
-    .full-view .drive-inner{grid-template-columns:auto 1fr;align-items:end;gap:10px;padding:36px var(--edge) var(--edge)}
-    .full-view .pad{grid-template-columns:repeat(3,clamp(48px,4.6vw,68px));gap:6px}
-    .full-view .key{border-radius:10px;min-height:48px}
-    .full-view .drive-controls{text-align:right;min-width:0}
-    .full-view .notice{font-size:14px;overflow-wrap:anywhere}
-    .full-view .small{color:#eef3ed}
-    .full-view .actions{justify-content:flex-end}
-    .full-view .actions button{min-height:44px;border:0}
-    .full-view #arm:enabled{color:#11281e;background:var(--lime)}
-    .full-view #stop{background:#c02e25;color:#fff}
-    .full-view .measure{position:absolute;left:50%;bottom:var(--edge);transform:translateX(-50%);white-space:nowrap;text-align:center}
-    .full-view .measure span{color:#d7e2dd}
-    @media(max-width:870px){.full-view .measure{display:none}}
-    @media(max-width:520px),(max-height:480px){
-      .full-view{--edge:10px}.full-view .heading{padding-bottom:22px}.full-view .heading .row{gap:9px}
-      .full-view h2,.full-view #videoInfo{font-size:13px}.full-view .view-button{min-height:36px;padding:6px 9px}
-      .full-view .drive-inner{padding-top:20px}.full-view .pad{grid-template-columns:repeat(3,clamp(38px,11vw,48px));gap:4px}
-      .full-view .key{min-height:43px}.full-view .notice,.full-view .small{font-size:12px}
-      .full-view .actions{gap:5px}.full-view .actions button{padding:6px 9px;font-size:13px}
+{% extends 'console.html' %}
+{% set page = 'drive' %}
+{% set title = '遥控驾驶' %}
+{% block styles %}
+    :root { --dock: 82px; }
+    .drive-layout { display: grid; grid-template-columns: minmax(0,1.58fr) minmax(410px,1fr); grid-template-rows: max-content 1fr; gap: var(--gap); }
+    .camera, .trail { display: flex; flex-direction: column; }
+    .camera { grid-row: 1/3; min-height: clamp(570px,100svh - 196px,860px); }
+    .camera .card-head { flex-wrap: wrap; }
+    .camera .actions { margin-left: auto; }
+    .camera button, .tools button, .trail button { min-height: 36px; padding: 6px 11px; font-size: 13px; }
+    .view-button[aria-pressed=false] .shrink, .view-button[aria-pressed=true] .expand { display: none; }
+    .media, .chart { flex: 1; position: relative; display: grid; place-items: center; background: #080d13; overflow: hidden; }
+    .media canvas, .chart canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    #camera { object-fit: contain; cursor: zoom-in; }
+    .media[data-live=false] canvas { opacity: .32; }
+    .overlay { position: absolute; padding: 7px 12px; background: #0f151ded; color: #b6c6d7; border-radius: 8px; }
+    #sourceSize { display: none; }
+    #videoInfo { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .capture::before, .rec-clock::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--stop); }
+    .capture:disabled::before { background: var(--quiet); }
+    .capture[data-on=true] { color: var(--bad); border-color: currentColor; }
+    .capture[data-on=true]::before { border-radius: 2px; }
+    .rec-clock { position: absolute; inset: 12px auto auto 12px; color: white; background: #10151cf0; padding: 5px 10px; border-radius: 6px; font: 600 14px var(--numeric); pointer-events: none; }
+    .foot, .tools { display: flex; justify-content: space-between; align-items: center; gap: 8px 14px; flex-wrap: wrap; padding: 11px var(--pad); border-top: 1px solid var(--line); }
+    .clips { min-width: 0; max-width: 100%; }
+    .clips select { max-width: 228px; min-height: 32px; padding: 4px; font-size: 13px; }
+    .clips a, .tools a { white-space: nowrap; text-decoration: none; font-weight: 600; }
+    .clips a[aria-disabled=true] { color: var(--muted); cursor: default; }
+    .measure { display: grid; grid-template-columns: 1fr 1.25fr; padding: 16px var(--pad); gap: 12px; border-top: 1px solid var(--line); }
+    .measure div + div { padding-left: var(--pad); border-left: 1px solid var(--line); }
+    .measure span { color: var(--muted); font-size: 13px; }
+    .measure output { display: block; font: 600 clamp(17px,1.6vw,24px)/1.4 var(--numeric); margin-top: 4px; }
+    .drive { align-self: start; }
+    .drive-inner { display: grid; grid-template-columns: auto 1fr; gap: var(--pad); align-items: center; }
+    .pad { display: grid; grid-template-columns: repeat(3,clamp(50px,4.3vw,68px)); gap: 6px; }
+    .key { padding: 5px 2px; gap: 0; flex-direction: column; line-height: 1.3; user-select: none; touch-action: none; min-height: 53px; }
+    .key b { font: 600 19px var(--numeric); }
+    .key span { font-size: 11px; }
+    .key:first-child { grid-column: 2; }
+    .key:nth-child(2) { grid-column: 1; }
+    .key.held { color: var(--solid-ink); background: var(--solid); border-color: transparent; }
+    .instructions { line-height: 1.75; }
+    .instructions strong { display: block; color: var(--warn); font-weight: 600; margin-bottom: 6px; }
+    .limits { padding: 11px var(--pad); border-top: 1px solid var(--line); line-height: 1.7; }
+    .limits b { margin-right: 8px; color: var(--ink); }
+    .tools .row { flex-wrap: wrap; }
+    .trail .chart { min-height: 164px; background: var(--inset); }
+    .trail .foot { font-size: 12px; }
+    .trail .foot strong { font-size: 15px; color: var(--ink); }
+    .drive-bar { display: flex; min-height: var(--dock); align-items: center; justify-content: space-between; gap: 14px; padding-block: 10px; }
+    .drive-bar .actions { flex: none; }
+    #arm { min-height: 46px; padding-inline: 22px; font-size: 15px; }
+    .notice { font-weight: 600; overflow-wrap: anywhere; max-height: 4.5em; overflow: auto; }
+    .direction { color: var(--accent); font-weight: 600; }
+    #link[data-live=true] { color: var(--good); }
+    #link[data-live=false] { color: var(--bad); }
+    @media (max-width: 1080px) {
+      .drive-layout { grid-template-columns: minmax(0,1.3fr) minmax(360px,1fr); }
+      .pad { grid-template-columns: repeat(3,44px); }
+      .instructions { font-size: 12px; }
+      .camera .card-head { row-gap: 4px; }
+      .camera .actions { gap: 6px; }
+      .camera button { padding-inline: 8px; }
     }
-    @media(max-width:360px){.full-view h2{font-size:0;gap:0}.full-view .actions button{padding-inline:6px}}
-    .capture{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:6px 11px;font-size:14px;font-weight:650;white-space:nowrap}
-    .capture::before,.rec-clock::before{content:"";width:10px;height:10px;border-radius:50%;background:#cf3638}
-    .capture:disabled::before{background:#a8b4aa}
-    .capture[data-on="true"]{color:#9d272a;background:#fff1ee;border-color:#e6aba8}
-    .capture[data-on="true"]::before{border-radius:2px}
-    .rec-clock{position:absolute;top:12px;left:12px;display:flex;align-items:center;gap:7px;color:white;background:#121b1ceb;padding:5px 10px;border-radius:6px;font:600 14px var(--mono);pointer-events:none}
-    .rec-clock::before{background:#ff5056;width:8px;height:8px}
-    .camera .foot{gap:4px 10px}.clips{display:flex;align-items:center;gap:8px;max-width:100%;min-width:0}
-    .clips select{min-width:0;max-width:225px;font:inherit;color:var(--ink);border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px}
-    .clips a{white-space:nowrap;font-weight:650}.clips a[aria-disabled="true"]{color:var(--muted);text-decoration:none;cursor:default}
-    .full-view .capture{background:#0e1c1be0;color:white;border-color:#ffffff50;min-height:40px}
-    .full-view .capture[data-on="true"]{color:#fff;background:#782a2ae8}
-    .full-view .rec-clock{top:calc(var(--edge) + 50px);left:var(--edge)}
-    @media(max-width:1050px){.layout:not(.full-view) .camera h2{font-size:15px}.layout:not(.full-view) #videoInfo{font-size:12px}}
-    @media(max-width:660px){.full-view .camera h2{display:none}.full-view .heading .row{width:100%;justify-content:flex-end}.full-view #videoInfo{margin-right:auto}}
-    @media(max-width:520px){.capture,.full-view .capture{min-height:34px;padding:5px 8px;font-size:13px}.camera .heading .row{gap:6px}.camera .heading{padding-inline:10px}.full-view #videoInfo{font-size:12px}.full-view .rec-clock{top:52px}}
-    @media(max-width:450px){.camera .heading .row{width:100%;margin:0}#videoInfo{margin-right:auto}.camera h2{display:none}.clips select{max-width:200px}}
-  </style>
-</head>
-<body>
-  <header><div class="bar wrap"><span class="brand">WHEELTEC <small>/ C30D</small></span><a href="/">返回小车控制台 ↗</a></div></header>
+    @media (max-width: 840px) {
+      .drive-layout { grid-template: auto / minmax(0,1fr); }
+      .camera { grid-row: auto; min-height: 0; }
+      .media { flex: none; aspect-ratio: 4/3; max-height: 48svh; }
+      .trail .chart { min-height: 240px; }
+      .pad { grid-template-columns: repeat(3,clamp(44px,12vw,62px)); }
+      .measure { padding-block: 10px; }
+      .measure output { font-size: 17px; margin-top: 1px; }
+      .measure span, .camera .foot { font-size: 12px; }
+    }
+    @media (max-width: 580px) {
+      :root { --dock: 100px; }
+      .drive-bar { display: grid; grid-template-columns: minmax(0,1fr); gap: 7px; padding-block: 9px; }
+      .drive-bar .actions button { flex: 1; }
+      .drive-bar .notice, .direction { font-size: 13px; }
+      .drive-bar .notice { max-height: 3em; }
+      .media { max-height: clamp(150px,calc(100svh - 620px),330px); }
+      .camera .actions { width: 100%; }
+      .camera .card-head h2 { display: none; }
+      #videoInfo { margin-right: auto; font-size: 11px; white-space: normal; }
+      .camera button { flex-shrink: 0; }
+      .camera .foot { gap: 5px 10px; }
+      .card-head { padding-block: 9px; }
+      .drive-inner { gap: 12px; }
+      .tools { gap: 8px; }
+      .tools button { padding-inline: 8px; }
+    }
+    @media (max-width: 370px) {
+      .pad { grid-template-columns: repeat(3,40px); gap: 4px; }
+      .measure output { font-size: 14px; }
+      .view-button .icon { display: none; }
+    }
+    html.camera-open { overflow: hidden; }
+    .full-view { position: fixed; z-index: 14; inset: 0; display: block; background: #080d13; color: white; --gutter: clamp(10px,2vw,28px); }
+    .full-view .card { background: none; border: 0; border-radius: 0; box-shadow: none; }
+    .full-view .trail, .full-view .foot, .full-view .tools, .full-view .instructions, .full-view .limits, .full-view .drive .card-head, .full-view kbd { display: none; }
+    .full-view .camera, .full-view .media { height: 100%; max-height: none; min-height: 0; aspect-ratio: auto; }
+    .full-view #camera { cursor: zoom-out; }
+    .full-view .card-head, .full-view .drive, .full-view .measure, .full-view .dock { position: absolute; inset-inline: 0; pointer-events: none; text-shadow: 0 1px 4px #000; }
+    .full-view button { pointer-events: auto; color: white; }
+    .full-view .card-head { top: 0; z-index: 1; padding: var(--gutter) var(--gutter) 46px; background: linear-gradient(#050b12da,transparent); }
+    .full-view #sourceSize { display: inline; font-size: 13px; font-weight: 400; }
+    .full-view #videoInfo, .full-view .measure span { color: #edf3f8; }
+    .full-view .rec-clock { top: calc(var(--gutter) + 52px); left: var(--gutter); }
+    .full-view .camera button, .full-view .key:not(.held), .full-view #arm:disabled { background: #0e151ee0; border-color: #ffffff60; }
+    .full-view .capture[data-on=true] { background: #80252cec; }
+    .full-view .drive { bottom: 0; z-index: 2; padding: 0 var(--gutter) max(var(--gutter),env(safe-area-inset-bottom)); }
+    .full-view .drive-inner { padding: 0; display: flex; }
+    .full-view .pad { grid-template-columns: repeat(3,clamp(40px,10vw,64px)); }
+    .full-view .key { min-height: 46px; }
+    .full-view .measure { display: flex; justify-content: center; padding: 0; border: 0; bottom: max(var(--gutter),env(safe-area-inset-bottom)); }
+    .full-view .measure output { font-size: 16px; }
+    .full-view .dock { bottom: 0; z-index: 1; background: linear-gradient(transparent,#050b12ed); border: 0; box-shadow: none; padding: 55px var(--gutter) max(var(--gutter),env(safe-area-inset-bottom)); }
+    .full-view .drive-bar { display: grid; grid-template-columns: auto; justify-items: end; justify-content: end; margin-left: auto; width: auto; min-height: 0; max-width: none; text-align: right; gap: 5px; padding: 0 0 0 clamp(148px,32vw,224px); }
+    .full-view .drive-bar .actions button { flex: none; font-size: 14px; }
+    .full-view .drive-bar .actions { flex-wrap: wrap; justify-content: end; }
+    .full-view #arm:enabled, .full-view .key.held { background: #54dfbc; color: #082d26; }
+    .full-view .direction { color: #54dfbc; }
+    @media (max-width: 930px) {
+      .full-view .measure { display: none; }
+      .full-view .drive-bar .actions button { min-height: 42px; padding: 6px 10px; }
+    }
+    @media (max-width: 680px), (max-height: 480px) {
+      .full-view .camera .card-head h2 { display: none; }
+      .full-view .camera .actions { width: 100%; }
+      .full-view #videoInfo { margin-right: auto; }
+      .full-view .drive-bar .actions button { padding: 6px 8px; font-size: 13px; }
+      .full-view .drive-bar .actions { gap: 5px; }
+      .full-view .pad { grid-template-columns: repeat(3,clamp(38px,11vw,48px)); gap: 4px; }
+      .full-view .key { min-height: 43px; }
+      .full-view .drive-bar { padding-left: clamp(130px,36vw,165px); }
+    }
+{% endblock %}
+{% block status %}
+        <span class="signal" id="link" role="status">正在连接车端</span>
+{% endblock %}
+{% block content %}
   <main class="wrap">
-    <div class="title"><h1>遥控驾驶</h1><span class="pill" id="link">正在连接车端</span></div>
-    <div class="layout" id="driveView">
-      <section class="panel camera"><div class="heading"><h2>车头相机<span class="mono" id="sourceSize"></span></h2>
-        <div class="row"><span class="small mono" id="videoInfo" title="显示帧率与当前画面从采集至今的估算时间">— FPS</span>
-          <button type="button" class="capture" id="record" disabled aria-pressed="false" title="车头画面 · 无声 MP4 · 保存到小车">开始录像</button>
-          <button class="view-button" id="fullscreen" type="button" aria-pressed="false" aria-keyshortcuts="F" title="全屏预览 · 30 FPS（F）">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="expand" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path class="shrink" d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></svg>
-            <span id="viewLabel">全屏</span>
-          </button>
+    <div class="drive-layout" id="driveView">
+      <section class="card camera" aria-label="车头相机">
+        <div class="card-head">
+          <h2 class="row">{{ icon('camera') }}车头相机<span class="mono" id="sourceSize"></span></h2>
+          <div class="actions"><span class="mono" id="videoInfo" title="显示帧率与当前画面从采集至今的估算时间">— FPS</span>
+            <button type="button" class="capture" id="record" disabled aria-pressed="false" title="车头画面 · 无声 MP4 · 保存到小车">开始录像</button>
+            <button class="view-button" id="fullscreen" type="button" aria-pressed="false" aria-keyshortcuts="F" title="全屏预览 · 30 FPS（F）">
+              <span class="expand">{{ icon('expand') }}</span><span class="shrink">{{ icon('shrink') }}</span>
+              <span id="viewLabel">全屏</span>
+            </button>
+          </div>
         </div>
-      </div>
         <div class="media" id="media" data-live="false"><canvas id="camera" width="320" height="240" aria-label="实时车头画面"></canvas><span class="overlay" id="overlay">正在连接相机</span>
-          <span class="rec-clock" id="recClock" hidden></span>
+          <span class="rec-clock row" id="recClock" hidden></span>
         </div>
-        <div class="foot">
+        <div class="foot meta">
           <span class="mono" id="resolution">—</span>
           <span class="mono" id="driveTiming" title="车端接收到的相机帧年龄与遥控请求往返时间，均不包含底盘机械响应"></span>
           <span id="recNote" role="status">车端录像 · 无声 MP4</span>
-          <div class="clips" id="clips" hidden>
+          <div class="clips row" id="clips" hidden>
             <select id="clipList" aria-label="车端录像"></select>
             <a id="clipDownload" download>下载 MP4</a>
           </div>
         </div>
+        <div class="measure">
+          <div><span>实际速度</span><output id="speed">—</output></div>
+          <div><span>电量估算 / 电压</span><output id="battery">—</output></div>
+        </div>
       </section>
-      <section class="panel trail"><div class="heading"><h2>行驶轨迹</h2><span class="small">轮式里程计</span></div>
+      <section class="card drive" aria-label="遥控操作">
+        <div class="card-head"><h2 class="row">{{ icon('drive') }}驾驶控制</h2><span class="badge">WASD · 按住驾驶</span></div>
+        <div class="drive-inner card-body">
+          <div class="pad" aria-label="按住方向键驾驶">
+            <button class="key" data-key="KeyW" disabled><b>W</b><span>前进</span></button>
+            <button class="key" data-key="KeyA" disabled><b>A</b><span>左转</span></button>
+            <button class="key" data-key="KeyS" disabled><b>S</b><span>后退</span></button>
+            <button class="key" data-key="KeyD" disabled><b>D</b><span>右转</span></button>
+          </div>
+          <p class="instructions meta"><strong>手动接管时自动避障关闭。</strong>按住 WASD 或屏幕按键驾驶。松开停车，空格停车并结束接管。</p>
+        </div>
+        <p class="limits meta"><b>当前遥控上限</b><span id="limits">—</span></p>
+        <div class="tools meta">
+          <div class="row"><button id="mapping" disabled>开始雷达建图</button><span id="mapMode">读取地图服务中</span></div>
+          <a class="row" href="/room">房间地图与禁入区 {{ icon('right') }}</a>
+        </div>
+      </section>
+      <section class="card trail">
+        <div class="card-head"><h2 class="row">{{ icon('path') }}行驶轨迹</h2>
+          <div class="actions"><button class="secondary" type="button" id="export" disabled>导出 CSV</button><button type="button" id="reset" disabled>新建轨迹</button></div>
+        </div>
         <div class="chart"><canvas id="trail" aria-label="从起点到当前位置的实测轨迹"></canvas></div>
-        <div class="foot"><span id="scale">起步方向 ↑</span><span>累计 <strong class="mono" id="distance">0.00 m</strong></span>
-          <button class="text-button" type="button" id="export" disabled>导出 CSV</button><button class="text-button" type="button" id="reset" disabled>新建轨迹</button></div>
+        <div class="foot meta"><span id="scale">起步方向 ↑</span><span>累计 <strong class="mono" id="distance">0.00 m</strong></span></div>
       </section>
-      <section class="panel drive"><div class="drive-inner">
-        <div class="pad" aria-label="按住方向键驾驶">
-          <button class="key" data-key="KeyW" disabled><b>W</b><span>前进</span></button>
-          <button class="key" data-key="KeyA" disabled><b>A</b><span>左转</span></button>
-          <button class="key" data-key="KeyS" disabled><b>S</b><span>后退</span></button>
-          <button class="key" data-key="KeyD" disabled><b>D</b><span>右转</span></button>
+      <footer class="dock">
+        <div class="wrap drive-bar">
+          <div>
+            <p id="reason" class="notice" role="status">正在读取底盘状态</p>
+          </div>
+          <div class="actions">
+            <button class="primary" id="arm" disabled>接管遥控</button>
+            <button class="stop" id="stop" aria-keyshortcuts="Space Escape">立即停车 <kbd>空格</kbd></button>
+          </div>
         </div>
-        <div class="drive-controls"><p id="reason" class="notice" role="status">正在读取底盘状态</p><p class="small"><strong>手动接管时自动避障关闭。</strong><span class="instructions">按住 WASD 或屏幕按键驾驶，松开停车。空格停车并结束接管。</span></p>
-          <div class="actions"><button class="primary" id="arm" disabled>接管遥控</button><button class="stop" id="stop">立即停车</button></div>
-        </div>
-        <div class="measure"><div><span>实际速度</span><output id="speed">—</output></div><div><span>电量估算</span><output id="battery">—</output></div></div>
-      </div><div class="foot"><span>当前遥控上限</span><span id="limits">—</span></div>
-      <div class="row tools"><div class="row"><button id="mapping" disabled>开始雷达建图</button><span class="small" id="mapMode">读取地图服务中</span></div><a href="/room">房间地图与禁入区 ↗</a></div></section>
+      </footer>
     </div>
   </main>
   <script>
@@ -404,17 +473,18 @@
       const u=y=>w/2-(y-(ymax+ymin)/2)*z, v=x=>h/2-(x-(xmax+xmin)/2)*z;
       const unit=10**Math.floor(Math.log10(50/z));
       const step=[1,2,5,10].map(n=>n*unit).find(n=>n*z>=36) || 10*unit;
-      ctx.beginPath();ctx.strokeStyle='#dce5db';ctx.lineWidth=1;
+      const colors=getComputedStyle(canvas);
+      ctx.beginPath();ctx.strokeStyle=colors.getPropertyValue('--line');ctx.lineWidth=1;
       for(let i=(u(0)%(step*z)+step*z)%(step*z);i<w;i+=step*z){ctx.moveTo(i,0);ctx.lineTo(i,h);}
       for(let j=(v(0)%(step*z)+step*z)%(step*z);j<h;j+=step*z){ctx.moveTo(0,j);ctx.lineTo(w,j);}
       ctx.stroke(); el('scale').textContent='每格 '+Number(step.toPrecision(2))+' m · 起步方向 ↑';
-      if (!points.length) {ctx.fillStyle='#566b62';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('接管后从当前位置记录',w/2,h/2);return;}
-      let leg=null;ctx.beginPath();ctx.strokeStyle='#16745b';ctx.lineWidth=2.5;ctx.lineJoin='round';
+      if (!points.length) {ctx.fillStyle=colors.getPropertyValue('--muted');ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('接管后从当前位置记录',w/2,h/2);return;}
+      let leg=null;ctx.beginPath();ctx.strokeStyle=colors.getPropertyValue('--accent');ctx.lineWidth=2.5;ctx.lineJoin='round';
       for(const [x,y,n] of points){if(n!==leg)ctx.moveTo(u(y),v(x));else ctx.lineTo(u(y),v(x));leg=n;}
       if(pose && leg===currentSegment)ctx.lineTo(u(pose[1]),v(pose[0]));
-      ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(u(0),v(0),5,0,2*Math.PI);ctx.fill();ctx.stroke();
-      ctx.fillStyle='#425d4f';ctx.font='12px sans-serif';ctx.textAlign='left';ctx.fillText('起点',u(0)+8,v(0)+14);
-      if(pose){ctx.save();ctx.translate(u(pose[1]),v(pose[0]));ctx.rotate(-pose[2]);ctx.fillStyle='#183e32';ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(6,6);ctx.lineTo(0,3);ctx.lineTo(-6,6);ctx.closePath();ctx.fill();ctx.restore();}
+      ctx.stroke();ctx.fillStyle=colors.getPropertyValue('--panel');ctx.beginPath();ctx.arc(u(0),v(0),5,0,2*Math.PI);ctx.fill();ctx.stroke();
+      ctx.fillStyle=colors.getPropertyValue('--muted');ctx.font='12px sans-serif';ctx.textAlign='left';ctx.fillText('起点',u(0)+8,v(0)+14);
+      if(pose){ctx.save();ctx.translate(u(pose[1]),v(pose[0]));ctx.rotate(-pose[2]);ctx.fillStyle=colors.getPropertyValue('--blue');ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(6,6);ctx.lineTo(0,3);ctx.lineTo(-6,6);ctx.closePath();ctx.fill();ctx.restore();}
     }
 
     async function readState() {
@@ -580,5 +650,4 @@
     readMapMode();
     setInterval(readMapMode, 3500);
   </script>
-</body>
-</html>
+{% endblock %}

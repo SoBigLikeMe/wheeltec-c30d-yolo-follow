@@ -10,7 +10,7 @@ python3 -m venv "$dest/venv"
 for module in paper_stream paper_dataset paper_tracking paper_motion edge_detector follow_settings runtime_paths; do
     install -m 644 "$repo/src/$module.py" "$dest/$module.py"
 done
-install -m 644 "$repo/web/templates/paper.html" "$dest/templates/paper.html"
+install -m 644 "$repo/web/templates/"{console,paper}.html "$dest/templates/"
 install -m 644 "$repo/models/yolo26n-crumpled-paper/paper-gpu-512x384.onnx" "$dest/paper-gpu-512x384.onnx"
 # For pip-supplied CUDA/cuDNN, point this at the site-packages/nvidia directory.
 if [[ -n ${WHEELTEC_CUDA_LIB_DIR:-} ]]; then

@@ -49,9 +49,15 @@ flowchart LR
 | `config/follow_settings.json` | `follow_settings.json` |
 | `config/calibration.json` | `calibration.json` |
 | `config/botsort_reid.yaml` | `botsort_reid.yaml` |
+| `web/templates/console.html` | `templates/console.html`（共用导航、主题与控件） |
 | `web/templates/follow.html` | `templates/follow.html` |
+| `web/templates/teleop.html` | `templates/teleop.html` |
 | `web/templates/lab_mapper.html` | `templates/lab_mapper.html` |
+| `web/templates/expedition.html` | `templates/expedition.html`（建图页的补图演练和实车任务） |
+| `web/templates/room.html` | `templates/room.html` |
 | `models/osnet_*`、相关许可证 | `models/` 中对应文件 |
 | 选定的 `ops/` 文件 | `ops/` 中对应文件 |
+
+电脑端纸团追踪服务独立安装。`ops/install-paper-tracker.sh` 将 `console.html` 和 `paper.html` 一起复制到该服务的 `templates/` 目录。更新共用模板时应同时检查 8769 和 8770 两个入口。
 
 完整白名单在 `ops/build_release.py`。`runtime_paths.py` 同时随 ROS 桥复制到容器，避免配置模块缺少依赖。不要把整个源码仓库直接覆盖到运行目录。ROS 2 包的构建、launch 和资源安装见 [ROS 2 包化运行](ros2-packages.md)。

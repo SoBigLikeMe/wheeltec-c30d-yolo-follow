@@ -26,6 +26,7 @@ RELEASE_FILES.update({
     'config/calibration.json': 'calibration.json',
     'config/botsort_reid.yaml': 'botsort_reid.yaml',
     'config/wheeltec-camera-fastdds.xml': 'wheeltec-camera-fastdds.xml',
+    'web/templates/console.html': 'templates/console.html',
     'web/templates/follow.html': 'templates/follow.html',
     'web/templates/room.html': 'templates/room.html',
     'web/templates/lab_mapper.html': 'templates/lab_mapper.html',

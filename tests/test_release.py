@@ -62,6 +62,7 @@ def test_release_checksums_and_standalone_runtime(tmp_path):
     for name in ('lab_nav.py', 'lab_exploration.py', 'lab_mission.py', 'teleop_recording.py'):
         assert (runtime / name).is_file()
     assert (runtime / 'templates/lab_mapper.html').is_file()
+    assert (runtime / 'templates/console.html').is_file()
     assert (runtime / 'follow_bridges/lab_geometry.py').is_file()
     assert (runtime / 'ops/prepare_wheeltec_ekf.py').is_file()
     assert 'ops/prepare_wheeltec_ekf.py' in (runtime / 'ops/deploy-on-robot.sh').read_text(encoding='utf-8')

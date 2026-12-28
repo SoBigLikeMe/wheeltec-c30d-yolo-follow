@@ -1,22 +1,28 @@
-<section id="explore" aria-label="AI 补图演练与车端任务" class="panel">
-  <div class="xp-head xp-mission">
+<section id="explore" aria-label="AI 补图演练与车端任务" class="card">
+  <footer class="dock">
+    <div class="wrap xp-mission">
+      <div class="xp-summary">
+        <div class="row">
+          <strong>3090 自主补图</strong><span class="badge" id="xp-stage">连接中</span>
+          <span id="xp-outcome" role="status">正在检查车端任务</span>
+        </div>
+        <p id="xp-gate" class="meta">车身保护圈外保留 5 cm，另计制动余量。</p>
+      </div>
+      <div class="xp-controls">
+        <button id="xp-rehearse" class="secondary" disabled>静止联调</button>
+        <button id="xp-drive" disabled>实车补图</button>
+        <button id="xp-stop" class="stop">停止实车任务</button>
+      </div>
+    </div>
+  </footer>
+  <div class="card-head xp-head">
     <div>
-      <div class="xp-controls"><h2>3090 自主补图</h2><span class="pill" id="xp-stage">连接中</span></div>
-      <div id="xp-outcome" role="status">正在检查车端任务</div>
-      <ol id="xp-memory" aria-label="本轮到站复查记录" hidden></ol>
-      <p id="xp-gate">车身保护圈外保留 5 cm，另计制动余量。</p>
+      <h2 class="row">{{ icon('path') }}AI 补图演练 <span class="badge" data-tone="good">仅预览</span></h2>
+      <p class="meta" id="map-meta">等待地图</p>
     </div>
     <div class="xp-controls">
-      <button id="xp-rehearse" class="primary" disabled>静止联调</button>
-      <button id="xp-drive" disabled>实车补图</button>
-      <button id="xp-stop" class="danger">停止实车任务</button>
-    </div>
-  </div>
-  <div class="xp-head">
-    <div><h2>AI 补图演练</h2><p>仅预览 · 不向底盘发送行驶指令</p></div>
-    <div class="xp-controls">
-      <button id="xp-run" class="primary">3090 分析</button>
       <button id="xp-refresh">重算路线</button>
+      <button id="xp-run" class="primary">{{ icon('gpu') }}3090 分析</button>
     </div>
   </div>
   <div class="xp-body">
@@ -31,7 +37,7 @@
       </div>
       <div class="xp-surface">
         <canvas id="xp-map" aria-label="补图候选和路径，蓝点为车身中心"></canvas>
-        <div id="xp-empty">等待读取 SLAM 地图</div>
+        <div class="map-grid" id="xp-empty">{{ icon('lab') }}等待读取 SLAM 地图</div>
       </div>
       <div class="xp-key">
         <span style="--swatch:#fead43">待补边界</span><span style="--swatch:#59dabe">候选路线</span>
@@ -40,7 +46,7 @@
       </div>
     </div>
     <aside class="xp-results">
-      <div class="xp-row"><b id="xp-label">观察点</b><span class="pill" id="xp-time">待分析</span></div>
+      <div class="xp-row"><b id="xp-label">观察点</b><span class="badge" id="xp-time">待分析</span></div>
       <div id="xp-drift" role="status" hidden></div>
       <label class="xp-auto xp-origin"><input id="xp-virtual" type="checkbox">从建图原点模拟，保留实车位置</label>
       <div class="xp-counts" id="xp-counts">停稳后自动读取已知空地与未知区域的交界。</div>
@@ -51,8 +57,9 @@
         <span id="xp-progress"></span>
       </div>
       <div id="xp-status" role="status" aria-live="polite">框选补扫区或禁入区后再启动任务。已启动的任务沿用启动时的范围。</div>
+      <ol id="xp-memory" aria-label="本轮到站复查记录" hidden></ol>
       <div class="xp-vision">
-        <div class="xp-row"><b id="xp-engine">模型复核</b><span class="pill" id="xp-choice">未运行</span></div>
+        <div class="xp-row"><b id="xp-engine">模型复核</b><span class="badge" id="xp-choice">未运行</span></div>
         <div class="xp-scene"><img id="xp-frame" alt="本次模型查看的车头照片" hidden>
           <div><p id="xp-reason">点击「3090 分析」，同时查看这一帧车头照片和候选路线图。</p>
           <small id="xp-frame-id"></small></div></div>
@@ -62,48 +69,73 @@
   </div>
 </section>
 <style>
-  #explore{margin:0 0 17px;scroll-margin-top:12px}
-  #explore button{font-size:13px;min-height:34px}
-  .xp-head,.xp-controls,.xp-row,.xp-filters,.xp-key,.xp-play,.xp-auto{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .xp-head,.xp-row{justify-content:space-between}
-  .xp-head{padding:14px 18px;border-bottom:1px solid var(--line)}
-  .xp-mission{background:#edf5ed;gap:12px}
-  .xp-mission>div:first-child{flex:1 1 320px;min-width:0}
-  #xp-outcome{font-size:14px;line-height:1.6;margin:6px 0 3px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-  #xp-memory{margin:8px 0;padding:0;list-style:none;font-variant-numeric:tabular-nums}
-  #xp-memory li{display:flex;gap:4px 10px;flex-wrap:wrap;font-size:13px;padding:4px 0;color:#38554b}
-  #xp-memory b{color:#145b4a}
-  #xp-stage{background:#d7eadb;color:#195847;font-size:12px}
-  .xp-head h2{font-size:21px}.xp-head p,.xp-counts,.xp-results small,.xp-auto{color:var(--muted);font-size:12px}
-  .xp-body{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr)}
-  .xp-map{background:#142522;color:white;display:flex;flex-direction:column;min-width:0}
-  .xp-filters,.xp-key{padding:12px 16px}
-  #explore .xp-filters button{min-height:30px;padding:4px 10px;border:1px solid #455a54;color:#e2eee7;background:transparent;font-weight:500}
-  #explore .xp-filters [aria-pressed=true]{background:#def8ac;color:#143522;border-color:#def8ac;font-weight:700}
-  .xp-surface{position:relative;height:clamp(350px,50vh,590px);flex:1 0 auto;overflow:hidden}
-  #xp-map{display:block;width:100%;height:100%;position:absolute;touch-action:pan-y}
-  #xp-empty{position:absolute;inset:44% 12% auto;text-align:center;pointer-events:none;color:#c5dbcb}
-  .xp-key{font-size:12px;color:#e0ece6;gap:7px 16px}
-  .xp-key span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--swatch);margin-right:6px}
-  .xp-results{padding:17px;display:flex;flex-direction:column;gap:11px;font-size:14px;min-width:0}
-  .xp-results .pill{font-size:12px;font-variant-numeric:tabular-nums}
-  #xp-options{display:grid;gap:6px}
-  #xp-options button{display:flex;align-items:center;gap:10px;padding:7px;text-align:left;background:#f7f9f5;border-color:#e1e7dc}
-  #xp-options button[aria-pressed=true]{border-color:#358274;background:#eef8ed}
-  #xp-options em{width:27px;line-height:27px;border-radius:50%;font-style:normal;text-align:center;background:#deebe1;color:#23433e}
-  #xp-options button[aria-pressed=true] em{background:#116e63;color:white}
-  #xp-options small{margin-left:auto;font-weight:500;text-align:right}
-  #xp-progress{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-  #xp-status{border-radius:8px;background:#f2f5f0;color:#496456;padding:10px 12px;font-size:13px}
-  #xp-status[data-warn=true]{color:#79490d;background:#fff3df}
-  #xp-drift{border-left:3px solid #bd4238;padding:6px 11px;background:#fff2ec;color:#882f25;font-size:13px}
-  .xp-vision{border-top:1px solid var(--line);padding-top:12px}
-  .xp-scene{display:flex;align-items:flex-start;gap:12px;font-size:13px;line-height:1.6;margin-top:10px;overflow-wrap:anywhere}
-  #xp-frame{width:36%;max-width:182px;border-radius:6px}
-  .xp-auto{margin-top:auto;cursor:pointer;justify-content:flex-start}.xp-auto input{min-height:auto;width:auto;accent-color:#146d58}
-  .xp-origin{margin-top:0;font-size:13px;color:var(--ink)}
-  @media(max-width:890px){.xp-body{grid-template-columns:1fr}.xp-surface{height:clamp(240px,59vw,470px)}}
-  @media(max-width:490px){.xp-head,.xp-results,.xp-filters,.xp-key{padding:12px}.xp-controls{gap:5px}#explore button{padding-inline:8px}.xp-filters{gap:5px}}
+  .xp-mission, .xp-controls, .xp-row, .xp-filters, .xp-key, .xp-play, .xp-auto { display: flex; align-items: center; gap: 8px; }
+  .xp-mission, .xp-row { justify-content: space-between; }
+  .xp-mission { min-height: var(--dock); padding-block: 12px; gap: 16px; }
+  .xp-summary { min-width: 0; max-height: 88px; overflow-y: auto; }
+  .xp-summary .row { flex-wrap: wrap; gap: 4px 10px; }
+  .xp-summary strong { font-size: 16px; }
+  #xp-stage { color: var(--accent); background: var(--fill); }
+  #xp-outcome { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  #xp-gate, #map-meta { margin-top: 4px; }
+  .xp-controls { flex: none; }
+  #xp-memory { margin: 0; padding: 0; list-style: none; }
+  #xp-memory li { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; padding: 4px 0; color: var(--muted); }
+  #xp-memory b { color: var(--accent); }
+  .xp-head { flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  .xp-body { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(342px,1fr); }
+  .xp-map { display: flex; flex-direction: column; min-width: 0; background: var(--inset); }
+  .xp-filters, .xp-key { flex-wrap: wrap; padding: 12px var(--pad); }
+  .xp-filters button, .xp-play button { padding: 5px 10px; font-size: 13px; min-height: 36px; }
+  .xp-filters [aria-pressed=true], #xp-options button[aria-pressed=true] { background: var(--fill); color: var(--accent); border-color: var(--accent); }
+  .xp-surface { position: relative; height: clamp(336px,100svh - 460px,640px); flex: 1 0 auto; overflow: hidden; background: #0a1017; }
+  #xp-map { display: block; width: 100%; height: 100%; position: absolute; touch-action: pan-y; }
+  #xp-empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; color: #b6c6d7; pointer-events: none; }
+  #xp-empty .icon { width: 46px; height: 46px; stroke-width: 1.1; color: #6e8498; }
+  .xp-key { font-size: 12px; color: var(--muted); gap: 7px 16px; }
+  .xp-key span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 3px; background: var(--swatch); margin-right: 6px; }
+  .xp-results { padding: var(--pad); display: flex; flex-direction: column; gap: 13px; min-width: 0; }
+  .xp-row b { font-size: 16px; }
+  .xp-counts, .xp-results small, .xp-auto, #xp-progress { font-size: 13px; color: var(--muted); }
+  .xp-play, .xp-auto, .xp-row { flex-wrap: wrap; }
+  #xp-options { display: grid; gap: 6px; }
+  #xp-options:empty { display: none; }
+  #xp-options button { justify-content: start; text-align: left; padding: 7px 10px; font-variant-numeric: tabular-nums; }
+  #xp-options em { flex: none; width: 27px; line-height: 27px; border-radius: 50%; font-style: normal; text-align: center; background: var(--inset); }
+  #xp-options button[aria-pressed=true] em { background: var(--solid); color: var(--solid-ink); }
+  #xp-options small { margin-left: auto; font-weight: 500; text-align: right; max-width: 60%; }
+  #xp-status, #xp-drift { font-size: 13px; color: var(--muted); background: var(--inset); padding: 10px 12px; border-radius: 8px; overflow-wrap: anywhere; }
+  #xp-status[data-warn=true] { color: var(--warn); }
+  #xp-drift { border-left: 3px solid var(--bad); color: var(--bad); }
+  .xp-vision { border-top: 1px solid var(--line); padding-top: 13px; }
+  .xp-scene { display: flex; align-items: flex-start; gap: 12px; font-size: 13px; line-height: 1.65; margin-top: 10px; overflow-wrap: anywhere; }
+  #xp-frame { width: 36%; max-width: 182px; border-radius: 6px; }
+  .xp-auto { margin-top: auto; cursor: pointer; }
+  .xp-auto input { margin: 0; width: 16px; height: 16px; }
+  .xp-origin { margin-top: 0; color: var(--ink); }
+  @media (max-width: 890px) {
+    .xp-body { grid-template-columns: minmax(0,1fr); }
+    .xp-surface { height: clamp(235px,56vw,450px); }
+    .xp-mission { gap: 10px; }
+    .xp-controls button { padding-inline: 10px; font-size: 13px; }
+  }
+  @media (max-width: 680px) {
+    .xp-mission { flex-direction: column; align-items: stretch; gap: 7px; padding-block: 9px; }
+    .xp-summary { max-height: 88px; }
+    .xp-summary strong { font-size: 14px; }
+    #xp-outcome, #xp-gate { font-size: 12px; }
+    .xp-controls { gap: 6px; }
+    .xp-controls button { padding-inline: 6px; flex: 1; }
+    .xp-controls .stop { flex: 1.4; }
+    .xp-filters { gap: 6px; }
+    .xp-filters button { padding-inline: 8px; }
+    .xp-head .xp-controls { width: 100%; }
+  }
+  @media (max-height: 460px) and (orientation: landscape) {
+    .xp-mission { min-height: 0; padding-block: 6px; }
+    .xp-summary { max-height: 56px; }
+    #xp-outcome, #xp-gate { font-size: 12px; }
+  }
 </style>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
@@ -126,7 +158,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       const pixels=c.getImageData(0,0,m.width,m.height);
       for(let i=0;i<pixels.data.length;i+=4){
         const v=pixels.data[i];
-        pixels.data.set(v===205?[44,64,61]:v===0?[9,25,27]:[223,233,219],i);
+        pixels.data.set(v===205?[43,58,73]:v===0?[8,15,23]:[224,234,240],i);
       }
       c.putImageData(pixels,0,0);bitmap=layer;draw();
     };
@@ -206,8 +238,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     ctx.restore();
     const unit=Math.min(1,Math.max(.1,Math.floor((W*.22*r/k)*10)/10));
     const sx=Math.max(0,x)+14,sy=Math.min(H,y+h*k)-14,end=sx+unit*k/r;
-    ctx.fillStyle='#142522cf';ctx.fillRect(sx-6,sy-27,Math.max(end-sx+12,48),34);
-    line([[sx,sy],[end,sy]],'#fbfff1',2);
+    ctx.fillStyle='#0b1016cf';ctx.fillRect(sx-6,sy-27,Math.max(end-sx+12,48),34);
+    line([[sx,sy],[end,sy]],'#edf3f8',2);
     ctx.fillStyle='#fff';ctx.font='11px system-ui';ctx.textAlign='left';ctx.fillText(unit+' m',sx,sy-11);
   }
   function controls(){
@@ -348,8 +380,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     const m=s?.lab_mission;
     showVisits(m);
     missionMark=s?.start_status;
-    text('stage',m?((m.active&&!m.execute?'静止 · ':'')+stages[m.stage]):'离线');
-    const facts=[m?.reason||'未收到车端状态',m?.choice&&'观察位 '+m.choice,
+    const stage=m?((m.active&&!m.execute?'静止 · ':'')+stages[m.stage]):'离线';
+    text('stage',stage);
+    const facts=[m ? m.reason!==stage && m.reason : '未收到车端状态',m?.choice&&'观察位 '+m.choice,
       m?.distance_m>0&&'规划 '+m.distance_m.toFixed(2)+' m',m?.infer_ms&&'推理 '+m.infer_ms+' ms',
       m?.rejected&&'排除 '+m.rejected+' 条路线',m?.blocked_goals&&'跳过受阻点 '+m.blocked_goals+' 处',
       m?.active&&['plan','drive','verify'].includes(m.stage)&&m.expected_cells>0&&'计划观察 '+m.expected_cells+' 格',
@@ -372,7 +405,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         signal:AbortSignal.timeout(3500)});
       const result=await res.json();
       if(!res.ok){notice(result.error||'未能开始补图',true);return;}
-      notice('已提交车端任务。下方预览独立计算，实车以顶部任务状态为准。');
+      notice('已提交车端任务。演练路线独立计算，实车进度见底部任务栏。');
     }catch{notice('未收到启动回执，请核对车端状态。',true);}
     finally{starting=false;checkHeading();}
   }
