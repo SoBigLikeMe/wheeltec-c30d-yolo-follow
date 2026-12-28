@@ -3,6 +3,9 @@ set -u
 
 svc="$HOME/.local/share/wheeltec-follow"
 socket="$svc/ssh-robot-ui"
+btf_socket="$svc/ssh-robot-btf"
+ui_forward=127.0.0.1:8769:127.0.0.1:18769
+btf_forward=127.0.0.1:12345:127.0.0.1:12345
 identity="$svc/robot-tunnel-ed25519"
 last_address="$svc/last-robot-ip"
 robot_ip=192.168.1.242
@@ -21,7 +24,7 @@ exec 9>"$svc/watch.lock"
 flock -w 30 9 || exit 1
 
 connect() {
-    local target=$1
+    local target=$1 control=$2 forward=$3
     local -a transport=()
     if [[ "$target" =~ ^(fe80:[0-9a-fA-F:]+)%([1-9][0-9]*)$ ]]; then
         # The Windows zone index does not identify the same adapter inside WSL.
@@ -30,12 +33,12 @@ connect() {
     elif [[ ! "$target" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
         return 1
     fi
-    ssh -n -fNT -M -S "$socket" "${transport[@]}" -o BatchMode=yes -o ConnectTimeout=4 \
+    ssh -n -fNT -M -S "$control" "${transport[@]}" -o BatchMode=yes -o ConnectTimeout=4 \
         -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=yes \
         -o "HostKeyAlias=$robot_ip" -o UserKnownHostsFile=/mnt/c/Users/lenovo/.ssh/known_hosts \
         -o IdentitiesOnly=yes -i "$identity" -o ServerAliveInterval=5 -o ServerAliveCountMax=2 \
         -o IPQoS=none \
-        -L 127.0.0.1:8769:127.0.0.1:18769 "wheeltec@$target" 9>&- >/dev/null 2>&1
+        -L "$forward" "wheeltec@$target" 9>&- >/dev/null 2>&1
 }
 
 candidate_addresses() {
@@ -48,16 +51,27 @@ candidate_addresses() {
     } | tr -d '\r' | awk '(/^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$/ || /^fe80:[0-9a-fA-F:]+%[1-9][0-9]*$/) && !seen[$0]++ { print; fflush() }'
 }
 
-connect_robot() {
-    local address
-    if [[ -S "$socket" ]]; then rm -f -- "$socket"; fi
+ensure_forward() {
+    local control=$1 forward=$2 address
+    if ssh -S "$control" -O check "wheeltec@$robot_ip" >/dev/null 2>&1; then return 0; fi
+    if [[ -S "$control" ]]; then rm -f -- "$control"; fi
     while IFS= read -r address; do
-        if connect "$address"; then
+        if connect "$address" "$control" "$forward"; then
             printf '%s\n' "$address" > "$last_address"
             return 0
         fi
     done < <(candidate_addresses)
     return 1
+}
+
+bluetooth_has_control() {
+    # During a Bluetooth lease, only a read-only health endpoint remains on 18769.
+    curl --noproxy '*' -fsS --max-time 2 "$page/healthz" 2>/dev/null |
+        python3 -c '
+import json, sys
+health = json.load(sys.stdin)
+sys.exit(not (health.get("bf_shim") is True and health.get("view_only") is True))
+' 2>/dev/null
 }
 
 ready_boot() {
@@ -95,7 +109,7 @@ while true; do
     if [[ -n "$launch_file" && $(tr -d '\r\n' < "$launch_file") != "$launch_token" ]]; then
         exit 0
     fi
-    if ! ssh -S "$socket" -O check "wheeltec@$robot_ip" >/dev/null 2>&1 && ! connect_robot; then
+    if ! ensure_forward "$socket" "$ui_forward"; then
         record_failure
     elif boot=$(ready_boot); then
         failures=0
@@ -103,10 +117,15 @@ while true; do
             printf 'WHEELTEC_READY\n'
             announced_boot=$boot
         fi
-    elif [[ $? == 1 ]]; then
+    elif [[ $? == 1 ]] || bluetooth_has_control; then
         failures=0
     else
         record_failure
+    fi
+    # Separate SSH masters keep the Bluetooth controls reachable if the viewer
+    # restarts, and let 8769 work even when 12345 is already in use.
+    if [[ -e "$svc/use-btf-ui" ]]; then
+        ensure_forward "$btf_socket" "$btf_forward" || true
     fi
     sleep 4
 done
