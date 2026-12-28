@@ -116,6 +116,8 @@ assert not (root / 'model_power.py').exists()  # Only Ubuntu-F manages the GPU.
 lab = app.test_client().get('/lab')
 assert lab.status_code == 200
 assert 'MuJoCo MJCF' in lab.get_data(as_text=True)
+assert b'href="http://127.0.0.1:8772/"' in lab.data
+assert not list(root.rglob('*lingbot*'))  # GPU modules, templates and weights stay on the PC.
 assert 'AI 补图演练' in lab.get_data(as_text=True)
 assert b'id="xp-memory"' in lab.data and '到站复查' in lab.get_data(as_text=True)
 assert 'start_gap_m' in lab.get_data(as_text=True)

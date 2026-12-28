@@ -238,7 +238,7 @@
         <svg viewBox="0 0 40 28" aria-hidden="true" fill="currentColor"><path d="M0 4h7l4.5 13L17 4h6l5.5 13L33 4h7L32 25h-7L20 13l-5 12H8Z"/></svg>
         WHEELTEC <small>C30D</small>
       </h1>
-      {% set robot = 'http://127.0.0.1:8769' if page == 'tracking' else '' %}
+      {% set robot = 'http://127.0.0.1:8769' if page == 'tracking' or gpu_page|default(false) else '' %}
       <nav class="nav" aria-label="控制台导航">
         {% for key, label, url in [
           ('dashboard', '控制台', robot ~ '/'),

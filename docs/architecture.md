@@ -25,6 +25,7 @@ flowchart LR
 | `src/semantic_memory.py`、`src/room_navigation.py` | [房间物体记录](../validation/房间物体记忆.md)、拍摄时刻的 TF 查询和历史方位提示 |
 | `src/follow_actuator.py`、`src/follow_sensors.py` | 旧发布布局的兼容入口，转发到 ROS 节点实现 |
 | `src/follow_bridges/lab_geometry.py`、`src/lab_mjcf.py` | RGB-D 点投影、SLAM 占据格挤出与 MuJoCo MJCF 环境导出 |
+| `src/lingbot_mapping.py`、`src/lingbot_viewer.py` | [LingBot 三维重建](../validation/2026-12-28-LingBot三维重建.md)在电脑 GPU 上运行，从 8769 只读获取录像、相机和定位数据，8772 展示点云 |
 | `ros2_ws/src/follow_bridges/` | ROS 相机/雷达读取、速度下发、指令看门狗、电压保护和 HTTP 兼容接口 |
 | `ros2_ws/src/follow_bringup/` | 组合 launch、话题名和 HTTP 端口参数 |
 | `src/follow_settings.py` | 配置加载及范围校验 |

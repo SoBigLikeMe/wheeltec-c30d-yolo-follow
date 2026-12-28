@@ -8,6 +8,8 @@
     .toolbar .actions, .export .actions, .panels .card-head, .facts { flex-wrap: wrap; }
     #map-meta { font-variant-numeric: tabular-nums; color: var(--muted); }
     .toolbar h2, .export h2 { margin-bottom: 5px; }
+    .toolbar h2 { flex-wrap: wrap; }
+    .toolbar .reconstruction { text-decoration: none; color: var(--accent); background: var(--fill); font-size: 13px; padding: 5px 9px; border-radius: 7px; }
     .toolbar h2 .icon, .export h2 .icon { color: var(--accent); width: 20px; height: 20px; }
     .toolbar .actions a { margin-right: 10px; text-decoration: none; }
     .status { font-size: 13px; }
@@ -50,7 +52,9 @@
   <main class="wrap">
     <section class="card toolbar" aria-label="建图服务">
       <div>
-        <h2 class="row">{{ icon('lab') }}实验室建图</h2>
+        <h2 class="row">{{ icon('lab') }}实验室建图
+          <a class="row reconstruction" href="http://127.0.0.1:8772/" target="_blank" rel="noopener noreferrer">LingBot 三维重建 {{ icon('right') }}</a>
+        </h2>
         <p class="status" id="status" role="status">正在连接车端传感器和地图服务</p>
       </div>
       <div class="actions">

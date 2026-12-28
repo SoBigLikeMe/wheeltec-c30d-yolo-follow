@@ -1,0 +1,396 @@
+{% extends 'console.html' %}
+{% set page = 'lab' %}
+{% set gpu_page = true %}
+{% set title = 'LingBot 三维重建' %}
+{% block styles %}
+    main { display: grid; grid-template-columns: minmax(0,1fr) clamp(318px,26vw,390px); gap: var(--gap); }
+    aside { display: grid; align-content: start; gap: var(--gap); min-width: 0; }
+    .viewer { display: flex; flex-direction: column; }
+    .viewer .card-head, .tools { flex-wrap: wrap; }
+    .tools { padding: 12px var(--pad); justify-content: space-between; }
+    .tools button { padding: 5px 11px; min-height: 36px; }
+    .tools .row { flex-wrap: wrap; }
+    button[aria-pressed=true] { background: var(--fill); color: var(--accent); border-color: var(--accent); }
+    .stage { position: relative; flex: 1; min-height: clamp(420px,100svh - 250px,810px); background: #080e16; overflow: hidden; }
+    .stage:fullscreen { width: 100%; height: 100%; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    #label, #hint, #full { position: absolute; z-index: 1; border-radius: 7px; background: #101925dd; color: #d7e5ef; font-size: 12px; }
+    #label, #hint { left: 14px; padding: 6px 10px; pointer-events: none; }
+    #label { top: 14px; max-width: calc(100% - 80px); }
+    #hint { bottom: 14px; right: auto; max-width: calc(100% - 28px); }
+    #full { right: 14px; top: 14px; }
+    #empty { color: #b8c9da; position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+    .form { display: grid; gap: 13px; }
+    .fields, .tabs, .stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+    .fields:has([hidden]) { grid-template-columns: minmax(0,1fr); }
+    .form label { display: grid; gap: 5px; color: var(--muted); font-size: 13px; }
+    .form input, .form select { width: 100%; }
+    .stats { padding-bottom: 17px; gap: 16px 10px; }
+    .stats dt { font-size: 13px; color: var(--muted); }
+    .stats dd { margin-top: 2px; font: 600 21px/1.35 var(--numeric); }
+    #message, .note { padding: 12px; background: var(--inset); border-radius: 10px; overflow-wrap: anywhere; }
+    .downloads { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 14px; justify-content: space-between; flex-wrap: wrap; }
+    .downloads a { text-decoration: none; font-weight: 600; }
+    .warn { color: var(--warn); }
+    input[type=range] { accent-color: var(--solid); width: 84px; }
+    @media(max-width: 940px) {
+      main { grid-template-columns: minmax(0,1fr); }
+      .stage { min-height: clamp(300px,55svh,560px); }
+      aside { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
+    @media(max-width: 660px) {
+      aside { grid-template-columns: minmax(0,1fr); }
+      .stage { min-height: clamp(260px,45svh,420px); }
+      .tools button { padding-inline: 8px; }
+      #hint { font-size: 11px; }
+    }
+{% endblock %}
+{% block status %}
+        <span class="signal" id="service">连接中</span>
+{% endblock %}
+{% block content %}
+  <main class="wrap">
+    <section class="card viewer">
+      <header class="card-head">
+        <h2 class="row">{{ icon('cube') }}LingBot 三维重建</h2>
+        <span class="badge" id="scale">相对尺度</span>
+      </header>
+      <div class="stage" id="stage">
+        <canvas id="points" aria-label="彩色点云和相机轨迹"></canvas>
+        <canvas id="plan" aria-label="平面配准预览" hidden></canvas>
+        <span id="label">等待点云</span>
+        <button type="button" class="icon-btn" id="full" title="切换全屏" aria-label="切换全屏">{{ icon('expand') }}</button>
+        <div id="empty">选择录像或实时相机开始重建</div>
+        <span id="hint">拖动旋转 · 滚轮缩放 · 右键拖动平移 · 双击复位</span>
+      </div>
+      <div class="row tools">
+        <div class="row">
+          <button id="reset">斜视</button><button id="front">正视</button><button id="top">俯视</button>
+          <button id="align" disabled title="需要同一地图下足够的同步位姿和位移">雷达对照</button>
+        </div>
+        <div class="row meta">
+          <label class="row"><input type="checkbox" id="trail" checked>相机轨迹</label>
+          <label class="row">点径<input id="size" type="range" min="1" max="6" value="2.5" step=".5"></label>
+        </div>
+      </div>
+    </section>
+    <aside>
+      <section class="card">
+        <header class="card-head"><h2 class="row">{{ icon('camera') }}采集来源</h2><span class="badge">RTX 3090</span></header>
+        <div class="card-body form">
+          <div class="tabs"><button id="recording" aria-pressed="true">车端录像</button><button id="live" aria-pressed="false">实时相机</button></div>
+          <label id="clipLabel">选择录像<select id="clips"><option value="">正在读取录像</option></select></label>
+          <div class="fields">
+            <label id="startLabel">起点（秒）<input id="offset" type="number" min="0" max="899" value="0" required></label>
+            <label>时长（秒）<input type="number" id="seconds" min="10" max="100" value="40" required></label>
+          </div>
+          <button class="primary" id="run" disabled>重建录像片段</button>
+          <button class="danger" id="cancel" hidden>停止本机重建</button>
+          <div class="meta" role="status" id="message">正在读取状态</div>
+          <p class="meta">只读采集，每秒约 3 帧。离开页面后任务继续，到时自动释放显存。录像和实时相机各保留最近一次完成的结果。</p>
+        </div>
+      </section>
+      <section class="card">
+        <header class="card-head"><h2 class="row">{{ icon('chart') }}重建结果</h2><span class="meta" id="age"></span></header>
+        <div class="card-body">
+          <dl class="stats">
+            <div><dt>彩色点数</dt><dd id="count">—</dd></div>
+            <div><dt>有效帧 / 总帧</dt><dd id="frames">—</dd></div>
+            <div><dt>处理时间</dt><dd id="elapsed">—</dd></div>
+            <div><dt>峰值显存</dt><dd id="memory">—</dd></div>
+          </dl>
+          <div class="note meta"><p id="alignment"></p><p class="warn">仅供观察，不能用来判断安全距离。</p></div>
+          <div class="row downloads" id="downloads" hidden>
+            <a href="/cloud/recording.ply" id="ply" download>下载点云 PLY</a>
+            <a id="csv" download="visual-path.csv">轨迹 CSV</a>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+  <script>
+    'use strict';
+    const el = id => document.getElementById(id);
+    const canvas = el('points'), plan = el('plan'), stage = el('stage');
+    let source = 'recording', busy = false, version = '', loading = false, ready = false;
+    let preview = false, edited = false;
+    let scene, mapImage, center, radius, angle, pitch, zoom, dx, dy, view, drag;
+    const gl = canvas.getContext('webgl', {antialias:true,alpha:false});
+    let program, cloudBuffer, trailBuffer;
+    function shader(type, code) {
+      const item = gl.createShader(type);
+      gl.shaderSource(item,code);
+      gl.compileShader(item);
+      if (!gl.getShaderParameter(item,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(item));
+      return item;
+    }
+    if (gl) {
+      program = gl.createProgram();
+      gl.attachShader(program,shader(gl.VERTEX_SHADER,
+        'attribute vec3 position,color; uniform mat3 rot; uniform vec3 origin,ratio; uniform vec2 move;'+
+        'uniform float diameter; varying vec3 rgb; void main(){vec3 p=rot*(position-origin)*ratio;'+
+        'gl_Position=vec4(p.xy+move,p.z,1.);gl_PointSize=diameter;rgb=color;}'));
+      gl.attachShader(program,shader(gl.FRAGMENT_SHADER,
+        'precision mediump float; varying vec3 rgb; void main(){gl_FragColor=vec4(rgb,1.);}'));
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error('无法初始化点云视图');
+      gl.useProgram(program);
+      cloudBuffer=gl.createBuffer(); trailBuffer=gl.createBuffer();
+    }
+    function upload(buffer,data) {
+      if(!gl)return;
+      gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+      gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+    }
+    function unpack(bytes) {
+      const data=new DataView(bytes), raw=new Uint8Array(bytes), lines=[];
+      let start=0;
+      for(let i=0;i<raw.length;i++) {
+        if(raw[i]!==10)continue;
+        lines.push(new TextDecoder().decode(raw.subarray(start,i)));
+        start=i+1;
+        if(lines.at(-1)==='end_header')break;
+      }
+      const meta=JSON.parse(lines[2].slice('comment wheeltec '.length));
+      const n=Number(lines[3].split(' ').at(-1));
+      if(!n || n*15+start!==bytes.byteLength)throw Error('点云数据不完整');
+      const cloud=new Float32Array(n*6);
+      for(let i=0;i<n;i++) {
+        for(let k=0;k<3;k++) {
+          cloud[i*6+k]=data.getFloat32(start+i*15+4*k,true);
+          cloud[i*6+k+3]=raw[start+i*15+12+k]/255;
+        }
+      }
+      const line=new Float32Array(meta.path.flatMap(p=>[...p,.29,1,.8]));
+      upload(cloudBuffer,cloud); upload(trailBuffer,line);
+      scene={meta,cloud,line,n};
+      if(!center || !drag && zoom===1 && !dx && !dy) {
+        const box=[0,1,2].map(k=>{
+          const vals=[];
+          for(let i=k;i<cloud.length;i+=6*31)vals.push(cloud[i]);
+          vals.sort((a,b)=>a-b);
+          return [vals[Math.floor(.01*vals.length)],vals[Math.floor(.99*vals.length)]];
+        });
+        center=box.map(([a,b])=>(a+b)/2);
+        radius=Math.max(.01,...box.map(([a,b])=>b-a))*.58;
+      }
+      mapImage=null;
+      if(meta.layers.fit) {
+        const image=new Image();
+        image.onload=()=>{if(scene?.meta===meta){mapImage=image;draw();}};
+        image.src='data:image/png;base64,'+meta.layers.grid.image;
+      } else if(view==='align')setView('reset');
+    }
+    function drawPlan(w,h) {
+      const ctx=plan.getContext('2d');
+      ctx.clearRect(0,0,w,h);
+      if(!mapImage)return;
+      const {grid,fit,lidar,hits,depth=[],objects=[]}=scene.meta.layers;
+      const [a,b]=fit.rotation_scale,[tx,ty]=fit.offset;
+      const k=.93*Math.min(w/grid.width,h/grid.height);
+      const pixel=([x,y])=>[w/2+k*((x-grid.origin[0])/grid.resolution-grid.width/2),
+        h/2+k*(grid.height/2-(y-grid.origin[1])/grid.resolution)];
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(mapImage,(w-grid.width*k)/2,(h-grid.height*k)/2,grid.width*k,grid.height*k);
+      const transform=(x,y)=>[a*x-b*y+tx,b*x+a*y+ty];
+      ctx.fillStyle='rgba(212,93,0,.22)';
+      for(let i=0;i<scene.cloud.length;i+=72) {
+        const [x,y]=pixel(transform(scene.cloud[i],scene.cloud[i+1]));
+        ctx.fillRect(x,y,1.5,1.5);
+      }
+      ctx.fillStyle='#0752d0';
+      for(const [row,col] of hits) {
+        const x=w/2+k*(col+.5-grid.width/2),y=h/2+k*(grid.height/2-row-.5);
+        ctx.fillRect(x-1.5,y-1.5,3,3);
+      }
+      ctx.fillStyle='#8b44ba';
+      for(const pt of depth){const [x,y]=pixel(pt);ctx.fillRect(x,y,2,2);}
+      if(el('trail').checked)for(const [data,color] of [[lidar,'#0752d0'],[scene.meta.path.map(([x,y])=>transform(x,y)),'#d45d00']]) {
+        ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=3;
+        data.forEach((p,i)=>i?ctx.lineTo(...pixel(p)):ctx.moveTo(...pixel(p)));ctx.stroke();
+      }
+      ctx.font='bold 16px sans-serif';
+      for(const item of objects){
+        const [x,y]=pixel(item.xy);
+        ctx.fillStyle='#082d26';ctx.fillRect(x-4,y-16,ctx.measureText(item.label).width+12,22);
+        ctx.fillStyle='#71ffda';ctx.fillText(item.label,x,y);
+      }
+    }
+    function draw() {
+      if(!scene)return;
+      const pixelRatio=Math.min(window.devicePixelRatio||1,2);
+      const w=Math.round(stage.clientWidth*pixelRatio),h=Math.round(stage.clientHeight*pixelRatio);
+      const target=view==='align'?plan:canvas;
+      if(target.width!==w||target.height!==h){target.width=w;target.height=h;}
+      if(view==='align'){drawPlan(w,h);return;}
+      const a=Math.cos(angle),b=Math.sin(angle),s=Math.sin(pitch),c=Math.cos(pitch);
+      const matrix=[b,a*s,a*c,-a,b*s,b*c,0,c,-s];
+      const scale=zoom*Math.min(w,h)/(2*radius), size=Number(el('size').value)*pixelRatio;
+      if(gl) {
+        gl.viewport(0,0,w,h);
+        gl.clearColor(.031,.055,.086,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+        const loc=name=>gl.getUniformLocation(program,name);
+        gl.uniformMatrix3fv(loc('rot'),false,matrix);
+        gl.uniform3fv(loc('origin'),center);
+        gl.uniform3f(loc('ratio'),2*scale/w,2*scale/h,.3/radius);
+        gl.uniform2f(loc('move'),dx*2,-dy*2);
+        gl.uniform1f(loc('diameter'),size);
+        const bind=buffer=>{
+          gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+          for(const [key,offset] of [['position',0],['color',12]]){
+            const i=gl.getAttribLocation(program,key);
+            gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,offset);
+          }
+        };
+        gl.enable(gl.DEPTH_TEST);bind(cloudBuffer);gl.drawArrays(gl.POINTS,0,scene.n);
+        if(el('trail').checked) {
+          gl.disable(gl.DEPTH_TEST);bind(trailBuffer);
+          gl.drawArrays(gl.LINE_STRIP,0,scene.line.length/6);
+          gl.uniform1f(loc('diameter'),3*pixelRatio);gl.drawArrays(gl.POINTS,0,scene.line.length/6);
+        }
+      } else {
+        const ctx=canvas.getContext('2d'),p=scene.cloud;
+        ctx.clearRect(0,0,w,h);
+        const xy=(x,y,z)=>[(.5+dx)*w+scale*((x-center[0])*b-(y-center[1])*a),
+          (.5+dy)*h-scale*((x-center[0])*a*s+(y-center[1])*b*s+(z-center[2])*c)];
+        for(let i=0;i<p.length;i+=drag?60:18) {
+          ctx.fillStyle='rgb('+[p[i+3],p[i+4],p[i+5]].map(v=>Math.round(v*255)).join(',')+')';
+          ctx.fillRect(...xy(p[i],p[i+1],p[i+2]),size,size);
+        }
+        if(el('trail').checked) {
+          ctx.beginPath();ctx.strokeStyle='#52e0bd';ctx.lineWidth=2;
+          scene.meta.path.forEach((p,i)=>i?ctx.lineTo(...xy(...p)):ctx.moveTo(...xy(...p)));ctx.stroke();
+        }
+      }
+    }
+    function setView(name) {
+      view=name;angle=name==='reset'?.52:0;pitch=name==='top'?Math.PI/2:name==='front'?0:.49;
+      zoom=1;dx=dy=0;
+      plan.hidden=name!=='align';canvas.hidden=!plan.hidden;
+      for(const key of ['reset','top','front','align'])el(key).setAttribute('aria-pressed',String(key===name));
+      el('hint').textContent=plan.hidden?'拖动旋转 · 滚轮缩放 · 右键拖动平移 · 双击复位':'蓝色 · 雷达　橙色 · 视觉　紫点 · RGB-D　绿标 · 物品记录';
+      draw();
+    }
+    for(const name of ['reset','front','top','align'])el(name).onclick=()=>setView(name);
+    canvas.onpointerdown=e=>{
+      canvas.setPointerCapture(e.pointerId);
+      drag={x:e.clientX,y:e.clientY,pan:e.shiftKey||e.button===2};
+    };
+    canvas.onpointermove=e=>{
+      if(!drag)return;
+      const x=e.clientX-drag.x,y=e.clientY-drag.y;
+      if(drag.pan){dx+=x/canvas.clientWidth;dy+=y/canvas.clientHeight;}
+      else {angle+=x*.008;pitch=Math.max(-1.57,Math.min(1.57,pitch+y*.008));}
+      drag.x=e.clientX;drag.y=e.clientY;draw();
+    };
+    canvas.onlostpointercapture=()=>{drag=null;draw();};
+    canvas.oncontextmenu=e=>e.preventDefault();
+    canvas.ondblclick=()=>setView('reset');
+    canvas.addEventListener('wheel',e=>{
+      e.preventDefault();zoom=Math.min(12,Math.max(.25,zoom*Math.exp(-e.deltaY*.001)));draw();
+    },{passive:false});
+    el('trail').onchange=el('size').oninput=draw;
+    el('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen();
+    new ResizeObserver(draw).observe(stage);
+    async function api(path,body) {
+      const r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(6500),
+        ...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
+      const data=await r.json();
+      if(!r.ok)throw Error(data.error||'请求失败');
+      return data;
+    }
+    function describe() {
+      const m=scene?.meta, fit=m?.layers.fit;
+      el('empty').hidden=!!scene;el('downloads').hidden=!scene;
+      el('label').textContent=m?(preview?'重建中 · ':'上次完成 · ')+(source==='live'?'实时相机':'录像 '+m.start+' 秒起')+' · '+scene.n.toLocaleString()+' 点':'等待点云';
+      el('count').textContent=m?scene.n.toLocaleString():'—';
+      el('frames').textContent=m?(m.frames-m.rejected)+' / '+m.frames:'—';
+      el('elapsed').textContent=m?m.seconds.toFixed(1)+' s':'—';
+      el('memory').textContent=m?m.gpu_gb+' GB':'—';
+      el('age').textContent=version?new Date(Number(version)/1e6).toLocaleString('zh-CN',{hour12:false}):'';
+      el('align').disabled=!fit;
+      el('scale').textContent=fit?'相对尺度 · 可对照雷达':'相对尺度';
+      el('alignment').textContent=fit?fit.pairs+' 组同步位姿，轨迹拟合误差 '+fit.rmse_m.toFixed(3)+' m。深度点 '+(m.layers.depth?.length||0)+' 个，物品 '+(m.layers.objects?.length||0)+' 条。':
+        source==='live'?'启动 SLAM 后，需积累足够的同步位姿和位移才能对照雷达。':'录像没有同步雷达位姿，点云与轨迹使用相对坐标。';
+      el('ply').href='/cloud/'+source+'.ply';
+      if(m)el('csv').href='data:text/csv;charset=utf-8,'+encodeURIComponent('x_forward,y_left,z_up\n'+m.path.map(p=>p.join(',')).join('\n'));
+    }
+    function controls() {
+      el('run').disabled=busy||!ready||(source==='recording'&&!el('clips').value);
+      el('cancel').hidden=!busy;el('run').hidden=busy;
+      el('offset').disabled=el('seconds').disabled=el('clips').disabled=busy;
+    }
+    function select(kind) {
+      source=kind;scene=center=null;version='';preview=false;setView('reset');
+      canvas.width=canvas.width;
+      for(const tab of ['recording','live'])el(tab).setAttribute('aria-pressed',String(tab===kind));
+      el('startLabel').hidden=el('clipLabel').hidden=kind==='live';
+      el('run').textContent=kind==='live'?'开始实时重建':'重建录像片段';
+      describe();controls();
+    }
+    function restoreClip() {
+      const meta=scene?.meta;
+      if(!edited && meta?.clip && [...el('clips').options].some(opt=>opt.value===meta.clip)) {
+        el('clips').value=meta.clip;
+        el('offset').value=meta.start;
+        el('seconds').value=meta.duration;
+      }
+    }
+    for(const id of ['clips','offset','seconds'])el(id).oninput=()=>{edited=true;};
+    for(const kind of ['recording','live'])el(kind).onclick=()=>{select(kind);poll();};
+    async function poll() {
+      if(loading)return;
+      loading=true;
+      try {
+        const state=await api('/state');
+        if(!ready&&state.kind)select(state.kind);
+        ready=true;busy=!!state.kind;
+        el('service').textContent=busy?'重建中':'本机在线';el('service').dataset.tone='good';
+        el('message').textContent=(busy?(state.kind==='live'?'实时相机 · ':'录像 · '):'')+state.message;
+        const stamp=state.versions[source];
+        const draft=state.kind===source && state.preview;
+        if(!stamp && version)select(source);
+        if(draft!==preview && stamp===version) {preview=draft;describe();}
+        if(stamp&&stamp!==version) {
+          const kind=source;
+          const r=await fetch('/cloud/'+kind+'.ply',{cache:'no-store',signal:AbortSignal.timeout(8000)});
+          if(!r.ok)throw Error('读取点云失败');
+          const bytes=await r.arrayBuffer();
+          if(kind===source){
+            if(draft!==preview)center=null;
+            unpack(bytes);version=stamp;preview=draft;restoreClip();describe();draw();
+          }
+        }
+      }catch(e){ready=false;el('service').textContent='连接异常';el('service').dataset.tone='warn';el('message').textContent=e.message;}
+      finally{controls();loading=false;}
+    }
+    async function action(path,data) {
+      el('run').disabled=el('cancel').disabled=true;
+      try {await api(path,data);await poll();}
+      catch(e){el('message').textContent=e.message;}
+      finally{el('cancel').disabled=false;controls();}
+    }
+    el('run').onclick=()=>{
+      if(!el('seconds').reportValidity()||(!el('startLabel').hidden&&!el('offset').reportValidity()))return;
+      const live=source==='live';
+      action('/start',{source:live?'live':el('clips').value,start:live?0:Number(el('offset').value),seconds:Number(el('seconds').value)});
+    };
+    el('cancel').onclick=()=>action('/stop',{});
+    async function listClips() {
+      try {
+        const {clips}=await api('/clips');
+        const selected=el('clips').value;
+        el('clips').replaceChildren(...clips.map(c=>new Option(c.name.slice(9,24)+' · '+(c.bytes/1e6).toFixed(1)+' MB',c.name)));
+        if(!clips.length)el('clips').add(new Option('没有可用的车端录像',''));
+        if(clips.some(c=>c.name===selected))el('clips').value=selected;
+        restoreClip();
+      } catch(e) {
+        el('clips').replaceChildren(new Option('请连接 8769 后刷新',''));
+      }
+      controls();
+    }
+    window.addEventListener('focus',()=>{if(!busy)listClips();});
+    select('recording');listClips();poll();setInterval(poll,1500);
+  </script>
+{% endblock %}
