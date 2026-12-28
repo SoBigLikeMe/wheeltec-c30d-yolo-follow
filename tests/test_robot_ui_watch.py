@@ -19,6 +19,8 @@ def run_watcher(home, scenario, bluetooth=True):
     (state / 'robot-tunnel-ed25519').touch()
     if bluetooth:
         (state / 'use-btf-ui').touch()
+    if scenario == 'gateway':
+        (state / 'use-console-gateway').touch()
     token = home / 'token'
     token.write_text('running')
 
@@ -79,6 +81,11 @@ def test_bluetooth_is_opt_in(tmp_path):
 
 def test_reconnect_only_lost_bluetooth_forward(tmp_path):
     assert run_watcher(tmp_path, 'disconnect') == ([UI, BT, BT], ['WHEELTEC_READY'])
+
+
+def test_gateway_keeps_public_console_port_free_and_starts_both_tunnels(tmp_path):
+    viewer = '127.0.0.1:18769:127.0.0.1:18769'
+    assert run_watcher(tmp_path, 'gateway', bluetooth=False) == ([viewer, BT], ['WHEELTEC_READY'])
 
 
 def test_busy_bluetooth_port_cannot_close_console(tmp_path):

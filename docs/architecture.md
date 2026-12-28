@@ -2,7 +2,9 @@
 
 ```mermaid
 flowchart LR
-    Browser[电脑浏览器 :8769] --> Tunnel[Ubuntu-F SSH 转发]
+    Browser[电脑浏览器 :8769] --> Gateway[Ubuntu-F 统一入口]
+    Gateway -->|控制台与视频| Tunnel[SSH 转发]
+    Gateway -->|/direct/api| Drive[独立 SSH 转发至直驱服务 :12345]
     Tunnel --> Web[车端 Flask :18769]
     Camera[相机 / 雷达 / 里程计] --> Sensors[ROS 传感器桥 :18767]
     Sensors --> Perception[YOLO / 轨迹关联 / Re-ID]
@@ -18,6 +20,7 @@ flowchart LR
 | 目录 / 模块 | 职责 |
 | --- | --- |
 | `src/camera_viewer.py` | HTTP 页面和接口、感知与控制循环协调 |
+| `src/console_gateway.py` | 电脑端可选的 8769 统一入口，转发原控制台流量，提供直驱页面并校验同源请求、控制权与速度范围。未安装时浏览器直接使用原控制台隧道。 |
 | `src/follow_session.py` | 人物选择、确认、等待、恢复、停止和会话标识 |
 | `src/follow_motion.py` | 车头净距、障碍等待、速度上限和加速度限制 |
 | `src/follow_control.py` | 传感器数据结构、人物测距关联和共享控制计算 |

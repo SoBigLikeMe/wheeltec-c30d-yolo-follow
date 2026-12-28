@@ -1,0 +1,201 @@
+{% extends 'console.html' %}
+{% set page = 'direct' %}
+{% set title = '极速直驱' %}
+{% block styles %}
+    :root { --dock: 84px; }
+    .cockpit { display: grid; grid-template-columns: minmax(0, 1.68fr) minmax(390px, 1fr); gap: var(--gap); }
+    .front { display: flex; flex-direction: column; }
+    .monitor { display: grid; place-items: center; position: relative; background: #06090d; min-height: clamp(315px, 54svh, 680px); flex: 1; isolation: isolate; }
+    .monitor img { position: absolute; width: 100%; height: 100%; object-fit: contain; z-index: -1; }
+    .zoom { overflow: hidden; }
+    .zoom #view { position: fixed; inset: 0 0 calc(var(--dock) + env(safe-area-inset-bottom)); z-index: 11; max-height: none; width: 100%; aspect-ratio: auto; }
+    .zoom #exitView { display: flex; }
+    #exitView { display: none; position: absolute; top: 12px; right: 12px; }
+    .aim { position: absolute; color: #fff; opacity: .8; filter: drop-shadow(0 1px 1px #111); }
+    .aim .icon { height: 38px; width: 38px; stroke-width: 1; }
+    .monitor .signal { position: absolute; top: 14px; left: 14px; padding: 5px 10px; background: #070e17cf; color: #e1e7f0; border-radius: 6px; font-size: 12px; }
+    .monitor .signal[data-tone=good]::before { color: #50eabd; }
+    #waiting { display: grid; justify-items: center; color: #b2becb; gap: 12px; }
+    #waiting .icon { width: 30px; height: 30px; }
+    .readings { display: grid; grid-template-columns: repeat(4,1fr); margin-block: 17px; }
+    .readings div { padding-inline: var(--pad); }
+    .readings div + div { border-left: 1px solid var(--line); }
+    .readings dt { color: var(--muted); font-size: 13px; }
+    .readings dd { margin-top: 4px; font: 600 clamp(17px,1.45vw,24px)/1.25 var(--numeric); white-space: nowrap; }
+    .readings small, .speed small { color: var(--muted); font-size: 12px; font-weight: 400; }
+    .side { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+    .wheel { flex: 1; display: flex; flex-direction: column; }
+    .wheel .card-body { flex: 1; display: grid; align-content: space-evenly; gap: 14px; }
+    .pad { max-width: 360px; width: 100%; display: grid; grid-template-columns: repeat(3,1fr); gap: 9px; margin-inline: auto; }
+    .pad button { flex-direction: column; gap: 3px; min-height: clamp(61px, 8.2svh, 88px); user-select: none; touch-action: none; -webkit-touch-callout: none; font: bold 22px/1 var(--numeric); border-radius: 12px; }
+    .pad button:first-child { grid-column: 2; }
+    .pad button:nth-child(2) { grid-column: 1; }
+    .pad button small { font: 500 12px/1.4 "Microsoft YaHei",sans-serif; color: var(--muted); }
+    .pad button.down, .pad button.down small { background: var(--solid); color: var(--solid-ink); }
+    .pad button:disabled { color: var(--muted); background: var(--inset); }
+    .hint { text-align: center; }
+    .caution { display: flex; align-items: start; gap: 8px; padding: 10px 12px; color: var(--warn); background: color-mix(in srgb, var(--warn) 8%, transparent); border-radius: 8px; font-size: 13px; }
+    .speed { color: var(--accent); font: bold 24px/1 var(--numeric); }
+    .profiles { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; }
+    .profiles button { display: grid; gap: 2px; padding: 8px 2px; line-height: 1.3; }
+    .profiles .mono { font-size: 12px; opacity: .85; }
+    .profiles [aria-pressed=true] { border-color: var(--accent); color: var(--accent); background: var(--fill); }
+    .range { display: flex; align-items: center; gap: 12px; color: var(--muted); font: 12px var(--numeric); margin-top: 12px; }
+    .range input { flex: 1; min-width: 0; height: 28px; accent-color: var(--solid); cursor: pointer; }
+    .foot { display: flex; align-items: center; justify-content: space-between; min-height: var(--dock); padding-block: 10px; gap: 12px; }
+    .foot .actions { flex: none; }
+    .foot button { min-height: 46px; }
+    .foot strong { font-size: 15px; }
+    #note { margin-top: 3px; }
+    .events { margin-top: var(--gap); }
+    .events summary { padding: 14px var(--pad); color: var(--muted); }
+    .events ul { padding: 0 var(--pad) 12px; list-style: none; margin: 0; max-height: 230px; overflow-y: auto; }
+    .events li { padding: 8px 0; border-top: 1px solid var(--line); display: flex; gap: 14px; }
+    .events time { color: var(--muted); }
+    @media(max-width:1000px) {
+      .cockpit { grid-template-columns: minmax(0,1.4fr) minmax(320px,1fr); }
+      .readings { grid-template-columns: 1fr 1fr; row-gap: 12px; }
+      .readings div:nth-child(3) { border: 0; }
+      .foot button { padding-inline: 10px; }
+    }
+    @media(max-width:800px) {
+      :root { --dock: 121px; }
+      .cockpit { display: block; }
+      .side { margin-top: var(--gap); }
+      .monitor { min-height: 0; aspect-ratio: 4/3; width: 100%; max-height: 45svh; }
+      .readings { grid-template-columns: repeat(4,1fr); margin-block: 10px; }
+      .readings div { padding: 0 4px; text-align: center; }
+      .readings div:nth-child(3) { border-left: 1px solid var(--line); }
+      .readings dt { font-size: 12px; }
+      .readings dd { font-size: 15px; }
+      .readings small { font-size: 10px; }
+      .foot { flex-direction: column; gap: 8px; align-items: stretch; }
+      .foot .actions button { flex: 1; white-space: nowrap; padding-inline: 4px; }
+      .pad button { min-height: 57px; }
+      .wheel .card-body { gap: 9px; }
+      #note { font-size: 12px; }
+      .foot strong { font-size: 14px; }
+    }
+    @media(max-width:480px) {
+      .readings dd { display: grid; gap: 1px; }
+      .pad { max-width: 286px; }
+      #volts { display: none; }
+      .hint { font-size: 12px; }
+    }
+    @media(min-width:801px) and (max-height:710px) {
+      :root { --dock: 64px; --pad: 12px; --gap: 10px; }
+      main { padding-top: 10px; }
+      .card-head { min-height: 42px; padding-block: 5px; }
+      .card-head h2 { font-size: 16px; }
+      .pad { max-width: 300px; gap: 6px; }
+      .pad button { min-height: 50px; padding: 5px; font-size: 19px; }
+      .wheel .card-body { gap: 7px; }
+      .caution { padding: 6px 8px; font-size: 12px; }
+      .hint { font-size: 12px; }
+      .profiles button { padding-block: 4px; font-size: 13px; }
+      .range { margin-top: 4px; }
+      .readings { margin-block: 10px; }
+      .speed { font-size: 21px; }
+      .monitor { min-height: 47svh; }
+      .foot { padding-block: 6px; }
+      #note { margin-top: 0; font-size: 12px; }
+    }
+    @media(orientation:landscape) and (max-height:560px) and (min-width:648px) {
+      :root { --dock: 63px; }
+      .cockpit { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(264px,1fr); }
+      .side { margin-top: 0; }
+      .front { position: sticky; top: 0; align-self: start; }
+      .front .monitor { max-height: calc(100svh - 200px); }
+      .foot { flex-direction: row; align-items: center; padding-block: 6px; }
+      .foot button { min-height: 42px; font-size: 13px; }
+      .foot .actions button { padding-inline: 7px; }
+      .pad button { min-height: 52px; }
+      .card-head { min-height: 40px; padding-block: 6px; }
+      .readings dd { display: grid; }
+      .readings { grid-template-columns: repeat(4,1fr); }
+    }
+{% endblock %}
+{% block status %}
+  <span class="signal" id="connection">连接中</span>
+  <span class="mono" id="volts">— V</span>
+{% endblock %}
+{% block content %}
+  <main class="wrap">
+    <div class="cockpit">
+      <section class="card front">
+        <div class="card-head">
+          <h2 class="row">{{ icon('camera') }}车头相机</h2>
+          <div class="actions">
+            <span class="meta mono" id="stream">— FPS</span>
+            <button class="icon-btn" id="guide" title="瞄准线" aria-label="瞄准线" aria-pressed="true">{{ icon('guide') }}</button>
+            <button class="icon-btn" id="expand" title="全屏查看" aria-label="全屏查看">{{ icon('expand') }}</button>
+          </div>
+        </div>
+        <div class="monitor" id="view">
+          <img alt="直驱实时画面" id="camera" hidden draggable="false">
+          <span class="aim" id="aim" hidden>{{ icon('guide') }}</span>
+          <span class="signal" id="feed">等待相机</span>
+          <div id="waiting">{{ icon('offline') }}<span id="cameraNote">正在连接车头相机…</span></div>
+          <button class="icon-btn" id="exitView" aria-label="退出全屏">{{ icon('shrink') }}</button>
+        </div>
+        <dl class="readings">
+          <div><dt>前方净距</dt><dd><span id="front">—</span> <small>m</small></dd></div>
+          <div><dt>后方净距</dt><dd><span id="rear">—</span> <small>m</small></dd></div>
+          <div><dt>线速度指令</dt><dd><span id="forward">—</span> <small>m/s</small></dd></div>
+          <div><dt>转向指令</dt><dd><span id="turn">—</span> <small>rad/s</small></dd></div>
+        </dl>
+      </section>
+      <aside class="side">
+        <section class="card wheel">
+          <div class="card-head">
+            <h2 class="row">{{ icon('direct') }}极速直驱</h2>
+            <span class="badge" id="mode">未接管</span>
+          </div>
+          <div class="card-body">
+            <div class="pad" aria-label="按住方向键驾驶">
+              {% for code, label in [('W','前进'), ('A','左转'), ('S','后退'), ('D','右转')] %}
+              <button type="button" data-key="{{ code }}" aria-label="{{ label }}" aria-keyshortcuts="{{ code }}" disabled>
+                {{ code }}<small>{{ label }}</small>
+              </button>
+              {% endfor %}
+            </div>
+            <p class="hint meta">按住 WASD、方向键或屏幕按键行驶，松开即停</p>
+            <p class="caution">{{ icon('radar') }}直驱不会根据雷达距离自动刹车。请留意前后净距，随时准备停车。</p>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-head">
+            <h2 class="row">{{ icon('tune') }}速度档位</h2>
+            <div class="speed"><output id="speedText" for="speed">0.25</output> <small>m/s</small></div>
+          </div>
+          <div class="card-body">
+            <div class="profiles">
+              {% for label, value in [('稳健','0.25'), ('标准','0.50'), ('快速','0.75'), ('极速','1.00')] %}
+              <button data-speed="{{ value }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}<span class="mono">{{ value }}</span></button>
+              {% endfor %}
+            </div>
+            <label class="range">0.25<input aria-label="直驱速度（米每秒）" id="speed" type="range" min="0.25" max="1" step="0.05" value="0.25">1.00</label>
+          </div>
+        </section>
+      </aside>
+    </div>
+    <details class="events card">
+      <summary>直驱事件记录</summary>
+      <ul id="log"></ul>
+    </details>
+  </main>
+  <footer class="dock">
+    <div class="wrap foot">
+      <div role="status"><strong id="headline">正在检查直驱服务</strong><p class="meta" id="note">浏览画面不会接管小车。</p></div>
+      <div class="actions">
+        <button id="reset" hidden>复位</button>
+        <button id="arm" class="primary" disabled>接管直驱</button>
+        <button id="release" disabled>停车并释放</button>
+        <button class="stop" id="stop" aria-keyshortcuts="Escape">急停 <kbd>Esc</kbd></button>
+      </div>
+    </div>
+  </footer>
+  <script>
+{% include 'direct.js' %}
+  </script>
+{% endblock %}

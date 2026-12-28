@@ -50,7 +50,7 @@
     .brand { gap: 10px; font-size: 19px; font-family: "Segoe UI", Arial, sans-serif; font-weight: 800; letter-spacing: .035em; line-height: 1; }
     .brand svg { width: 36px; color: var(--accent); }
     .brand small { color: var(--muted); font: bold 12px/1 var(--numeric); border: 1px solid var(--edge); padding: 5px 7px; border-radius: 6px; }
-    .nav { align-self: stretch; margin-right: auto; gap: clamp(4px, 1.2vw, 20px); }
+    .nav { align-self: stretch; margin-right: auto; gap: clamp(4px, 1.2vw, 20px); min-width: 0; overflow-x: auto; scrollbar-width: none; }
     .nav a { height: 100%; color: var(--muted); font-weight: 550; text-decoration: none; padding-inline: 8px; position: relative; white-space: nowrap; }
     .nav a:hover, .nav [aria-current] { color: var(--accent); }
     .nav [aria-current]::after { content: ""; position: absolute; bottom: -1px; height: 3px; background: currentColor; inset-inline: 2px; border-radius: 4px 4px 0 0; }
@@ -93,6 +93,15 @@
       .nav a { padding-inline: 5px; }
       .brand small { display: none; }
       .brand { font-size: 17px; }
+    }
+    @media (min-width: 1001px) and (max-width: 1390px) {
+      .top { gap: 13px; }
+      .brand small { display: none; }
+      .nav { gap: 8px; }
+      .nav a { padding-inline: 4px; }
+    }
+    @media (min-width: 1001px) and (max-width: 1170px) {
+      .nav .icon { display: none; }
     }
     @media (max-width: 1000px) {
       .top { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 0; padding-top: 14px; }
@@ -202,6 +211,7 @@
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="i-dashboard" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
     <symbol id="i-drive" viewBox="0 0 24 24"><path d="M8 17l-2 2a2.5 2.5 0 0 1-4-2.4l1.5-8A4 4 0 0 1 7.5 5h9a4 4 0 0 1 4 3.6l1.5 8a2.5 2.5 0 0 1-4 2.4l-2-2H8ZM6 11h5m-2.5-2.5v5M15 12h.1M18 10h.1"/></symbol>
+    <symbol id="i-direct" viewBox="0 0 24 24"><path d="M3 18a10 10 0 1 1 18 0H3ZM12 14l5-6M12 6v1M6 10l1 .5M17 11l1-.5M13.5 14a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0"/></symbol>
     <symbol id="i-lab" viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></symbol>
     <symbol id="i-map" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></symbol>
     <symbol id="i-tracking" viewBox="0 0 24 24"><path d="M3 9V4a1 1 0 0 1 1-1h5M15 3h5a1 1 0 0 1 1 1v5M21 15v5a1 1 0 0 1-1 1h-5M9 21H4a1 1 0 0 1-1-1v-5M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z"/></symbol>
@@ -239,14 +249,16 @@
         WHEELTEC <small>C30D</small>
       </h1>
       {% set robot = 'http://127.0.0.1:8769' if page == 'tracking' or gpu_page|default(false) else '' %}
+      {% set has_direct = page == 'direct' or (request is defined and request and request.headers.get('X-Wheeltec-Direct') == '1') %}
       <nav class="nav" aria-label="控制台导航">
         {% for key, label, url in [
           ('dashboard', '控制台', robot ~ '/'),
           ('drive', '遥控驾驶', robot ~ '/teleop'),
+          ('direct', '极速直驱', robot ~ '/direct'),
           ('lab', '实验室建图', robot ~ '/lab'),
           ('map', '房间地图', robot ~ '/room'),
           ('tracking', '纸团追踪', 'http://127.0.0.1:8770/')
-        ] if key == 'dashboard' or edge|default(true) %}
+        ] if key == 'dashboard' or (edge|default(true) and (key != 'direct' or has_direct)) %}
         <a class="link" href="{{ url }}"{% if page == key %} aria-current="page"{% endif %}>{{ icon(key) }}{{ label }}</a>
         {% endfor %}
       </nav>

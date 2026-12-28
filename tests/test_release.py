@@ -145,6 +145,12 @@ assert BODY_RADIUS_M + gap == .25
 assert b'http://127.0.0.1:8771/plan' in lab.data
 assert b'id="object-detect"' in response.data
 assert b'href="/teleop"' in response.data
+assert b'href="/direct"' not in response.data
+for path in ('/', '/teleop', '/lab', '/room'):
+    unified = app.test_client().get(path, headers={'X-Wheeltec-Direct': '1'})
+    assert unified.status_code == 200 and b'href="/direct"' in unified.data
+assert not (root / 'console_gateway.py').exists()
+assert not (root / 'templates/direct.html').exists()
 teleop = app.test_client().get('/teleop').data
 assert b'id="record"' in teleop and b'/teleop/recording/' in teleop
 assert app.test_client().get('/teleop/state').json['recording']['phase'] == 'idle'

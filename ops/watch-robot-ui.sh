@@ -10,6 +10,12 @@ identity="$svc/robot-tunnel-ed25519"
 last_address="$svc/last-robot-ip"
 robot_ip=192.168.1.242
 page=http://127.0.0.1:8769
+if [[ -e "$svc/use-console-gateway" ]]; then
+    # The local gateway owns 8769 even while the direct driver pauses the viewer.
+    socket="$svc/ssh-robot-viewer"
+    ui_forward=127.0.0.1:18769:127.0.0.1:18769
+    page=http://127.0.0.1:18769
+fi
 announced_boot=
 failures=0
 launch_file=
@@ -124,7 +130,7 @@ while true; do
     fi
     # Separate SSH masters keep the Bluetooth controls reachable if the viewer
     # restarts, and let 8769 work even when 12345 is already in use.
-    if [[ -e "$svc/use-btf-ui" ]]; then
+    if [[ -e "$svc/use-btf-ui" || -e "$svc/use-console-gateway" ]]; then
         ensure_forward "$btf_socket" "$btf_forward" || true
     fi
     sleep 4
