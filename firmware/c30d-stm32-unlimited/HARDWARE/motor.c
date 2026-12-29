@@ -66,6 +66,13 @@ void TIM1_PWM_Init(u16 arr,u16 psc)
   //Output polarity :TIM output polarity is higher	
   //输出极性:TIM输出比较极性高	
 	TIM_OCInitStructure.TIM_OCPolarity = TIM_OCPolarity_High;     
+	// GCC-C30D fix: initialise remaining fields (stack garbage sets TIM1 RCR/CCR -> C/D motors fail)
+	TIM_TimeBaseStructure.TIM_RepetitionCounter = 0;
+	TIM_OCInitStructure.TIM_OutputNState = TIM_OutputNState_Disable;
+	TIM_OCInitStructure.TIM_Pulse = 0;
+	TIM_OCInitStructure.TIM_OCNPolarity = TIM_OCNPolarity_High;
+	TIM_OCInitStructure.TIM_OCIdleState = TIM_OCIdleState_Reset;
+	TIM_OCInitStructure.TIM_OCNIdleState = TIM_OCNIdleState_Reset;
 	//Initialize the peripheral TIMX based on the parameter specified in TIM_OCINITSTRUCT
   //根据TIM_OCInitStruct中指定的参数初始化外设TIMx	
 	TIM_OC1Init(TIM1, &TIM_OCInitStructure); 

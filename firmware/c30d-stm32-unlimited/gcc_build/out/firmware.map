@@ -3266,399 +3266,397 @@ LOAD /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/thu
                 0x0800c454       0x34 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_motor_c.o
                 0x0800c454                Enable_Pin
  .text.TIM1_PWM_Init
-                0x0800c488       0xe0 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_motor_c.o
+                0x0800c488       0xec /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_motor_c.o
                 0x0800c488                TIM1_PWM_Init
  .text.TIM9_PWM_Init
-                0x0800c568       0xa4 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_motor_c.o
-                0x0800c568                TIM9_PWM_Init
+                0x0800c574       0xa4 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_motor_c.o
+                0x0800c574                TIM9_PWM_Init
  .text.TIM10_PWM_Init
-                0x0800c60c       0x8c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_motor_c.o
-                0x0800c60c                TIM10_PWM_Init
+                0x0800c618       0x8c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_motor_c.o
+                0x0800c618                TIM10_PWM_Init
  .text.TIM11_PWM_Init
-                0x0800c698       0x94 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_motor_c.o
-                0x0800c698                TIM11_PWM_Init
+                0x0800c6a4       0x94 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_motor_c.o
+                0x0800c6a4                TIM11_PWM_Init
  .text.OLED_DrawPoint.part.0
-                0x0800c72c       0x44 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
+                0x0800c738       0x44 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
  .text.OLED_Refresh_Gram
-                0x0800c770       0xec /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
-                0x0800c770                OLED_Refresh_Gram
+                0x0800c77c       0xec /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
+                0x0800c77c                OLED_Refresh_Gram
  .text.OLED_Clear
-                0x0800c85c       0x30 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
-                0x0800c85c                OLED_Clear
+                0x0800c868       0x30 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
+                0x0800c868                OLED_Clear
  .text.OLED_ShowChar
-                0x0800c88c       0xc0 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
-                0x0800c88c                OLED_ShowChar
+                0x0800c898       0xc0 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
+                0x0800c898                OLED_ShowChar
  .text.OLED_ShowNumber
-                0x0800c94c       0xa4 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
-                0x0800c94c                OLED_ShowNumber
+                0x0800c958       0xa4 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
+                0x0800c958                OLED_ShowNumber
  .text.OLED_ShowString
-                0x0800c9f0      0x13c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
-                0x0800c9f0                OLED_ShowString
+                0x0800c9fc      0x13c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
+                0x0800c9fc                OLED_ShowString
  .text.OLED_ShowString16
-                0x0800cb2c      0x138 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
-                0x0800cb2c                OLED_ShowString16
+                0x0800cb38      0x138 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
+                0x0800cb38                OLED_ShowString16
  .text.OLED_Init
-                0x0800cc64      0x570 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
-                0x0800cc64                OLED_Init
+                0x0800cc70      0x570 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
+                0x0800cc70                OLED_Init
  .text.OLED_ShowFont16
-                0x0800d1d4       0xd0 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
-                0x0800d1d4                OLED_ShowFont16
+                0x0800d1e0       0xd0 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
+                0x0800d1e0                OLED_ShowFont16
  .text.OLED_ShowCHinese
-                0x0800d2a4       0x34 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
-                0x0800d2a4                OLED_ShowCHinese
+                0x0800d2b0       0x34 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
+                0x0800d2b0                OLED_ShowCHinese
  .text.OLED_ShowFont12
-                0x0800d2d8       0xcc /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
-                0x0800d2d8                OLED_ShowFont12
+                0x0800d2e4       0xcc /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
+                0x0800d2e4                OLED_ShowFont12
  .text.OLED_ShowCHinese12
-                0x0800d3a4       0x34 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
-                0x0800d3a4                OLED_ShowCHinese12
+                0x0800d3b0       0x34 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
+                0x0800d3b0                OLED_ShowCHinese12
  .text.OLED_Show_POT
-                0x0800d3d8       0x30 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
-                0x0800d3d8                OLED_Show_POT
+                0x0800d3e4       0x30 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
+                0x0800d3e4                OLED_Show_POT
  .text.oled_showfloat
-                0x0800d408      0xbd8 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
-                0x0800d408                oled_showfloat
+                0x0800d414      0xbd8 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
+                0x0800d414                oled_showfloat
  .text.OLED_DrawBMP
-                0x0800dfe0      0x13c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
-                0x0800dfe0                OLED_DrawBMP
+                0x0800dfec      0x13c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
+                0x0800dfec                OLED_DrawBMP
  .text.ClassicPS2_GetKeyState
-                0x0800e11c       0x14 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
+                0x0800e128       0x14 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
  .text.PS2_Init
-                0x0800e130       0x60 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
-                0x0800e130                PS2_Init
- .text.PS2_Cmd  0x0800e190       0x80 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
-                0x0800e190                PS2_Cmd
+                0x0800e13c       0x60 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
+                0x0800e13c                PS2_Init
+ .text.PS2_Cmd  0x0800e19c       0x80 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
+                0x0800e19c                PS2_Cmd
  .text.PS2_ReadData
-                0x0800e210       0xb4 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
-                0x0800e210                PS2_ReadData
+                0x0800e21c       0xb4 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
+                0x0800e21c                PS2_ReadData
  .text.PS2_ShortPoll
-                0x0800e2c4       0x44 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
-                0x0800e2c4                PS2_ShortPoll
+                0x0800e2d0       0x44 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
+                0x0800e2d0                PS2_ShortPoll
  .text.PS2_EnterConfing
-                0x0800e308       0x5c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
-                0x0800e308                PS2_EnterConfing
+                0x0800e314       0x5c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
+                0x0800e314                PS2_EnterConfing
  .text.PS2_TurnOnAnalogMode
-                0x0800e364       0x54 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
-                0x0800e364                PS2_TurnOnAnalogMode
+                0x0800e370       0x54 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
+                0x0800e370                PS2_TurnOnAnalogMode
  .text.PS2_ExitConfing
-                0x0800e3b8       0x5c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
-                0x0800e3b8                PS2_ExitConfing
+                0x0800e3c4       0x5c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
+                0x0800e3c4                PS2_ExitConfing
  .text.PS2_DataKey
-                0x0800e414       0xd0 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
-                0x0800e414                PS2_DataKey
+                0x0800e420       0xd0 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
+                0x0800e420                PS2_DataKey
  .text.PS2_Read
-                0x0800e4e4       0x6c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
-                0x0800e4e4                PS2_Read
+                0x0800e4f0       0x6c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
+                0x0800e4f0                PS2_Read
  .text.pstwo_task
-                0x0800e550       0x98 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
-                0x0800e550                pstwo_task
+                0x0800e55c       0x98 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
+                0x0800e55c                pstwo_task
  .text.PS2_SetInit
-                0x0800e5e8       0x20 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
-                0x0800e5e8                PS2_SetInit
+                0x0800e5f4       0x20 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
+                0x0800e5f4                PS2_SetInit
  .text.stmflash_write.part.0
-                0x0800e608      0x234 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_stmflash_c.o
+                0x0800e614      0x234 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_stmflash_c.o
  .text.stmflash_init
-                0x0800e83c       0x64 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_stmflash_c.o
-                0x0800e83c                stmflash_init
+                0x0800e848       0x64 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_stmflash_c.o
+                0x0800e848                stmflash_init
  .text.stmflash_erase_sector
-                0x0800e8a0      0x154 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_stmflash_c.o
-                0x0800e8a0                stmflash_erase_sector
+                0x0800e8ac      0x154 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_stmflash_c.o
+                0x0800e8ac                stmflash_erase_sector
  .text.Write_Flash
-                0x0800e9f4       0x40 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_stmflash_c.o
-                0x0800e9f4                Write_Flash
+                0x0800ea00       0x40 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_stmflash_c.o
+                0x0800ea00                Write_Flash
  .text.Read_Flash
-                0x0800ea34       0x10 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_stmflash_c.o
-                0x0800ea34                Read_Flash
+                0x0800ea40       0x10 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_stmflash_c.o
+                0x0800ea40                Read_Flash
  .text.TIM8_Cap_Init
-                0x0800ea44       0xec /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_timer_c.o
-                0x0800ea44                TIM8_Cap_Init
+                0x0800ea50       0xec /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_timer_c.o
+                0x0800ea50                TIM8_Cap_Init
  .text.TIM8_CC_IRQHandler
-                0x0800eb30      0x3c8 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_timer_c.o
-                0x0800eb30                TIM8_CC_IRQHandler
+                0x0800eb3c      0x3c8 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_timer_c.o
+                0x0800eb3c                TIM8_CC_IRQHandler
  .text.TIM8_UP_TIM13_IRQHandler
-                0x0800eef8       0x10 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_timer_c.o
-                0x0800eef8                TIM8_UP_TIM13_IRQHandler
+                0x0800ef04       0x10 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_timer_c.o
+                0x0800ef04                TIM8_UP_TIM13_IRQHandler
  .text.TIM8_SERVO_Init
-                0x0800ef08       0xe8 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_timer_c.o
-                0x0800ef08                TIM8_SERVO_Init
+                0x0800ef14       0xe8 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_timer_c.o
+                0x0800ef14                TIM8_SERVO_Init
  .text.TIM12_SERVO_Init
-                0x0800eff0       0xb4 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_timer_c.o
-                0x0800eff0                TIM12_SERVO_Init
- *fill*         0x0800f0a4        0x4 
+                0x0800effc       0xb4 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_timer_c.o
+                0x0800effc                TIM12_SERVO_Init
  .text.data_transition
-                0x0800f0a8      0x408 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
-                0x0800f0a8                data_transition
+                0x0800f0b0      0x408 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
+                0x0800f0b0                data_transition
  .text.USART1_SEND
-                0x0800f4b0       0x4c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
-                0x0800f4b0                USART1_SEND
+                0x0800f4b8       0x4c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
+                0x0800f4b8                USART1_SEND
  .text.USART3_SEND
-                0x0800f4fc       0x4c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
-                0x0800f4fc                USART3_SEND
+                0x0800f504       0x4c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
+                0x0800f504                USART3_SEND
  .text.USART3_Return
-                0x0800f548       0x70 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
-                0x0800f548                USART3_Return
+                0x0800f550       0x70 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
+                0x0800f550                USART3_Return
  .text.USART5_SEND
-                0x0800f5b8       0x4c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
-                0x0800f5b8                USART5_SEND
+                0x0800f5c0       0x4c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
+                0x0800f5c0                USART5_SEND
  .text.CAN_SEND
-                0x0800f604       0x58 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
-                0x0800f604                CAN_SEND
+                0x0800f60c       0x58 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
+                0x0800f60c                CAN_SEND
  .text.data_task
-                0x0800f65c       0x34 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
-                0x0800f65c                data_task
+                0x0800f664       0x34 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
+                0x0800f664                data_task
  .text.uart1_init
-                0x0800f690       0x88 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
-                0x0800f690                uart1_init
+                0x0800f698       0x88 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
+                0x0800f698                uart1_init
  .text.uart2_init
-                0x0800f718       0x88 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
-                0x0800f718                uart2_init
+                0x0800f720       0x88 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
+                0x0800f720                uart2_init
  .text.uart3_init
-                0x0800f7a0       0x88 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
-                0x0800f7a0                uart3_init
+                0x0800f7a8       0x88 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
+                0x0800f7a8                uart3_init
  .text.uart5_init
-                0x0800f828       0xa4 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
-                0x0800f828                uart5_init
+                0x0800f830       0xa4 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
+                0x0800f830                uart5_init
  .text.RobotControl_SetDebugLevel
-                0x0800f8cc       0x50 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
-                0x0800f8cc                RobotControl_SetDebugLevel
+                0x0800f8d4       0x50 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
+                0x0800f8d4                RobotControl_SetDebugLevel
  .text.Vz_to_Akm_Angle
-                0x0800f91c       0xd4 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
-                0x0800f91c                Vz_to_Akm_Angle
+                0x0800f924       0xd4 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
+                0x0800f924                Vz_to_Akm_Angle
  .text.USART1_IRQHandler
-                0x0800f9f0      0x1d0 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
-                0x0800f9f0                USART1_IRQHandler
+                0x0800f9f8      0x1d0 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
+                0x0800f9f8                USART1_IRQHandler
  .text.USART3_IRQHandler
-                0x0800fbc0      0x488 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
-                0x0800fbc0                USART3_IRQHandler
+                0x0800fbc8      0x488 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
+                0x0800fbc8                USART3_IRQHandler
  .text.UART5_IRQHandler
-                0x08010048      0x1d8 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
-                0x08010048                UART5_IRQHandler
+                0x08010050      0x1d8 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
+                0x08010050                UART5_IRQHandler
  .text._System_Reset_
-                0x08010220       0x64 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
-                0x08010220                _System_Reset_
- *fill*         0x08010284        0x4 
+                0x08010228       0x64 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
+                0x08010228                _System_Reset_
+ *fill*         0x0801028c        0x4 
  .text.USART2_IRQHandler
-                0x08010288      0x7a8 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
-                0x08010288                USART2_IRQHandler
+                0x08010290      0x7a8 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
+                0x08010290                USART2_IRQHandler
  .text.SysTick_Handler
-                0x08010a30       0x14 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/SYSTEM_delay_delay_c.o
-                0x08010a30                SysTick_Handler
+                0x08010a38       0x14 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/SYSTEM_delay_delay_c.o
+                0x08010a38                SysTick_Handler
  .text.getSysTickCnt
-                0x08010a44       0x18 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/SYSTEM_delay_delay_c.o
-                0x08010a44                getSysTickCnt
+                0x08010a4c       0x18 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/SYSTEM_delay_delay_c.o
+                0x08010a4c                getSysTickCnt
  .text.delay_init
-                0x08010a5c       0x3c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/SYSTEM_delay_delay_c.o
-                0x08010a5c                delay_init
+                0x08010a64       0x3c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/SYSTEM_delay_delay_c.o
+                0x08010a64                delay_init
  .text.delay_us
-                0x08010a98       0x3c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/SYSTEM_delay_delay_c.o
-                0x08010a98                delay_us
+                0x08010aa0       0x3c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/SYSTEM_delay_delay_c.o
+                0x08010aa0                delay_us
  .text.delay_ms
-                0x08010ad4       0x70 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/SYSTEM_delay_delay_c.o
-                0x08010ad4                delay_ms
+                0x08010adc       0x70 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/SYSTEM_delay_delay_c.o
+                0x08010adc                delay_ms
  .text.SYS_VAL_t_Init
-                0x08010b44       0x14 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/SYSTEM_sys_sys_c.o
-                0x08010b44                SYS_VAL_t_Init
+                0x08010b4c       0x14 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/SYSTEM_sys_sys_c.o
+                0x08010b4c                SYS_VAL_t_Init
  .text.start_task
-                0x08010b58      0x124 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/USER_main_c.o
-                0x08010b58                start_task
+                0x08010b60      0x124 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/USER_main_c.o
+                0x08010b60                start_task
  .text.startup.main
-                0x08010c7c       0x34 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/USER_main_c.o
-                0x08010c7c                main
+                0x08010c84       0x34 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/USER_main_c.o
+                0x08010c84                main
  .text.NMI_Handler
-                0x08010cb0        0x4 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/USER_stm32f4xx_it_c.o
-                0x08010cb0                NMI_Handler
- .text.HardFault_Handler
-                0x08010cb4        0x4 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/USER_stm32f4xx_it_c.o
-                0x08010cb4                HardFault_Handler
- .text.MemManage_Handler
                 0x08010cb8        0x4 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/USER_stm32f4xx_it_c.o
-                0x08010cb8                MemManage_Handler
- .text.BusFault_Handler
+                0x08010cb8                NMI_Handler
+ .text.HardFault_Handler
                 0x08010cbc        0x4 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/USER_stm32f4xx_it_c.o
-                0x08010cbc                BusFault_Handler
- .text.UsageFault_Handler
+                0x08010cbc                HardFault_Handler
+ .text.MemManage_Handler
                 0x08010cc0        0x4 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/USER_stm32f4xx_it_c.o
-                0x08010cc0                UsageFault_Handler
- .text.DebugMon_Handler
+                0x08010cc0                MemManage_Handler
+ .text.BusFault_Handler
                 0x08010cc4        0x4 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/USER_stm32f4xx_it_c.o
-                0x08010cc4                DebugMon_Handler
+                0x08010cc4                BusFault_Handler
+ .text.UsageFault_Handler
+                0x08010cc8        0x4 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/USER_stm32f4xx_it_c.o
+                0x08010cc8                UsageFault_Handler
+ .text.DebugMon_Handler
+                0x08010ccc        0x4 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/USER_stm32f4xx_it_c.o
+                0x08010ccc                DebugMon_Handler
  .text.SystemInit
-                0x08010cc8       0xfc /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/USER_system_stm32f4xx_c.o
-                0x08010cc8                SystemInit
+                0x08010cd0       0xfc /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/USER_system_stm32f4xx_c.o
+                0x08010cd0                SystemInit
  .text.Reset_Handler
-                0x08010dc4       0x54 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/startup_gcc.o
-                0x08010dc4                Reset_Handler
+                0x08010dcc       0x54 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/startup_gcc.o
+                0x08010dcc                Reset_Handler
  .text.Default_Handler
-                0x08010e18        0x2 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/startup_gcc.o
-                0x08010e18                DMA1_Stream3_IRQHandler
-                0x08010e18                HASH_RNG_IRQHandler
-                0x08010e18                EXTI2_IRQHandler
-                0x08010e18                TIM1_CC_IRQHandler
-                0x08010e18                DMA2_Stream5_IRQHandler
-                0x08010e18                DMA1_Stream5_IRQHandler
-                0x08010e18                PVD_IRQHandler
-                0x08010e18                SDIO_IRQHandler
-                0x08010e18                TAMP_STAMP_IRQHandler
-                0x08010e18                CAN2_RX1_IRQHandler
-                0x08010e18                EXTI3_IRQHandler
-                0x08010e18                TIM8_TRG_COM_TIM14_IRQHandler
-                0x08010e18                TIM1_UP_TIM10_IRQHandler
-                0x08010e18                I2C3_ER_IRQHandler
-                0x08010e18                EXTI0_IRQHandler
-                0x08010e18                I2C2_EV_IRQHandler
-                0x08010e18                DMA1_Stream2_IRQHandler
-                0x08010e18                FPU_IRQHandler
-                0x08010e18                OTG_HS_WKUP_IRQHandler
-                0x08010e18                CAN2_SCE_IRQHandler
-                0x08010e18                DMA2_Stream2_IRQHandler
-                0x08010e18                SPI1_IRQHandler
-                0x08010e18                TIM6_DAC_IRQHandler
-                0x08010e18                TIM1_BRK_TIM9_IRQHandler
-                0x08010e18                DCMI_IRQHandler
-                0x08010e18                CAN2_RX0_IRQHandler
-                0x08010e18                DMA2_Stream3_IRQHandler
-                0x08010e18                USART6_IRQHandler
-                0x08010e18                CRYP_IRQHandler
-                0x08010e18                CAN1_RX1_IRQHandler
-                0x08010e18                DMA2_Stream0_IRQHandler
-                0x08010e18                I2C1_EV_IRQHandler
-                0x08010e18                DMA1_Stream6_IRQHandler
-                0x08010e18                DMA1_Stream1_IRQHandler
-                0x08010e18                UART4_IRQHandler
-                0x08010e18                RCC_IRQHandler
-                0x08010e18                EXTI15_10_IRQHandler
-                0x08010e18                ADC_IRQHandler
-                0x08010e18                DMA1_Stream7_IRQHandler
-                0x08010e18                TIM7_IRQHandler
-                0x08010e18                CAN2_TX_IRQHandler
-                0x08010e18                DMA2_Stream7_IRQHandler
-                0x08010e18                I2C3_EV_IRQHandler
-                0x08010e18                EXTI9_5_IRQHandler
-                0x08010e18                RTC_WKUP_IRQHandler
-                0x08010e18                ETH_WKUP_IRQHandler
-                0x08010e18                SPI2_IRQHandler
-                0x08010e18                OTG_HS_EP1_IN_IRQHandler
-                0x08010e18                DMA1_Stream0_IRQHandler
-                0x08010e18                CAN1_TX_IRQHandler
-                0x08010e18                EXTI4_IRQHandler
-                0x08010e18                FSMC_IRQHandler
-                0x08010e18                ETH_IRQHandler
-                0x08010e18                OTG_HS_EP1_OUT_IRQHandler
-                0x08010e18                WWDG_IRQHandler
-                0x08010e18                OTG_FS_WKUP_IRQHandler
-                0x08010e18                TIM1_TRG_COM_TIM11_IRQHandler
-                0x08010e18                OTG_HS_IRQHandler
-                0x08010e18                EXTI1_IRQHandler
-                0x08010e18                I2C2_ER_IRQHandler
-                0x08010e18                DMA2_Stream1_IRQHandler
-                0x08010e18                CAN1_SCE_IRQHandler
-                0x08010e18                FLASH_IRQHandler
-                0x08010e18                DMA2_Stream4_IRQHandler
-                0x08010e18                SPI3_IRQHandler
-                0x08010e18                DMA1_Stream4_IRQHandler
-                0x08010e18                I2C1_ER_IRQHandler
-                0x08010e18                DMA2_Stream6_IRQHandler
-                0x08010e18                RTC_Alarm_IRQHandler
- *fill*         0x08010e1a        0x6 
- .text.pow      0x08010e20      0x100 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-w_pow.o)
-                0x08010e20                pow
- .text.atan     0x08010f20      0x348 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-s_atan.o)
-                0x08010f20                atan
- .text.fabs     0x08011268       0x14 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-s_fabs.o)
-                0x08011268                fabs
- .text.finite   0x0801127c       0x18 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-s_finite.o)
-                0x0801127c                finite
- *fill*         0x08011294        0x4 
- .text.tan      0x08011298       0x70 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-s_tan.o)
-                0x08011298                tan
+                0x08010e20        0x2 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/startup_gcc.o
+                0x08010e20                DMA1_Stream3_IRQHandler
+                0x08010e20                HASH_RNG_IRQHandler
+                0x08010e20                EXTI2_IRQHandler
+                0x08010e20                TIM1_CC_IRQHandler
+                0x08010e20                DMA2_Stream5_IRQHandler
+                0x08010e20                DMA1_Stream5_IRQHandler
+                0x08010e20                PVD_IRQHandler
+                0x08010e20                SDIO_IRQHandler
+                0x08010e20                TAMP_STAMP_IRQHandler
+                0x08010e20                CAN2_RX1_IRQHandler
+                0x08010e20                EXTI3_IRQHandler
+                0x08010e20                TIM8_TRG_COM_TIM14_IRQHandler
+                0x08010e20                TIM1_UP_TIM10_IRQHandler
+                0x08010e20                I2C3_ER_IRQHandler
+                0x08010e20                EXTI0_IRQHandler
+                0x08010e20                I2C2_EV_IRQHandler
+                0x08010e20                DMA1_Stream2_IRQHandler
+                0x08010e20                FPU_IRQHandler
+                0x08010e20                OTG_HS_WKUP_IRQHandler
+                0x08010e20                CAN2_SCE_IRQHandler
+                0x08010e20                DMA2_Stream2_IRQHandler
+                0x08010e20                SPI1_IRQHandler
+                0x08010e20                TIM6_DAC_IRQHandler
+                0x08010e20                TIM1_BRK_TIM9_IRQHandler
+                0x08010e20                DCMI_IRQHandler
+                0x08010e20                CAN2_RX0_IRQHandler
+                0x08010e20                DMA2_Stream3_IRQHandler
+                0x08010e20                USART6_IRQHandler
+                0x08010e20                CRYP_IRQHandler
+                0x08010e20                CAN1_RX1_IRQHandler
+                0x08010e20                DMA2_Stream0_IRQHandler
+                0x08010e20                I2C1_EV_IRQHandler
+                0x08010e20                DMA1_Stream6_IRQHandler
+                0x08010e20                DMA1_Stream1_IRQHandler
+                0x08010e20                UART4_IRQHandler
+                0x08010e20                RCC_IRQHandler
+                0x08010e20                EXTI15_10_IRQHandler
+                0x08010e20                ADC_IRQHandler
+                0x08010e20                DMA1_Stream7_IRQHandler
+                0x08010e20                TIM7_IRQHandler
+                0x08010e20                CAN2_TX_IRQHandler
+                0x08010e20                DMA2_Stream7_IRQHandler
+                0x08010e20                I2C3_EV_IRQHandler
+                0x08010e20                EXTI9_5_IRQHandler
+                0x08010e20                RTC_WKUP_IRQHandler
+                0x08010e20                ETH_WKUP_IRQHandler
+                0x08010e20                SPI2_IRQHandler
+                0x08010e20                OTG_HS_EP1_IN_IRQHandler
+                0x08010e20                DMA1_Stream0_IRQHandler
+                0x08010e20                CAN1_TX_IRQHandler
+                0x08010e20                EXTI4_IRQHandler
+                0x08010e20                FSMC_IRQHandler
+                0x08010e20                ETH_IRQHandler
+                0x08010e20                OTG_HS_EP1_OUT_IRQHandler
+                0x08010e20                WWDG_IRQHandler
+                0x08010e20                OTG_FS_WKUP_IRQHandler
+                0x08010e20                TIM1_TRG_COM_TIM11_IRQHandler
+                0x08010e20                OTG_HS_IRQHandler
+                0x08010e20                EXTI1_IRQHandler
+                0x08010e20                I2C2_ER_IRQHandler
+                0x08010e20                DMA2_Stream1_IRQHandler
+                0x08010e20                CAN1_SCE_IRQHandler
+                0x08010e20                FLASH_IRQHandler
+                0x08010e20                DMA2_Stream4_IRQHandler
+                0x08010e20                SPI3_IRQHandler
+                0x08010e20                DMA1_Stream4_IRQHandler
+                0x08010e20                I2C1_ER_IRQHandler
+                0x08010e20                DMA2_Stream6_IRQHandler
+                0x08010e20                RTC_Alarm_IRQHandler
+ *fill*         0x08010e22        0x6 
+ .text.pow      0x08010e28      0x100 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-w_pow.o)
+                0x08010e28                pow
+ .text.atan     0x08010f28      0x348 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-s_atan.o)
+                0x08010f28                atan
+ .text.fabs     0x08011270       0x14 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-s_fabs.o)
+                0x08011270                fabs
+ .text.finite   0x08011284       0x18 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-s_finite.o)
+                0x08011284                finite
+ *fill*         0x0801129c        0x4 
+ .text.tan      0x080112a0       0x70 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-s_tan.o)
+                0x080112a0                tan
  .text.__ieee754_pow
-                0x08011308      0xc7c /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-e_pow.o)
-                0x08011308                __ieee754_pow
- *fill*         0x08011f84        0x4 
+                0x08011310      0xc7c /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-e_pow.o)
+                0x08011310                __ieee754_pow
+ *fill*         0x08011f8c        0x4 
  .text.__ieee754_rem_pio2
-                0x08011f88      0x43c /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-e_rem_pio2.o)
-                0x08011f88                __ieee754_rem_pio2
+                0x08011f90      0x43c /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-e_rem_pio2.o)
+                0x08011f90                __ieee754_rem_pio2
  .text.with_errno
-                0x080123c4       0x18 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-math_err.o)
- .text.xflow    0x080123dc       0x34 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-math_err.o)
+                0x080123cc       0x18 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-math_err.o)
+ .text.xflow    0x080123e4       0x34 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-math_err.o)
  .text.__math_uflow
-                0x08012410       0x10 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-math_err.o)
-                0x08012410                __math_uflow
+                0x08012418       0x10 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-math_err.o)
+                0x08012418                __math_uflow
  .text.__math_oflow
-                0x08012420       0x10 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-math_err.o)
-                0x08012420                __math_oflow
+                0x08012428       0x10 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-math_err.o)
+                0x08012428                __math_oflow
  .text.__kernel_rem_pio2
-                0x08012430      0x8f4 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-k_rem_pio2.o)
-                0x08012430                __kernel_rem_pio2
- *fill*         0x08012d24        0x4 
+                0x08012438      0x8f4 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-k_rem_pio2.o)
+                0x08012438                __kernel_rem_pio2
+ *fill*         0x08012d2c        0x4 
  .text.__kernel_tan
-                0x08012d28      0x434 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-k_tan.o)
-                0x08012d28                __kernel_tan
- *fill*         0x0801315c        0x4 
- .text.scalbn   0x08013160      0x12c /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-s_scalbn.o)
-                0x08013160                scalbn
+                0x08012d30      0x434 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-k_tan.o)
+                0x08012d30                __kernel_tan
+ *fill*         0x08013164        0x4 
+ .text.scalbn   0x08013168      0x12c /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-s_scalbn.o)
+                0x08013168                scalbn
  .text.__ieee754_sqrt
-                0x0801328c      0x1f4 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-e_sqrt.o)
-                0x0801328c                __ieee754_sqrt
- .text.floor    0x08013480      0x108 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-s_floor.o)
-                0x08013480                floor
- .text.malloc   0x08013588       0x10 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-malloc.o)
-                0x08013588                malloc
- .text.free     0x08013598       0x10 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-malloc.o)
-                0x08013598                free
+                0x08013294      0x1f4 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-e_sqrt.o)
+                0x08013294                __ieee754_sqrt
+ .text.floor    0x08013488      0x108 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libm.a(libm_a-s_floor.o)
+                0x08013488                floor
+ .text.malloc   0x08013590       0x10 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-malloc.o)
+                0x08013590                malloc
+ .text.free     0x080135a0       0x10 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-malloc.o)
+                0x080135a0                free
  .text._malloc_r
-                0x080135a8      0x5ac /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-mallocr.o)
-                0x080135a8                _malloc_r
+                0x080135b0      0x5ac /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-mallocr.o)
+                0x080135b0                _malloc_r
  .text.__malloc_lock
-                0x08013b54        0xc /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-mlock.o)
-                0x08013b54                __malloc_lock
+                0x08013b5c        0xc /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-mlock.o)
+                0x08013b5c                __malloc_lock
  .text.__malloc_unlock
-                0x08013b60        0xc /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-mlock.o)
-                0x08013b60                __malloc_unlock
- .text.printf   0x08013b6c       0x28 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-printf.o)
-                0x08013b6c                printf
+                0x08013b68        0xc /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-mlock.o)
+                0x08013b68                __malloc_unlock
+ .text.printf   0x08013b74       0x28 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-printf.o)
+                0x08013b74                printf
  .text.stdio_exit_handler
-                0x08013b94       0x18 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-findfp.o)
+                0x08013b9c       0x18 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-findfp.o)
  .text.cleanup_stdio
-                0x08013bac       0x40 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-findfp.o)
+                0x08013bb4       0x40 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-findfp.o)
  .text.global_stdio_init.part.0
-                0x08013bec       0xf0 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-findfp.o)
- .text.__sinit  0x08013cdc       0x3c /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-findfp.o)
-                0x08013cdc                __sinit
+                0x08013bf4       0xf0 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-findfp.o)
+ .text.__sinit  0x08013ce4       0x3c /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-findfp.o)
+                0x08013ce4                __sinit
  .text.__sfp_lock_acquire
-                0x08013d18        0xc /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-findfp.o)
-                0x08013d18                __sfp_lock_acquire
+                0x08013d20        0xc /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-findfp.o)
+                0x08013d20                __sfp_lock_acquire
  .text.__sfp_lock_release
-                0x08013d24        0xc /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-findfp.o)
-                0x08013d24                __sfp_lock_release
- .text.memmove  0x08013d30      0x124 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-memmove.o)
-                0x08013d30                memmove
- .text.memset   0x08013e54       0x88 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-memset.o)
-                0x08013e54                memset
- .text._sbrk_r  0x08013edc       0x24 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-sbrkr.o)
-                0x08013edc                _sbrk_r
- .text.__errno  0x08013f00        0xc /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-errno.o)
-                0x08013f00                __errno
+                0x08013d2c        0xc /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-findfp.o)
+                0x08013d2c                __sfp_lock_release
+ .text.memmove  0x08013d38      0x124 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-memmove.o)
+                0x08013d38                memmove
+ .text.memset   0x08013e5c       0x88 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-memset.o)
+                0x08013e5c                memset
+ .text._sbrk_r  0x08013ee4       0x24 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-sbrkr.o)
+                0x08013ee4                _sbrk_r
+ .text.__errno  0x08013f08        0xc /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-errno.o)
+                0x08013f08                __errno
  .text.__libc_init_array
-                0x08013f0c       0x4c /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-init.o)
-                0x08013f0c                __libc_init_array
+                0x08013f14       0x4c /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-init.o)
+                0x08013f14                __libc_init_array
  .text.__retarget_lock_init_recursive
-                0x08013f58        0x4 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-lock.o)
-                0x08013f58                __retarget_lock_init_recursive
- .text.__retarget_lock_close_recursive
-                0x08013f5c        0x4 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-lock.o)
-                0x08013f5c                __retarget_lock_close_recursive
- .text.__retarget_lock_acquire_recursive
                 0x08013f60        0x4 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-lock.o)
-                0x08013f60                __retarget_lock_acquire_recursive
- .text.__retarget_lock_release_recursive
+                0x08013f60                __retarget_lock_init_recursive
+ .text.__retarget_lock_close_recursive
                 0x08013f64        0x4 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-lock.o)
-                0x08013f64                __retarget_lock_release_recursive
- .text.sysconf  0x08013f68       0x1c /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-sysconf.o)
-                0x08013f68                sysconf
- .text          0x08013f84      0x134 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-memcpy.o)
-                0x08013f84                memcpy
- *fill*         0x080140b8        0x8 
+                0x08013f64                __retarget_lock_close_recursive
+ .text.__retarget_lock_acquire_recursive
+                0x08013f68        0x4 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-lock.o)
+                0x08013f68                __retarget_lock_acquire_recursive
+ .text.__retarget_lock_release_recursive
+                0x08013f6c        0x4 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-lock.o)
+                0x08013f6c                __retarget_lock_release_recursive
+ .text.sysconf  0x08013f70       0x1c /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-sysconf.o)
+                0x08013f70                sysconf
+ .text          0x08013f8c      0x134 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-memcpy.o)
+                0x08013f8c                memcpy
  .text          0x080140c0       0xd8 /private/tmp/armtc/expanded/Payload/bin/../lib/gcc/arm-none-eabi/16.2.1/../../../../arm-none-eabi/lib/thumb/v7e-m+fp/hard/libc.a(libc_a-strlen.o)
                 0x080140c0                strlen
  .text._malloc_trim_r
@@ -5437,7 +5435,7 @@ LOAD linker stubs
  .debug_rnglists
                 0x00003505       0x19 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/startup_gcc.o
 
-.debug_line     0x00000000    0x23aab
+.debug_line     0x00000000    0x23aba
  .debug_line    0x00000000       0xd7 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/AutoRecharge_AutoRecharge_c.o
  .debug_line    0x000000d7     0x29ac /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/BALANCE_balance_c.o
  .debug_line    0x00002a83      0x1e7 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/BALANCE_imu_task_c.o
@@ -5481,18 +5479,18 @@ LOAD linker stubs
  .debug_line    0x000191b6      0x89a /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_check_c.o
  .debug_line    0x00019a50      0x3af /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_encoder_c.o
  .debug_line    0x00019dff      0x6ea /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_key_c.o
- .debug_line    0x0001a4e9      0x301 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_motor_c.o
- .debug_line    0x0001a7ea     0x41f1 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
- .debug_line    0x0001e9db      0x87d /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
- .debug_line    0x0001f258     0x1379 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_stmflash_c.o
- .debug_line    0x000205d1      0x74c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_timer_c.o
- .debug_line    0x00020d1d     0x2431 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
- .debug_line    0x0002314e      0x316 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/SYSTEM_delay_delay_c.o
- .debug_line    0x00023464      0x129 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/SYSTEM_sys_sys_c.o
- .debug_line    0x0002358d      0x136 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/USER_main_c.o
- .debug_line    0x000236c3       0xc1 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/USER_stm32f4xx_it_c.o
- .debug_line    0x00023784      0x2ae /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/USER_system_stm32f4xx_c.o
- .debug_line    0x00023a32       0x79 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/startup_gcc.o
+ .debug_line    0x0001a4e9      0x310 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_motor_c.o
+ .debug_line    0x0001a7f9     0x41f1 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_oled_c.o
+ .debug_line    0x0001e9ea      0x87d /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_pstwo_c.o
+ .debug_line    0x0001f267     0x1379 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_stmflash_c.o
+ .debug_line    0x000205e0      0x74c /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_timer_c.o
+ .debug_line    0x00020d2c     0x2431 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/HARDWARE_usartx_c.o
+ .debug_line    0x0002315d      0x316 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/SYSTEM_delay_delay_c.o
+ .debug_line    0x00023473      0x129 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/SYSTEM_sys_sys_c.o
+ .debug_line    0x0002359c      0x136 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/USER_main_c.o
+ .debug_line    0x000236d2       0xc1 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/USER_stm32f4xx_it_c.o
+ .debug_line    0x00023793      0x2ae /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/USER_system_stm32f4xx_c.o
+ .debug_line    0x00023a41       0x79 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/startup_gcc.o
 
 .debug_str      0x00000000     0x9d32
  .debug_str     0x00000000     0x9d32 /Users/yefuchuan/Documents/deepseek-harness/default-workspace/phone-bt-follow/firmware/stm32-unlimited/gcc_build/out/AutoRecharge_AutoRecharge_c.o
