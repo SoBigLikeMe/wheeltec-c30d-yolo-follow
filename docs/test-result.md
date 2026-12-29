@@ -303,3 +303,24 @@
 - 验证（带心跳的 curl 脚本，Mac → https://192.168.1.204:8769/direct/api/*）：arm 200（拿到 owner）→ `unlimited {owner,on:true}` → **200 `{"ok":true,"unlimited":true}`**；hub 日志 `无上限模式已开启（软件限速解除，仅受协议/电机物理极限约束）`。脚本停心跳后 hub 自动 `holding`（安全），随后 /api/reset → idle。
 - 备注：8769 的 0.25 m/s 旧跟随页（`/`、`/teleop`）未改；须用 `/direct` 页面的「无上限模式」按钮。  
 - 另：**12345 连不上的排查**：`192.168.1.4` 是另一台设备（80 有页面，12345 不通）；小车 IP 是 **192.168.1.204**，`http://192.168.1.204:12345/` 与 8769 均实测 200 正常。
+
+## 24. 2026-12-29 19:05 视频降延迟（MJPEG 推流）+ 网页可调「最高速度 / 旋转角速度」
+
+### 视频
+- 旧链路：sensor 采样上限 8 fps（`on_image` 里 `0.12s` 节流）、JPEG 480×360 Q68；页面每 140 ms 轮询 `/api/camera.jpg`（每次一个 HTTP 往返）。实测 7.4 fps、帧龄 ~81 ms、每次请求 46–61 ms。
+- 新链路：**MJPEG 推送流** `/api/camera.mjpg`（multipart/x-mixed-replace, boundary=btfframe）。
+  - sensor：`_cam_cond` 条件变量 + `_cam_seq`；`on_image` 节流 0.12→**0.05 s（~20 fps 上限）**；`_camera_worker` 编码完 notify_all；新 handler `/camera.mjpg` 在收到新帧的瞬间写出一帧（长连接、无轮询、无每帧握手）。
+  - hub：`/api/camera.mjpg` 直通代理（原样转发 multipart，不再二次缓冲）。
+  - 前端 drive.js：`<img src=/api/camera.mjpg>` 直接收流；失败回退旧轮询（`refreshCamera` 140ms 仅在流不可用时才跑）。
+  - 实测：**3 秒收 43 帧 ≈14 fps（原 7.4）**，`camera_stream.age_ms` 24.5 ms（原 81.5），3 s 流量 606 KB。
+  - 注意：页面 `img` 用同一个 origin（http://192.168.1.204:12345），无需改 CORS；8769 的 `/direct` 仍用旧 `/api/camera.jpg` 轮询（未改）。
+- 部署：`btf_sensor.py`（宿主 + 容器同一文件 `/home/wheeltec/ros2_shared_dir/btf_observe/btf_sensor.py`）、`btf_hub.py`、`btf_motion.py`、`ui/drive.js|html`；备份 `~/.local/share/btf-backups/12345-camlimits-20261229-1855/`。
+- 坑：重启 sensor 服务时旧的容器内 btf_sensor 进程（PID 423，旧代码）没退 → 新进程 `Address already in use`，`pkill -f btf_sensor.py` 会连自身 shell 一起杀；最后按 PID 精确 kill 后重启成功。
+
+### 网页可调限速（12345 /drive）
+- 新滑杆：**「旋转角速度」** `#drvSpin`（0.2–4.0 rad/s，默认 4.0）；已有「前进最高速度」`#drvSpeed`（0.25–1.0 m/s，无上限模式下上限 32.7）。
+- 新按钮「应用限速」`#drvApplyLimits` → `POST /api/direct/limits {max_linear_mps, max_spin_rad_s}`。
+- hub：新增 POST 路由 `/api/direct/limits` → `MotionController.set_direct_limits()`；`direct_limits{max_linear,max_spin}` 运行时覆盖，`_eff_direct_limits(unlimited)` 夹在硬上限内（普通 1.0/2.5/4.0，无上限 32.7）；`direct_manual` 校验、`snapshot.limits.direct_max_*` 全部改用它。
+- 前端 `vector()`：A/D 转向用 `min(spin, 行进 2.5 / 原地 maxSpin)`。
+- 实测：`POST /api/direct/limits {"max_linear_mps":0.5,"max_spin_rad_s":1.5}` → ok, snapshot limits 0.5/1.5/1.5；随后改回 1.0/4.0。
+- 当前 `power` 门：**电压 10.74 V < 10.80 V 阈值 → can_arm=false**（电量低，充电后恢复），与本次改动无关。
