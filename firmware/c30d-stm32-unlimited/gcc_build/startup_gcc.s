@@ -116,6 +116,28 @@ Reset_Handler:
   ldr sp, =_estack
   ldr r0, =SystemInit
   blx r0
+
+  /* copy .data from flash (LMA=_sidata) to RAM (_sdata.._edata) */
+  ldr r0, =_sdata
+  ldr r1, =_edata
+  ldr r2, =_sidata
+1:
+  cmp r0, r1
+  bhs 2f
+  ldrb r3, [r2], #1
+  strb r3, [r0], #1
+  b 1b
+2:
+  /* zero .bss (_sbss.._ebss) */
+  ldr r0, =_sbss
+  ldr r1, =_ebss
+  movs r3, #0
+3:
+  cmp r0, r1
+  bhs 4f
+  strb r3, [r0], #1
+  b 3b
+4:
   bl __libc_init_array
   bl main
   b .

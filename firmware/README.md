@@ -22,15 +22,20 @@
 官方工程是 **Keil MDK（ARMCC 5，`__asm` 内联汇编在 `SYSTEM/sys/sys.c`，FreeRTOS 为 RVDS 端口）**。
 已用 **Arm GNU Toolchain 16.2.Rel1**（arm-none-eabi-gcc，带 newlib）通过 `gcc_build/build.sh` 构建成功，产物在 `../unlimited-build/WHEELTEC-unlimited-gcc.hex`（详见 `BUILD.md`）。也可用 Keil 打开 `USER/WHEELTEC.uvprojx` → Build。
 
-烧录通道（之前实测）：
-- C30D 主板支持**一键串口下载**（USB 数据线，mcuisp，F4 用 76800 波特）或 **SWD**（PA13=SWDIO / PA14=SWCLK / GND，ST‑Link）。
-- 车上 `/dev/ttyCH343USB0` 是 STM32 的 USART3（ROS 串口）。之前用 CH343 DTR/RTS 8 种组合没能进 STM32 自举（BOOT0 不由 DTR/RTS 控制），且当时没有 ST‑Link。
-- **必须先做好可回滚的整片 Flash 读回备份，再烧录**；没有备份不要刷。
-- 烧录后空载检查：上电自检、OLED、三轴方向、`/odom`、`/PowerVoltage`、急停/失能开关（EN）、`Flag_Stop` 仍能停车。
+**✅ 已于 2026-12-29 16:05 远程烧录成功并运行**（见 `docs/test-result.md` §21）：
+
+- 通道：**板子 USB Type‑C 口 = 第二颗 CH9102（serial 5CF0013742，USART3）**，插 Mac 后是 `/dev/cu.usbserial-5CF00137421`；
+  它的 **DTR/RTS 就是一键下载电路**：转 DTR/RTS 状态 → 复位 + BOOT0=1 → **76800 8E1 发 `0x7F` 收到 `0x79`**（bootloader 0x31，PID 0x0413）。
+- 用 `tools/stm32_isp.py`（纯 pyserial 的 AN3155 客户端）完成：整片读回备份 → 擦 0–4 扇区 → 写 → 读回校验 → `GO 0x08000000`。
+- 备份：`backup/C30D-flash-readback-20261229-1555.bin`（1MB，sha256 `09f745c3…deec2`，**与原厂 hex 逐字节一致**）；车端 `/home/wheeltec/btf-backups/stm32-20261229/`。
+  参数区在扇区 7（0x08060000，全 FF=默认值），只擦 0–4，未动。
+- 写入的固件：`unlimited-build/WHEELTEC-unlimited-gcc.bin`（123684 B，sha256 `59de92a2…5e048`），读回校验一致。
+- 修复过启动文件 bug：GCC 的 `Reset_Handler` 原缺 `.data` 拷贝 / `.bss` 清零（第一次刷完 GO 后卡死），已补上。
+- 烧后状态：idle、can_arm=true、errors=[]、odom ~20Hz、scan ~45ms、cam ~7fps、5 门全过、10.98V。
 
 ## 风险
 
 - 取消 10 V 低压断电：电池过放可能损坏电池/掉电复位；仍可用使能开关（EN）和软件失能（Flag_Stop）停车。
 - amplitude 12 m/s 是远大于电机实际能力的上限（只是不再由固件提前钳制），真实最高速仍受电机/电池/机械限制；PWM 满量程 16799 也是同一性质。
 - 加速度斜坡取消后，指令阶跃会直接变成满 PWM 冲击，可能打滑/过流/保护。
-- 没有编译出新的 hex 之前，本分支只是**源码修改版**，原厂 hex 未被修改。
+- 原厂 hex 备份：`backup/WHEELTEC-original.hex`；整片读回备份见上。

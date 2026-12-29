@@ -40,5 +40,5 @@ bash firmware/c30d-stm32-unlimited/gcc_build/build.sh
 ```
 
 > 注意：GCC 版是重新编译的固件（新 hex），与原厂 Keil 编译的 `backup/WHEELTEC-original.hex` 不是逐字节相同；
-> 刷写前必须先做**整片 Flash 读回备份**（ST‑Link/SWD 或串口 ISP），并在空载（轮子架空）下验收。
-> 本次**没有烧录**到车上，车端仍是原厂固件。
+> 刷写前整片 Flash 读回备份：`backup/C30D-flash-readback-20261229-1555.bin`（与原厂 hex 一致）。
+> **已烧录**（2026-12-29 16:05，通过 Type-C CH9102 的 DTR/RTS 自举 + `tools/stm32_isp.py`），车端现在跑的就是本 GCC 构建。
