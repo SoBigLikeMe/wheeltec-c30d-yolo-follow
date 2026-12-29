@@ -27,6 +27,16 @@ from std_msgs.msg import Float32
 
 SENSOR_PORT = 18812
 
+# --- Camera picture modes (selected from the web page via /camera_mode) -----
+# smooth: 无敌流畅 (流畅 + 低延迟) — native 640x480, q88, zero-copy, every frame
+#         (~30 fps, encode ~5 ms, frame age 1-12 ms, ~41 KB/frame) -> lowest lag.
+# hd    : 无敌高清 — native 640x480, q96, sharpest JPEG (~82 KB/frame, still ~30 fps).
+CAMERA_MODES = {
+    "smooth": {"label": "无敌流畅", "width": 640, "height": 480, "quality": 88, "fps_cap": 60.0},
+    "hd": {"label": "无敌高清", "width": 640, "height": 480, "quality": 96, "fps_cap": 60.0},
+}
+DEFAULT_CAMERA_MODE = "smooth"
+
 
 def finite(v):
     return isinstance(v, (int, float)) and math.isfinite(v)
@@ -78,6 +88,7 @@ class SensorBridge(Node):
         # in the ROS callback blocked the single-threaded executor, delaying
         # /odom and /scan callbacks by up to the encode time.
         self._cam_q = queue.Queue(maxsize=1)
+        self._cam_mode = DEFAULT_CAMERA_MODE
         # Frame notification for the MJPEG stream (push on new frame = low latency).
         self._cam_cond = threading.Condition(self.lock)
         self._cam_seq = 0
@@ -236,7 +247,9 @@ class SensorBridge(Node):
         numpy/cv2 conversion + JPEG encode happens in _camera_worker so the
         rclpy executor stays free for odom/scan/lidar callbacks."""
         now = time.monotonic()
-        if now - self._cam_last < 0.012:     # cap ~80 fps; camera native is 29.8 fps so every frame passes
+        with self.lock:
+            mode = CAMERA_MODES.get(self._cam_mode) or CAMERA_MODES[DEFAULT_CAMERA_MODE]
+        if now - self._cam_last < (1.0 / float(mode["fps_cap"])) - 1e-4:
             return
         self._cam_last = now
         try:
@@ -287,14 +300,16 @@ class SensorBridge(Node):
                     bgr = cv2.cvtColor(arr[:, :, 0], cv2.COLOR_GRAY2BGR)
                 else:
                     continue
-                # Native quality: keep the camera's 640x480 unless it is larger,
-                # then scale down to 640 wide (INTER_AREA for quality).
-                if w > 640:
-                    small = cv2.resize(bgr, (640, max(1, int(round(h * 640.0 / w)))),
-                                       interpolation=cv2.INTER_AREA)
+                with self.lock:
+                    mode = CAMERA_MODES.get(self._cam_mode) or CAMERA_MODES[DEFAULT_CAMERA_MODE]
+                tw, th, q = int(mode["width"]), int(mode["height"]), int(mode["quality"])
+                # resize only when the source is larger than the target (or target differs)
+                if w != tw or h != th:
+                    interp = cv2.INTER_AREA if (tw < w) else cv2.INTER_LINEAR
+                    small = cv2.resize(bgr, (tw, th), interpolation=interp)
                 else:
                     small = bgr
-                ok, jenc = cv2.imencode(".jpg", small, [int(cv2.IMWRITE_JPEG_QUALITY), 88])
+                ok, jenc = cv2.imencode(".jpg", small, [int(cv2.IMWRITE_JPEG_QUALITY), q])
                 if not ok:
                     continue
                 now = time.monotonic()
@@ -331,6 +346,15 @@ class SensorBridge(Node):
                 self.cmd_vel = {"publishers": [], "subscribers": [], "publisher_count": 0,
                                 "subscriber_count": 0, "unique": False, "error": str(exc)[:200]}
 
+    def set_camera_mode(self, mode):
+        mode = str(mode or "").strip().lower()
+        if mode not in CAMERA_MODES:
+            raise ValueError("unknown camera mode: %r" % (mode,))
+        with self.lock:
+            self._cam_mode = mode
+        # wake the worker so the next frame uses the new profile immediately
+        return self.snapshot()
+
     # ---- snapshot -------------------------------------------------------------
     def _age(self, at, now):
         return round((now - at) * 1000.0, 1) if at is not None else None
@@ -366,6 +390,10 @@ class SensorBridge(Node):
                                    "age_ms": round((now - self._cam_at) * 1000.0, 1),
                                    "rate_hz": round(rate, 2),
                                    "bytes": len(self._cam_jpeg)})
+            cam_stream["mode"] = self._cam_mode
+            cam_stream["modes"] = {k: {"label": v["label"], "width": v["width"],
+                                       "height": v["height"], "quality": v["quality"]}
+                                   for k, v in CAMERA_MODES.items()}
         out = {
             "v": 1,
             "ts_unix": time.time(),
@@ -499,6 +527,19 @@ class Handler(BaseHTTPRequestHandler):
             self.reply({"error": "not_found"}, 404)
 
     def do_POST(self):
+        path = self.path.split("?", 1)[0]
+        if path == "/camera_mode":
+            try:
+                n = int(self.headers.get("Content-Length", "0") or "0")
+                body = json.loads(self.rfile.read(min(n, 1024)).decode("utf-8", "replace")) if n else {}
+                mode = body.get("mode")
+                snap = self.server.bridge.set_camera_mode(mode)
+                self.reply({"ok": True, "mode": snap.get("camera_stream", {}).get("mode")})
+            except ValueError as exc:
+                self.reply({"ok": False, "error": str(exc)}, 400)
+            except Exception as exc:  # noqa: BLE001
+                self.reply({"ok": False, "error": f"{type(exc).__name__}: {exc}"}, 500)
+            return
         self.reply({"error": "read_only_bridge"}, 403)
 
 

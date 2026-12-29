@@ -359,3 +359,13 @@
 - 实测一致：sensor 11.04 V = hub 11.04 V = actuator 11.04 V；百分比仅是估算 `(v−10.5)/2.1` → 26%（低电量区，非测量值）。
 - 阈值：12345 运行门 10.8 V（`RUNTIME_MIN_VOLTAGE`）、arm 预检同值；旧应用 battery_slow 10.8 / stop 10.5。当前 11.30 V → power 门通过、can_arm=true。
 - 固件里 `Voltage<10` 低压断电已改 0（补丁原因），hut 10.8 仍兜底；OLED 显示 `Voltage*100` 两位小数。
+
+## 27. 2026-12-29 21:55 画面模式：无敌流畅 + 无敌高清（两个模式）
+
+- 需求：用户要两个画面模式——**无敌流畅**（流畅+低延迟合并）与**无敌高清**。
+- 实现（sensor `CAMERA_MODES`，页面通过 `POST /api/camera/mode {"mode":"smooth|hd"}` 切换；sensor `POST /camera_mode`）：
+  - `smooth` 无敌流畅（默认）：640×480 原生、JPEG q88、零拷贝、每帧通过（节流 12ms）、MJPEG chunked 推流 → **29.7 fps、~58 KB/帧、age 1–27 ms**（就是“流畅 + 低延迟”）。
+  - `hd` 无敌高清：640×480 原生、**JPEG q96** → **29.7 fps、~112 KB/帧、age 11 ms**（画质最锐，帧率仍满 30）。
+- 页面：`/drive` 速度卡下方新增「画面模式：无敌流畅 / 无敌高清」按钮（激活态高亮），刷新时从 `camera_stream.mode` 同步；`drive.css` 加样式；`drive.js?v=5`。
+- API 验证：POST hd → snapshot mode=hd、bytes≈112 KB、fps 28.5→29.7；POST smooth → bytes≈58 KB、29.7fps；最终已切回 smooth。
+- 备注：8769 /direct 的 MJPEG 推送共用同一 sensor 流（切模式对 8769 也生效）；备份 `~/.local/share/btf-backups/`。

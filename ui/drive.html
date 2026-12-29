@@ -128,6 +128,11 @@
             <button class="btn drv-preset" data-speed="0.25" type="button">稳健 <b>0.25</b><small>m/s</small></button>
             <button class="btn drv-preset drv-preset--danger" id="drvMaxPreset" data-speed="32.7" type="button" hidden>无上限 <b>32.7</b><small>m/s</small></button>
           </div>
+          <div class="drv-mode-row" id="drvCamModes">
+            <span class="drv-mode-label">画面模式</span>
+            <button class="btn drv-mode-btn" data-mode="smooth" type="button">无敌流畅</button>
+            <button class="btn drv-mode-btn" data-mode="hd" type="button">无敌高清</button>
+          </div>
           <div class="drv-unlimited-row">
             <button class="btn drv-unlimited-btn" id="drvUnlimitedBtn" type="button">无上限模式：关</button>
             <span class="drv-unlimited-note">解除全部软件限速 → 只受串口协议 ±32.7 m/s / ±32.7 rad/s 与电机/电池物理极限约束</span>
@@ -158,6 +163,6 @@
     </section>
   </main>
 
-  <script src="/drive.js?v=4"></script>
+  <script src="/drive.js?v=5"></script>
 </body>
 </html>

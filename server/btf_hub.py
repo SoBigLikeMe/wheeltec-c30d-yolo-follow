@@ -396,7 +396,7 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"ok": True, "mode": "control", "motion_enabled": True, "readonly": False,
                         "note": "Manual-driving platform (WASD /drive): direct /cmd_vel unlimited mode; no BLE tracking",
                         "write_routes": ["/api/direct/arm", "/api/direct/manual", "/api/direct/unlimited",
-                                         "/api/direct/limits", "/api/direct/stop", "/api/arm", "/api/stop",
+                                         "/api/direct/limits", "/api/camera/mode", "/api/direct/stop", "/api/arm", "/api/stop",
                                          "/api/estop", "/api/reset", "/api/manual", "/api/settings"]})
         else:
             self._json({"error": "not_found"}, 404)
@@ -422,6 +422,19 @@ class Handler(BaseHTTPRequestHandler):
                 result = motion.arm_direct()
             elif path == "/api/direct/manual":
                 result = motion.direct_manual(body)
+            elif path == "/api/camera/mode":
+                import urllib.request as _ur
+                base = (self.server.aggregator.args.sensor_url if getattr(self.server, "aggregator", None) else "http://127.0.0.1:18812")
+                data = json.dumps({"mode": body.get("mode")}).encode()
+                req = _ur.Request(base.rstrip("/") + "/camera_mode", data=data,
+                                  headers={"Content-Type": "application/json"}, method="POST")
+                try:
+                    with _OPENER.open(req, timeout=3) as r:
+                        out = json.loads(r.read().decode("utf-8", "replace"))
+                    self._json(out)
+                except Exception as exc:  # noqa: BLE001
+                    self._json({"ok": False, "error": f"camera_mode: {exc}"}, 502)
+                return
             elif path == "/api/direct/unlimited":
                 result = motion.set_direct_unlimited(bool(body.get("on", body.get("unlimited", False))))
             elif path == "/api/direct/limits":

@@ -13,6 +13,12 @@
   let spin = 4.0;   // user-set rotation rate (rad/s) used by A/D
   let maxLinear = 1.0, maxReverse = 1.0, maxTurnMoving = 2.5, maxSpin = 4.0;
   let limitsBusy = false;
+  let camMode = 'smooth';
+  function syncCamModeUI() {
+    document.querySelectorAll('.drv-mode-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.mode === camMode));
+    const m = state && state.sensor && state.sensor.camera_stream;
+    if (m && m.width) setText('drvCamModeNote', `${m.width}×${m.height} · q${(m.bytes && m.width) ? '' : ''}`);
+  }
   let unlimited = false;
   let lastCameraAt = 0;
   let camBusy = false, camUrl = null;
@@ -54,6 +60,8 @@
       if (typeof lim.direct_max_reverse_mps === 'number') maxReverse = lim.direct_max_reverse_mps;
       if (typeof lim.direct_max_turn_moving_rad_s === 'number') maxTurnMoving = lim.direct_max_turn_moving_rad_s;
       if (typeof lim.direct_max_spin_rad_s === 'number') maxSpin = lim.direct_max_spin_rad_s;
+      camMode = (state.sensor && state.sensor.camera_stream && state.sensor.camera_stream.mode) || camMode;
+      syncCamModeUI();
       if (typeof lim.direct_max_spin_rad_s === 'number' && spin > maxSpin) spin = maxSpin;
       if (!unlimited && speed > maxLinear) speed = maxLinear;
       if (spin > maxSpin) spin = maxSpin;
@@ -345,6 +353,16 @@
     $('drvSpeed').addEventListener('input', (ev) => { speed = Math.max(0.25, Math.min(maxLinear, Number(ev.target.value))); syncSpeedUI(); });
     const spinEl = $('drvSpin');
     if (spinEl) spinEl.addEventListener('input', (ev) => { spin = Math.max(0.2, Math.min(maxSpin, Number(ev.target.value))); syncSpeedUI(); });
+    document.querySelectorAll('.drv-mode-btn').forEach((b) => b.addEventListener('click', async () => {
+      const want = b.dataset.mode;
+      if (!want || want === camMode) return;
+      try {
+        const r = await api('/api/camera/mode', { mode: want }, 8000);
+        camMode = (r && r.mode) || want;
+        syncCamModeUI();
+        log(`画面模式：${b.textContent}（${camMode}）`, 'good');
+      } catch (e) { log('切换画面模式失败：' + e.message, 'danger'); }
+    }));
     const applyEl = $('drvApplyLimits');
     if (applyEl) applyEl.addEventListener('click', async () => {
       if (limitsBusy) return;
