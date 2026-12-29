@@ -369,3 +369,27 @@
 - 页面：`/drive` 速度卡下方新增「画面模式：无敌流畅 / 无敌高清」按钮（激活态高亮），刷新时从 `camera_stream.mode` 同步；`drive.css` 加样式；`drive.js?v=5`。
 - API 验证：POST hd → snapshot mode=hd、bytes≈112 KB、fps 28.5→29.7；POST smooth → bytes≈58 KB、29.7fps；最终已切回 smooth。
 - 备注：8769 /direct 的 MJPEG 推送共用同一 sensor 流（切模式对 8769 也生效）；备份 `~/.local/share/btf-backups/`。
+
+## 28. 2026-12-29 23:10 画面延迟瓶颈分段测量与优化
+
+### 分段测量（同一内核单调钟精确切帧 Content-Length）
+| 段 | 实测 | 结论 |
+|---|---|---|
+| 相机曝光 + USB 传输（Astra USB2.0 480Mbps，30fps color+depth） | 驱动 `ob_camera_node.cpp:526` 在**收到帧后**才 `node_->now()` 打戳，故 ROS `header.stamp` 年龄（5.1ms median / p90 13.5ms）**不含曝光时间** | 真实端到端延迟的大头（未直接测，USB2 480Mbps 带宽紧张） |
+| Astra 驱动 → ROS 回调（时间戳年龄） | median 5.1ms, p90 9.1–13.5ms, max 16.5ms（第二次采样无 >50ms） | 正常 |
+| ROS 回调 → sensor 队列 | 无拷贝（array('B')） | 极小 |
+| sensor 编码（640×480 q88，cv2 libjpeg） | 独立 3.5ms；实跑前 qwait 0.4–12ms + enc 4–38ms 波动 | **CPU 抢占导致偶发大延迟** |
+| sensor → hub（本机 HTTP） | 0.4–0.8ms | 可忽略 |
+| hub → Mac（Wi-Fi，30fps 148帧/5s，frame 42.7KB） | gap median 34ms, p95 42.7ms, ping RTT 3.2ms；帧序列化 2.8ms | 正常，无大缓冲 |
+| 8769 TLS 网关额外延迟 | 30fps, gap 33.6ms（与直连 hub 相同） | 无额外延迟 |
+| 浏览器显示（headless Chrome，/drive 页） | rAF 3s 内 88 次画面变化（≈29fps），drawImage 0.036ms | 无额外延迟 |
+
+### 发现与优化
+1. **CPU 抢占是应用侧最大瓶颈**：4 核 Pi 负载 ~7–9（astra 45%、sensor 43%、旧 follow_sensors 44%、follow_actuator 12%）。sensor 编码线程被抢 → `encode_ms` 偶发 19–38ms。修复：`run_sensor.sh` 里启动时把相机节点 `renice -10`、sensor 用 `nice -n -5`（持久化，重启后仍生效；原来手动 renice 重启会丢）。之后 `encode_ms` 稳定 3.4–7.5ms，采集→编码 3.7–7.9ms；**sensor cap→recv median 5.4ms / p90 8.9 / p99 12.4ms；hub 6.0 / 10.2 / 12.8ms**（优化前曾 11.5/19.5/29.7）。
+2. `cv2.setNumThreads(1)`（sensor worker）：实测与 4 线程差别小（3.5 vs 4.1ms），减少抢核/抖动。
+3. CPU governor 重启后回落到 `ondemand` → 重新设 `performance`（4 核）。
+4. 增加可观测字段：`camera_stream.capture_to_encode_ms / queue_wait_ms / encode_ms / frame_seq`；MJPEG part 头加 `X-BTF-Capture-Mono`、`X-BTF-Encoded-Mono`（便于以后任何延迟排查）。
+
+### 剩余不可优化项（如实说明）
+- Astra 是 USB2.0 480Mbps，同时出 color 30fps + depth 30fps + depth_registration（需要 depth 给旧跟随用，不能关）；曝光/增益由相机自动控制（服务 get_color_exposure 返回 0 表示 AE 开启，改曝光会影响画质）。想再降只能动相机采集参数（例如 depth 降频/关 registration）——影响旧跟随，未做。
+- 720p/1080p 超出相机原生输出（640×480），插值放大无意义且更慢。

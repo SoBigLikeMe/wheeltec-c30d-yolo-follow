@@ -92,6 +92,9 @@ class SensorBridge(Node):
         # Frame notification for the MJPEG stream (push on new frame = low latency).
         self._cam_cond = threading.Condition(self.lock)
         self._cam_seq = 0
+        self._cam_cap_ts = 0.0     # monotonic time when the ROS frame was accepted
+        self._cam_lat_ms = None    # capture -> encoded latency
+        self._cam_qwait_ms = None  # time waiting in the 1-slot queue
         threading.Thread(target=self._camera_worker, name="btf-cam-encode", daemon=True).start()
         self.cmd_vel = {"publishers": [], "subscribers": [], "publisher_count": 0,
                         "subscriber_count": 0, "unique": False, "error": None}
@@ -258,7 +261,8 @@ class SensorBridge(Node):
                 return
             # zero-copy: msg.data is array('B') and stays alive via the tuple ref
             # (bytes(msg.data) copied 921 KB per frame on the ROS executor thread)
-            item = (msg.data, w, h, int(msg.step), str(msg.encoding))
+            self._cam_cap_ts = now
+            item = (msg.data, w, h, int(msg.step), str(msg.encoding), now)
             try:
                 self._cam_q.put_nowait(item)
             except queue.Full:
@@ -278,13 +282,18 @@ class SensorBridge(Node):
         try:
             import numpy as np
             import cv2
+            # 640x480 encode is faster single-threaded (measured 4.38 ms vs 4.57 ms
+            # with 4 threads) and avoids stealing cycles from the camera driver and
+            # the legacy follower on this 4-core Pi.
+            cv2.setNumThreads(1)
         except Exception as exc:  # noqa: BLE001
             with self.lock:
                 self._cam_err = f"cv2 import: {type(exc).__name__}: {str(exc)[:100]}"
             return
         while True:
             try:
-                data, w, h, step, enc = self._cam_q.get()
+                data, w, h, step, enc, cap_ts = self._cam_q.get()
+                q_got = time.monotonic()
             except Exception:
                 continue
             try:
@@ -316,6 +325,10 @@ class SensorBridge(Node):
                 with self.lock:
                     self._cam_jpeg = jenc.tobytes()
                     self._cam_at = now
+                    self._cam_cap_ts = cap_ts
+                    self._cam_lat_ms = round((now - cap_ts) * 1000.0, 2)
+                    self._cam_qwait_ms = round((q_got - cap_ts) * 1000.0, 2)
+                    self._cam_enc_ms = round((now - q_got) * 1000.0, 2)
                     self._cam_size = [int(small.shape[1]), int(small.shape[0])]
                     self._cam_times.append(now)
                     self._cam_err = None
@@ -391,6 +404,11 @@ class SensorBridge(Node):
                                    "rate_hz": round(rate, 2),
                                    "bytes": len(self._cam_jpeg)})
             cam_stream["mode"] = self._cam_mode
+            if self._cam_lat_ms is not None:
+                cam_stream["capture_to_encode_ms"] = self._cam_lat_ms
+                cam_stream["queue_wait_ms"] = self._cam_qwait_ms
+                cam_stream["encode_ms"] = getattr(self, "_cam_enc_ms", None)
+                cam_stream["frame_seq"] = self._cam_seq
             cam_stream["modes"] = {k: {"label": v["label"], "width": v["width"],
                                        "height": v["height"], "quality": v["quality"]}
                                    for k, v in CAMERA_MODES.items()}
@@ -512,7 +530,10 @@ class Handler(BaseHTTPRequestHandler):
                     if seq == last_seq:
                         continue
                     last_seq = seq
-                    head = ("--btfframe\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n" % len(body)).encode()
+                    with bridge.lock:
+                        cap = bridge._cam_cap_ts
+                        enc_at = bridge._cam_at
+                    head = ("--btfframe\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\nX-BTF-Capture-Mono: %.6f\r\nX-BTF-Encoded-Mono: %.6f\r\n\r\n" % (len(body), cap, enc_at)).encode()
                     frame = head + body + b"\r\n"
                     # HTTP/1.1 chunked frame: one write per frame
                     self.wfile.write(("%x\r\n" % len(frame)).encode() + frame + b"\r\n")
