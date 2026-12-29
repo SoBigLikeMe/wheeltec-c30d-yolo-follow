@@ -943,8 +943,11 @@ class MotionController:
             ml = self.direct_limits.get("max_linear")
             ms = self.direct_limits.get("max_spin")
         if unlimited:
-            lin = DIRECT_UNLIMITED_MAX_LINEAR if ml is None else min(float(ml), DIRECT_UNLIMITED_MAX_LINEAR)
-            spin = DIRECT_UNLIMITED_MAX_ANGULAR if ms is None else min(float(ms), DIRECT_UNLIMITED_MAX_ANGULAR)
+            # Unlimited mode removes ALL software caps: the page's normal-mode
+            # limits (1.0 m/s / 4 rad/s) must NOT clamp it. Only the serial
+            # protocol ceiling (32.7) applies.
+            lin = DIRECT_UNLIMITED_MAX_LINEAR
+            spin = DIRECT_UNLIMITED_MAX_ANGULAR
             turn = spin
         else:
             lin = DIRECT_MAX_LINEAR if ml is None else min(float(ml), DIRECT_MAX_LINEAR)

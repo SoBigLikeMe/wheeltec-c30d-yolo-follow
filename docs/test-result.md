@@ -324,3 +324,13 @@
 - 前端 `vector()`：A/D 转向用 `min(spin, 行进 2.5 / 原地 maxSpin)`。
 - 实测：`POST /api/direct/limits {"max_linear_mps":0.5,"max_spin_rad_s":1.5}` → ok, snapshot limits 0.5/1.5/1.5；随后改回 1.0/4.0。
 - 当前 `power` 门：**电压 10.74 V < 10.80 V 阈值 → can_arm=false**（电量低，充电后恢复），与本次改动无关。
+
+## 25. 2026-12-29 19:25 修复：无上限模式下仍被 1.0 m/s 截断（页面限速污染 unlimited）
+
+- 现象（用户反馈）：点「无上限模式」后上限仍是 1 m/s。
+- 根因：24 节新加的页面限速 `direct_limits{max_linear,max_spin}` 在 `_eff_direct_limits(unlimited=True)` 里仍被 `min(ml, 32.7)` 夹住 → 页面点过「应用限速」后（如 1.0 m/s / 0.5 rad/s），无上限模式的 limits 仍是 1.0/0.5。
+- 修复：`_eff_direct_limits` 在 unlimited 时**完全忽略**页面限速，直接返回 `DIRECT_UNLIMITED_MAX_LINEAR/ANGULAR`（32.7）；普通模式仍用页面限速（夹在 1.0/2.5/4.0 内）。
+- 验证：arm → unlimited on → snapshot limits **linear 32.7 / spin 32.7 / turn 32.7**（连续 4 次 0.5s 采样稳定）；`POST /api/direct/manual {forward_mps:5.0}` → **200**（之前 400 被 1.0 拒）。
+- 部署：`btf_motion.py` 上传 → `systemctl --user restart btf-observe-hub` → active。
+- 附带：hub/sensor 加 `handle_error` 静音 MJPEG 客户端断开导致的 `ConnectionResetError` 堆栈（已上传，hub 重启后生效）。
+- 注：当前电压 10.79 V 略低于 10.80 V 阈值 → `power` 门不通过、can_arm=false；充电后恢复。
