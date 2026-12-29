@@ -31,6 +31,7 @@
   参数区在扇区 7（0x08060000，全 FF=默认值），只擦 0–4，未动。
 - 写入的固件：`unlimited-build/WHEELTEC-unlimited-gcc.bin`（123684 B，sha256 `59de92a2…5e048`），读回校验一致。
 - 修复过启动文件 bug：GCC 的 `Reset_Handler` 原缺 `.data` 拷贝 / `.bss` 清零（第一次刷完 GO 后卡死），已补上。
+- 修复过右轮不转：`HARDWARE/motor.c` 的 `TIM1_PWM_Init` 未初始化栈上结构体字段（TIM_RepetitionCounter/TIM_Pulse/OutputNState）→ TIM1（C/D 右轮）输出异常，已显式置 0；重刷后 forward vx 0.274 / back −0.256 / left wz +0.268 / right −0.193 全部正常。
 - 烧后状态：idle、can_arm=true、errors=[]、odom ~20Hz、scan ~45ms、cam ~7fps、5 门全过、10.98V。
 
 ## 风险
