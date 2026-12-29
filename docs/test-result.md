@@ -334,3 +334,28 @@
 - 部署：`btf_motion.py` 上传 → `systemctl --user restart btf-observe-hub` → active。
 - 附带：hub/sensor 加 `handle_error` 静音 MJPEG 客户端断开导致的 `ConnectionResetError` 堆栈（已上传，hub 重启后生效）。
 - 注：当前电压 10.79 V 略低于 10.80 V 阈值 → `power` 门不通过、can_arm=false；充电后恢复。
+
+## 26. 2026-12-29 21:35 视频流极限优化（拉满 30fps/原生 640×480/q88）+ 8769 /direct 也接推流
+
+### 调查（GitHub 调研结论）
+- 开源低延迟方案（go2rtc/mediamtx/WebRTC/MJPEG）对比：RPi5 没有可用视频编码硬件（HEVC/H264 需 libx264 软编码，实测代价比 MJPEG 大且浏览器/网关改造成本高）；当前需求（局域网单用户、低延迟、简单部署），**MJPEG 推流** 是最优方案：零延迟、浏览器原生支持、无需插件；瓶颈只在采样/编码/传输细节。
+- 现有链路问题：sensor `on_image` 节流 0.05s（相机原生 33.5ms → 每 2 帧丢 1 帧 → 14.8fps）；`bytes(msg.data)` 每帧拷贝 921KB（在 ROS 回调线程）；`cv2.resize 480×360 INTER_AREA` + q68。
+
+### 改动（server/btf_sensor.py、server/btf_hub.py、8769 templates/direct.js + lan_console.py）
+1. `on_image` 节流 0.05→0.012（相机 29.8fps 全部通过）；`msg.data` 零拷贝（array('B') buffer 直接给 worker，去掉 921KB 拷贝）；用原生 640×480（仅当 >640 才缩放，INTER_AREA）；JPEG 质量 68→**88**；worker 每帧一次 write（合并 3 次写）。
+2. hub `/api/camera.mjpg` 改 **HTTP/1.1 chunked**（关键！之前 `Connection: close` 无 Content-Length，Tornado simple_httpclient 不流式→网关转发 0 字节）＋ `read1` 即时转发；sensor 端也改 chunked。
+3. **8769 `/direct` 页面同步接 MJPEG 推流**：`drive_session.DRIVE_READS` 加 `camera.mjpg`；`lan_console.UnifiedConsole` 新增 `stream_camera()`（Tornado `streaming_callback` 只入队，协程 `await self.flush()` → 正确转发 chunk）；`templates/direct.js` 优先 `<img src=/direct/api/camera.mjpg>`，失败回退旧轮询。
+4. 之前 14.8fps 的另一个坑：重启 sensor 服务时旧容器内进程没退占端口 → 按 PID 杀；现在每次部署都先精确 kill 容器内 PID 再 `systemctl --user restart`，否则新代码不会生效。
+
+### 实测
+- sensor：**29.2–29.6 fps**、640×480、q88 ~40.8KB/帧、帧龄 0.6–12 ms（之前 14.8fps、480×360、12.5KB、55–81ms）。
+- hub `/api/camera.mjpg`：2s 收 61 帧（30.5fps）。
+- 8769 `/direct/api/camera.mjpg`（TLS）：3s 收 **82 帧 ≈27fps**、3.36MB；页面已用流（grep `startCameraStream`/`camera.mjpg`=5 处）。
+- odom 6–46ms/20Hz、scan 46–96ms、ROS 正常；温度 49°C；load ~9（相机节点+桥接占 CPU 是原有状态）。
+- 备份：`~/.local/share/btf-backups/8769-mjpeg-20261229-2125/`（旧 lan_console.py/drive_session.py/direct.js）。
+
+### 电池电压确认（衔接 20:03 的核查）
+- 链路：ADC(PB0/ADC2 ch8) → `Get_Adc2()*3.3*11.0*0.99/4096`（V）；show_task 10Hz ×100 次平均 → 100 点 VolMean 滑动平均 → `Power_Voltage=Voltage*1000`（mV）→ 串口帧 bytes[20:21] → ROS `Power_voltage=transition_16/1000+...` → `/PowerVoltage`（1.67Hz）→ btf_sensor value_v → hub `safety.voltage`/`battery_voltage`。
+- 实测一致：sensor 11.04 V = hub 11.04 V = actuator 11.04 V；百分比仅是估算 `(v−10.5)/2.1` → 26%（低电量区，非测量值）。
+- 阈值：12345 运行门 10.8 V（`RUNTIME_MIN_VOLTAGE`）、arm 预检同值；旧应用 battery_slow 10.8 / stop 10.5。当前 11.30 V → power 门通过、can_arm=true。
+- 固件里 `Voltage<10` 低压断电已改 0（补丁原因），hut 10.8 仍兜底；OLED 显示 `Voltage*100` 两位小数。

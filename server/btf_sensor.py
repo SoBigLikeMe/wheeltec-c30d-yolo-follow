@@ -236,14 +236,16 @@ class SensorBridge(Node):
         numpy/cv2 conversion + JPEG encode happens in _camera_worker so the
         rclpy executor stays free for odom/scan/lidar callbacks."""
         now = time.monotonic()
-        if now - self._cam_last < 0.05:      # ~20 fps ceiling (was 0.12 ~8 fps)
+        if now - self._cam_last < 0.012:     # cap ~80 fps; camera native is 29.8 fps so every frame passes
             return
         self._cam_last = now
         try:
             w, h = int(msg.width), int(msg.height)
             if w <= 0 or h <= 0 or w * h > 2_000_000:
                 return
-            item = (bytes(msg.data), w, h, int(msg.step), str(msg.encoding))
+            # zero-copy: msg.data is array('B') and stays alive via the tuple ref
+            # (bytes(msg.data) copied 921 KB per frame on the ROS executor thread)
+            item = (msg.data, w, h, int(msg.step), str(msg.encoding))
             try:
                 self._cam_q.put_nowait(item)
             except queue.Full:
@@ -273,7 +275,7 @@ class SensorBridge(Node):
             except Exception:
                 continue
             try:
-                arr = np.frombuffer(data, dtype=np.uint8)
+                arr = np.frombuffer(data, dtype=np.uint8)   # data is array('B') buffer (no copy)
                 if len(arr) < h * step:
                     continue
                 arr = arr.reshape((h, step))[:, :w * 3].reshape(h, w, 3)
@@ -285,9 +287,14 @@ class SensorBridge(Node):
                     bgr = cv2.cvtColor(arr[:, :, 0], cv2.COLOR_GRAY2BGR)
                 else:
                     continue
-                small = cv2.resize(bgr, (480, max(1, int(round(h * 480.0 / w)))),
-                                   interpolation=cv2.INTER_AREA)
-                ok, jenc = cv2.imencode(".jpg", small, [int(cv2.IMWRITE_JPEG_QUALITY), 68])
+                # Native quality: keep the camera's 640x480 unless it is larger,
+                # then scale down to 640 wide (INTER_AREA for quality).
+                if w > 640:
+                    small = cv2.resize(bgr, (640, max(1, int(round(h * 640.0 / w)))),
+                                       interpolation=cv2.INTER_AREA)
+                else:
+                    small = bgr
+                ok, jenc = cv2.imencode(".jpg", small, [int(cv2.IMWRITE_JPEG_QUALITY), 88])
                 if not ok:
                     continue
                 now = time.monotonic()
@@ -461,9 +468,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=btfframe")
             self.send_header("Cache-Control", "no-store, max-age=0")
             self.send_header("Pragma", "no-cache")
-            self.send_header("Connection", "close")
+            self.send_header("Transfer-Encoding", "chunked")
             self.end_headers()
-            self.close_connection = True
             last_seq = -1
             try:
                 while True:
@@ -479,9 +485,9 @@ class Handler(BaseHTTPRequestHandler):
                         continue
                     last_seq = seq
                     head = ("--btfframe\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n" % len(body)).encode()
-                    self.wfile.write(head)
-                    self.wfile.write(body)
-                    self.wfile.write(b"\r\n")
+                    frame = head + body + b"\r\n"
+                    # HTTP/1.1 chunked frame: one write per frame
+                    self.wfile.write(("%x\r\n" % len(frame)).encode() + frame + b"\r\n")
                     self.wfile.flush()
             except (BrokenPipeError, ConnectionResetError, OSError):
                 return

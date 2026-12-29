@@ -343,16 +343,20 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=btfframe")
                 self.send_header("Cache-Control", "no-store, max-age=0")
                 self.send_header("Pragma", "no-cache")
-                self.send_header("Connection", "close")
+                self.send_header("Transfer-Encoding", "chunked")
                 self.end_headers()
-                self.close_connection = True
+                # HTTP/1.1 chunked framing: streaming clients (Tornado, browsers)
+                # need either Content-Length or chunked to push frames immediately.
                 try:
+                    read_fn = getattr(src, "read1", None) or src.read
                     while True:
-                        chunk = src.read(8192)
+                        chunk = read_fn(65536)
                         if not chunk:
                             break
-                        self.wfile.write(chunk)
+                        self.wfile.write(("%x\r\n" % len(chunk)).encode() + chunk + b"\r\n")
                         self.wfile.flush()
+                    self.wfile.write(b"0\r\n\r\n")
+                    self.wfile.flush()
                 except (BrokenPipeError, ConnectionResetError, OSError):
                     pass
                 finally:
