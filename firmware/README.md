@@ -17,11 +17,10 @@
 | 4 | `Turn_Off()` `if(voltage<10 …)` | 10 V | **0 V（等效关闭低压断电）** | 电池低压断电阈值（`EN==0` 和 `Flag_Stop==1` 仍生效） |
 | 5 | `Smooth_control()` `step=0.01`（及 PS2 的 0.05） | 0.01/0.05 | **0.6** | 加速斜坡：100 Hz 控制周期下每步 +0.6 m/s → 60 m/s²，等效取消斜坡（原来 1 m/s²；实测 0→0.25 m/s 约 0.29 s 起步） |
 
-## 编译 / 烧录（尚未在纯 GCC 下构建成功，需 Keil 或补 newlib）
+## 编译 / 烧录（GCC 构建已成功，见 BUILD.md）
 
 官方工程是 **Keil MDK（ARMCC 5，`__asm` 内联汇编在 `SYSTEM/sys/sys.c`，FreeRTOS 为 RVDS 端口）**。
-本仓库已加入 `gcc_build/`（`startup_gcc.s` 由 Keil 启动文件转写、`linker.ld` 为 1MB FLASH/128KB RAM），
-但 Homebrew `arm-none-eabi-gcc 16.2.0` 无 newlib 头文件，需装带 newlib 的工具链（或直接用 Keil 打开 `USER/WHEELTEC.uvprojx` → Build → `OBJ/WHEELTEC.hex`）。
+已用 **Arm GNU Toolchain 16.2.Rel1**（arm-none-eabi-gcc，带 newlib）通过 `gcc_build/build.sh` 构建成功，产物在 `../unlimited-build/WHEELTEC-unlimited-gcc.hex`（详见 `BUILD.md`）。也可用 Keil 打开 `USER/WHEELTEC.uvprojx` → Build。
 
 烧录通道（之前实测）：
 - C30D 主板支持**一键串口下载**（USB 数据线，mcuisp，F4 用 76800 波特）或 **SWD**（PA13=SWDIO / PA14=SWCLK / GND，ST‑Link）。
