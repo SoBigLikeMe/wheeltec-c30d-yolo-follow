@@ -150,6 +150,8 @@ for path in ('/', '/teleop', '/lab', '/room'):
     unified = app.test_client().get(path, headers={'X-Wheeltec-Direct': '1'})
     assert unified.status_code == 200 and b'href="/direct"' in unified.data
 assert not (root / 'console_gateway.py').exists()
+assert not (root / 'lan_console.py').exists()
+assert not (root / 'drive_session.py').exists()
 assert not (root / 'templates/direct.html').exists()
 teleop = app.test_client().get('/teleop').data
 assert b'id="record"' in teleop and b'/teleop/recording/' in teleop

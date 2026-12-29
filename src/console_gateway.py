@@ -1,12 +1,12 @@
 """Keep the 8769 UI online when the direct driver suspends the robot viewer."""
 import asyncio
 from pathlib import Path
-import secrets
-import time
 
 from aiohttp import ClientError, ClientSession, ClientTimeout, web
 from jinja2 import Environment, FileSystemLoader
 from yarl import URL
+
+from drive_session import DRIVE_ACTIONS, DRIVE_READS, DriveSession, command_timeout
 
 
 PAGES = {'/', '/teleop', '/lab', '/room'}
@@ -14,27 +14,10 @@ HOP_HEADERS = {
     'connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization',
     'te', 'trailer', 'transfer-encoding', 'upgrade',
 }
-DRIVE_ACTIONS = {
-    'arm': 'direct/arm', 'manual': 'direct/manual', 'heartbeat': 'heartbeat',
-    'stop': 'stop', 'release': 'stop', 'estop': 'estop', 'reset': 'reset',
-}
-# Match the normal 12345 profile even if a separate LAN client changes its limits.
-MAX_SPEED = 1.0
-MAX_TURN = 2.5
-MAX_SPIN = 4.0
 
 
 def error(message, status=409):
     return web.json_response({'ok': False, 'error': message}, status=status)
-
-
-def vector(body):
-    forward, turn = body.get('forward_mps'), body.get('turn_rad_s')
-    if not all(type(x) in (float, int) for x in (forward, turn)):
-        return None
-    if not (abs(forward) <= MAX_SPEED and abs(turn) <= (MAX_TURN if forward else MAX_SPIN)):
-        return None
-    return {'forward_mps': forward, 'turn_rad_s': turn}
 
 
 @web.middleware
@@ -66,11 +49,7 @@ class Gateway:
     def __init__(self, viewer, drive):
         self.viewer = viewer
         self.drive = drive
-        self.owner = None
-        self.expires = 0
-        self.arming = False
-        self.generation = 0
-        self.cancel_action = 'stop'
+        self.control = DriveSession(self.send)
 
     async def connections(self, app):
         async with ClientSession(auto_decompress=False, trust_env=False) as client:
@@ -110,7 +89,7 @@ class Gateway:
 
     async def read_drive(self, request):
         resource = request.match_info['resource']
-        if resource not in ('state', 'camera.jpg', 'health'):
+        if resource not in DRIVE_READS:
             raise web.HTTPNotFound()
         async with self.client.get(self.drive + '/api/' + resource, allow_redirects=False,
                                    timeout=ClientTimeout(total=3)) as result:
@@ -120,17 +99,13 @@ class Gateway:
             return web.Response(body=await result.read(), status=result.status, content_type=expected)
 
     async def send(self, action, payload):
-        timeout = 32 if action == 'arm' else 12 if action in ('stop', 'release', 'estop', 'reset') else 2
+        timeout = command_timeout(action)
         async with self.client.post(self.drive + '/api/' + DRIVE_ACTIONS[action], json=payload,
                                     timeout=ClientTimeout(total=timeout), allow_redirects=False) as response:
             data = await response.json()
             if not isinstance(data, dict):
                 raise ValueError
             return response.status, data
-
-    def revoke(self):
-        self.owner = None
-        self.generation += 1
 
     async def command(self, request):
         action = request.match_info['action']
@@ -142,52 +117,8 @@ class Gateway:
             body = await request.json()
         except ValueError:
             return error('无效的 JSON', 400)
-        if not isinstance(body, dict):
-            return error('无效的操作', 400)
-
-        if action in ('manual', 'heartbeat', 'release'):
-            if not self.owner or body.get('owner') != self.owner or time.monotonic() >= self.expires:
-                return error('此页面没有直驱控制权')
-        if action == 'arm':
-            if self.arming or (self.owner and time.monotonic() < self.expires):
-                return error('已有页面正在接管')
-            self.arming = True
-            self.cancel_action = 'stop'
-        elif action in ('stop', 'release', 'estop'):
-            if action == 'estop':
-                self.cancel_action = 'estop'
-            if self.arming and self.cancel_action == 'estop':
-                action = 'estop'
-            self.revoke()
-        payload = vector(body) if action == 'manual' else {}
-        if payload is None:
-            return error('速度超出直驱范围', 400)
-        generation = self.generation
-        try:
-            status, data = await self.send(action, payload)
-            if status != 200 or data.get('ok') is not True:
-                return error(str(data.get('error') or '直驱请求未通过'), status if status >= 400 else 502)
-            result = {'ok': True}
-            if action in ('arm', 'manual', 'heartbeat'):
-                motion = data.get('motion') or {}
-                if generation != self.generation:
-                    if action == 'arm':
-                        # A stop during the slow hardware preflight supersedes its result.
-                        await self.send(self.cancel_action, {})
-                    return error('接管已取消')
-                if motion.get('mode') != 'armed' or motion.get('backend') != 'direct' or not motion.get('lease_held'):
-                    self.revoke()
-                    return error('直驱控制权已释放')
-                if action == 'arm':
-                    self.owner = secrets.token_urlsafe(24)
-                    result['owner'] = self.owner
-                self.expires = time.monotonic() + 2
-            return web.json_response(result)
-        except ValueError:
-            return error('直驱响应无效', 502)
-        finally:
-            if action == 'arm':
-                self.arming = False
+        status, result = await self.control.execute(action, body)
+        return web.json_response(result, status=status)
 
 
 def make_app(viewer='http://127.0.0.1:18769', drive='http://127.0.0.1:12345', templates=None):

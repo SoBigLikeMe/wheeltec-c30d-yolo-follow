@@ -13,7 +13,7 @@ unit=wheeltec-console.service
 mkdir -p "$dest/templates" "$units"
 python3 -m venv "$dest/venv"
 "$dest/venv/bin/python" -m pip install -r "$repo/requirements/console.txt"
-install -m 644 "$repo/src/console_gateway.py" "$dest/"
+install -m 644 "$repo/src/"{console_gateway,drive_session}.py "$dest/"
 install -m 644 "$repo/web/templates/"{console.html,direct.html,direct.js} "$dest/templates/"
 (cd "$dest" && "$dest/venv/bin/python" -B -c 'from console_gateway import make_app; make_app()')
 cat > "$units/$unit" <<'UNIT'

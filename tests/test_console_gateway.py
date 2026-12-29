@@ -6,7 +6,8 @@ from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 import pytest
 
-from console_gateway import make_app, vector
+from console_gateway import make_app
+from drive_session import vector
 
 HOST = '127.0.0.1:8769'
 HEADERS = {'Host': HOST, 'Origin': 'http://' + HOST}
