@@ -390,3 +390,31 @@ systemctl --user daemon-reload
 - 8769 `templates/direct.js` 调 `api('unlimited',{on:want})` 未带 owner → DriveSession 409「此页面没有直驱控制权」。
 - 改为 `{owner, on: want}`（车端 + dist/lan8769 副本），重启 wheeltec-lan；实测 arm→unlimited ON 返回 200 {ok,unlimited:true}，hub 日志「无上限模式已开启」。停心跳自动 holding → reset idle。
 - 12345 排查：192.168.1.4 是别的设备（80 有页，无 12345）；小车是 192.168.1.204，12345/8769 均 200。
+
+## 29. 2026-12-29 19:25 修复无上限被 1.0 m/s 截断
+
+- `_eff_direct_limits(unlimited=True)` 改为忽略页面 direct_limits，直接 32.7/32.7/32.7（普通模式仍用页面限速）；实测 unlimited 后 limits=32.7 且 manual 5.0 m/s 返回 200。
+- hub/sensor 加 handle_error 静音 MJPEG 断连堆栈。
+- 电压 10.79V < 10.80 → power 门失败 can_arm=false（电量低）。
+
+## 30. 2026-12-29 21:35 视频流极限优化
+
+- sensor: 节流 0.012s、msg.data 零拷贝、原生 640×480、JPEG q88、单次 write、chunked 输出 → 29.4fps / 40.8KB / age 0.6-12ms。
+- hub: /api/camera.mjpg 改 chunked（之前 Connection: close 无长度 → Tornado 不流式）、read1。
+- 8769 /direct: DRIVE_READS 加 camera.mjpg；lan_console stream_camera（queue+await flush）；direct.js 用 <img> 接 MJPEG → 3s 82 帧 ≈27fps。
+- 电压确认：链路一致 11.04V（sensor=hub=actuator），percent=(v-10.5)/2.1 估算；当前 11.30V 门通过。
+
+## 31. 2026-12-30 画面模式两档
+
+- `smooth` 无敌流畅（默认，640×480 q88）+ `hd` 无敌高清（640×480 q96）；POST /api/camera/mode 切换；/drive 加两个按钮；实测两档均 29.7fps。
+
+## 32. 2026-12-29 23:10 画面延迟瓶颈分析与优化
+
+- 分段实测：相机时间戳年龄 5.1ms（不打曝光时间）、sensor 编码 3.5ms、sensor→hub 0.5ms、Wi-Fi 30fps gap 34ms、8769 TLS 无额外延迟、浏览器 29fps/drawImage 0.036ms。最大应用侧瓶颈是 4 核 CPU 抢占（encode 偶发 19-38ms）。
+- 修复：run_sensor.sh 持久化 nice（相机 -10、sensor -5）、cv2 单线程、governor performance；新增延迟观测字段与 MJPEG 头 X-BTF-Capture-Mono/X-BTF-Encoded-Mono。
+- 结果：cap→recv sensor median 5.4/p90 8.9/p99 12.4ms；hub 6.0/10.2/12.8ms；30fps。剩余为 Astra USB2.0 曝光+传输（不可动，旧跟随需 depth）。
+
+## 33. 2026-12-29 23:50 前端单页折叠改版 + 执行器 503 修复
+
+- 12345 /drive 重写为单页：摄像头铺满左侧、右侧驾驶+4 个 `<details>` 折叠框（速度与画面/遥测/事件/说明）。桌面 1440×900、1280×800 一页不滚（scrollH==vh），手机可滚。修 `syncCamModeUI` 未定义 `mode` bug 与 `#drvCamChip` 被 className 覆盖的定位问题。截图 qa/ui-shots/。
+- 修复“执行器 503”：根因 23:41:24 usb1-port1 EMI 断开→CH343 重枚举→wheeltec_robot_node 死→launch 父进程在→boot 不重启。修：base_serial.launch.py 加 respawn=True/respawn_delay=2（install+src）；wheeltec-follow-boot 加 watchdog（launch>25s 无 node 就 pkill 重启）；重启后 health ok/can_arm true。已实测 kill -9 后 7s 自动恢复。

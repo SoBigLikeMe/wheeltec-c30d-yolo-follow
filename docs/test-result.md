@@ -393,3 +393,25 @@
 ### 剩余不可优化项（如实说明）
 - Astra 是 USB2.0 480Mbps，同时出 color 30fps + depth 30fps + depth_registration（需要 depth 给旧跟随用，不能关）；曝光/增益由相机自动控制（服务 get_color_exposure 返回 0 表示 AE 开启，改曝光会影响画质）。想再降只能动相机采集参数（例如 depth 降频/关 registration）——影响旧跟随，未做。
 - 720p/1080p 超出相机原生输出（640×480），插值放大无意义且更慢。
+
+## 29. 2026-12-29 23:50 12345 前端改版：单页 + 折叠面板
+
+- 需求：界面更美观；**所有内容做进一页**，选项用折叠框隐藏。
+- `ui/drive.html` / `ui/drive.css` / `ui/drive.js` 重写（备份 `~/.local/share/btf-backups/ui-redesign-20261229-2330/`）：
+  - 一屏布局：顶部状态栏（状态 pill / 电压 / 急停 / 时钟）→ 横幅 → 左侧**摄像头铺满剩余高度**（HUD 时速、LIVE / 画面模式 / CAM 标）→ 右侧驾驶卡（WASD 大键 + 进入极速直驱/停车/复位）→ 4 个 `<details>` 折叠框：**速度与画面**（档位、无敌流畅/高清、无上限、两个滑杆、应用限速）、**实时遥测**（状态/指令/净距/上限/电压/心跳）、**事件**、**说明与局域网地址**。
+  - 桌面 1440×900 / 1280×800：`scrollHeight == innerHeight`（一页不滚动），打开折叠框后右侧列内部滚动；手机 390 宽自动回退整页滚动（1007px）。
+  - 折叠框用原生 `<details>/<summary>`，点标题展开，箭头翻转动画；打开后不挤爆页面（side 列内部滚动）。
+  - 保留全部 JS 依赖 ID（drv* 39 个）与 class（drv-key / drv-preset / drv-mode-btn）；新增 `#drvCamModeNote` 显示“无敌流畅/高清 · 640×480”。
+  - 修 bug：`syncCamModeUI()` 里误用未定义变量 `mode`（应为 `camMode`）→ 曾导致 "刷新失败：mode is not defined"、所有状态字段停在“连接中”；另 `#drvCamChip` 被 JS 重写 className，改用 id 选择器定位。
+  - 截图：`qa/ui-shots/final_drive_desktop.png`、`qa/ui-shots/final_drive_mobile.png`（headless Chrome 1440×900 / 390×844）。
+  - 验证（CDP）：无 JS 异常；字段 = 待机 / 11.71V / 640×480 / 29.3fps / 无敌高清 / 1.00 m/s；`overflowX=false`。
+
+## 30. 2026-12-29 23:50 修复“直驱预检未通过：…执行器=HTTPError 503 Service Unavailable”
+
+- 现象：点「进入极速直驱」→ `预检失败：传感器=ok 执行器=HTTPError: HTTP Error 503: Service Unavailable`。
+- 根因链：`23:41:24 dmesg: usb usb1-port1: disabled by hub (EMI?)` → CH343 (`1-1`, serial 0002) 断开并重枚举为 `/dev/ttyCH343USB0` → `wheeltec_robot_node` 抛 `serial::SerialException … device disconnected` 退出（exit -6），但 `ros2 launch turn_on_wheeltec_robot …` 父进程仍在 → `/usr/local/libexec/wheeltec-follow-boot` 的 `start_missing` 看到 launch 进程在就不重启 → 18768 执行器 `/health` 返回 503 `{"ok":false,"manual_limits":{"reason":"等待底盘连接"}, "battery_voltage":null}` → 12345 `_get_json(/health)` 得到 HTTPError 503 → `预检失败`。
+- 修复（已生效）：
+  1. `base_serial.launch.py`（install + src）给 `wheeltec_robot_node` 节点加 `respawn=True, respawn_delay=2.0`（原文件备份 `/tmp/base_serial.launch.py.bak-20261229`）。
+  2. `/usr/local/libexec/wheeltec-follow-boot` 加兜底 watchdog：base launch 存活 >25s 但 `wheeltec_robot_node` 不见了 → pkill launch，让 `start_missing` 重启（备份 `wheeltec-follow-boot.bak-20261229`）；重启 `wheeltec-follow-boot.service`。
+  3. 重启 base launch 后节点恢复；**手动 `pkill -9` 节点，7 秒内自动 respawn**，18768 `/health` → `ok:true, active:false, 11.71V`；12345 `can_arm=true, errors=[]`。
+- 注意：EMI 导致 USB 重枚举是该车已知偶发问题（17:20 也发生过）；现在会自愈，无需再手动重启。

@@ -17,7 +17,11 @@
   function syncCamModeUI() {
     document.querySelectorAll('.drv-mode-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.mode === camMode));
     const m = state && state.sensor && state.sensor.camera_stream;
-    if (m && m.width) setText('drvCamModeNote', `${m.width}×${m.height} · q${(m.bytes && m.width) ? '' : ''}`);
+    if (m && m.width) {
+      const modes = m.modes || {};
+      const lab = (modes[camMode] && modes[camMode].label) || camMode;
+      setText('drvCamModeNote', `${lab} · ${m.width}×${m.height}`);
+    }
   }
   let unlimited = false;
   let lastCameraAt = 0;
@@ -120,6 +124,7 @@
     let modeText = MODE_LABEL[mode] || mode;
     if (mode === 'armed') modeText = backend === 'direct' ? '极速直驱 · 已接管' : '已接管 · 零速待命';
     setText('drvStateText', modeText);
+    setText('drvHeroMode', modeText);
     setText('drvBatteryBadge', m.safety && typeof m.safety.voltage === 'number' ? `${m.safety.voltage.toFixed(2)} V` : '— V');
     const badge = $('drvBatteryBadge'); if (badge) badge.classList.toggle('is-low', !!(m.safety && m.safety.voltage && m.safety.voltage < 11.0));
     const be = $('drvBackendChip');
@@ -150,6 +155,7 @@
     const lc = m.last_command || {};
     setText('drvCmd', `${num(lc.forward_mps, 2)} m/s · ${num(lc.turn_rad_s, 2)} rad/s${lc.source ? ' · ' + lc.source : ''}`);
     setText('drvLimit', `直驱 ${maxLinear.toFixed(2)} m/s / ${maxTurnMoving.toFixed(1)} rad/s / 原地 ${maxSpin.toFixed(1)} rad/s`);
+    setText('drvLimitChip', `${maxLinear.toFixed(2)} m/s${unlimited ? ' · 无上限' : ''}`);
     const sf = m.safety || {};
     setText('drvClear', `${num(sf.front_min_m, 2)} / ${num(sf.rear_min_m, 2)} m`);
     // ---- live speed (from /odom twist: body-frame vx/vy, m/s -> km/h) ----
