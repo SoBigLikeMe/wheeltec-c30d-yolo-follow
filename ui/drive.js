@@ -17,11 +17,17 @@
   let camMode = 'smooth';
   function syncCamModeUI() {
     document.querySelectorAll('.drv-mode-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.mode === camMode));
+    document.body.dataset.cam = camMode;
     const m = state && state.sensor && state.sensor.camera_stream;
-    if (m && m.width) {
-      const modes = m.modes || {};
-      const lab = (modes[camMode] && modes[camMode].label) || camMode;
-      setText('drvCamModeNote', `${lab} · ${m.width}×${m.height}`);
+    const modes = (m && m.modes) || {};
+    const lab = (modes[camMode] && modes[camMode].label) || camMode;
+    if (camMode === 'off') {
+      stopCameraStream();
+      setText('drvCamModeNote', '无画面 · 视频流已停');
+      setText('drvCamAge', 'NO VIDEO');
+    } else {
+      if (camOff) resumeCamera();
+      if (m && m.width) setText('drvCamModeNote', `${lab} · ${m.width}×${m.height}`);
     }
   }
   let unlimited = false;
@@ -174,7 +180,10 @@
     if (keys.size && !(mode === 'armed' && backend === 'direct')) clearKeys(false);
     // camera status from state
     const cs = s.camera_stream || {};
-    if (cs.available) {
+    if (camMode === 'off') {
+      setText('drvCamSize', '无画面'); setText('drvCamFps', '—'); setText('drvCamLatency', '—');
+      const c = $('drvCamChip'); if (c) { c.textContent = '无画面模式'; c.className = 'chip chip--quiet'; }
+    } else if (cs.available) {
       setText('drvCamSize', `${cs.width}×${cs.height}`);
       setText('drvCamFps', `${num(cs.rate_hz, 1)} fps`);
       setText('drvCamLatency', `${Math.round(cs.age_ms || 0)} ms`);
@@ -203,7 +212,24 @@
   // JPEG frame immediately -> no 140 ms polling gap, no per-frame HTTP).
   // Falls back to the old polling loop when streaming is unavailable.
   let camStreamOn = false;
+  let camOff = false;
+  function stopCameraStream() {
+    if (camOff) return;
+    camOff = true;
+    camStreamOn = false;
+    const img = $('drvCam');
+    if (img) { img.onerror = null; img.onload = null; img.removeAttribute('src'); }
+    const empty = $('drvCamEmpty');
+    if (empty) { empty.textContent = '无画面操作模式 · 视频流已停止，CPU / Wi-Fi 让给驾驶'; empty.style.display = 'flex'; }
+  }
+  function resumeCamera() {
+    camOff = false;
+    const empty = $('drvCamEmpty');
+    if (empty) { empty.textContent = '等待摄像头画面…'; empty.style.display = 'flex'; }
+    startCameraStream();
+  }
   function startCameraStream() {
+    if (camMode === 'off') return;
     const img = $('drvCam');
     if (!img || camStreamOn) return;
     camStreamOn = true;
@@ -211,12 +237,13 @@
     img.onerror = () => {
       camStreamOn = false;
       img.onerror = null;
-      if (!document.hidden) setTimeout(startCameraStream, 1500);
+      if (!document.hidden && camMode !== 'off') setTimeout(startCameraStream, 1500);
     };
     img.src = '/api/camera.mjpg?t=' + Date.now();
     setText('drvCamAge', 'CAM STREAM');
   }
   async function refreshCamera() {
+    if (camMode === 'off') return;     // no-video mode: no polling either
     if (camStreamOn) return;           // streaming already running
     if (camBusy || document.hidden) return;
     camBusy = true;

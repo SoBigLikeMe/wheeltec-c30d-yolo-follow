@@ -424,3 +424,8 @@ systemctl --user daemon-reload
 - 服务端无 estop；“紧急停止”= 顶栏红色按钮被误读为状态。CDP 实测 W→direct/manual 40Hz→odom vx 0.21 m/s 正常。
 - 真问题：arm 预检 ~7s 无进度提示；提前松键不补发。修：状态标签；急停按钮仅 armed/tracking 显示（改「急停」）；接管倒计时横幅 + 按钮「接管中…」禁用；文案 4s→7s。JS v=8。
 - 最后状态 idle can_arm=true。
+
+## 35. 2026-12-30 11:50 无画面操作模式
+
+- sensor CAMERA_MODES 加 off：切 off 销毁图像订阅（省 921KB/帧 DDS）、不编码、MJPEG 结束；UI 加「无画面」按钮（drive.js v9）→ img.src 清掉+提示，切回恢复。
+- 实测：sensor CPU 46→22%；direct/manual 校验路径 p50 5.68→4.59ms、p99 18.85→10.81（-43%）；state p99 25.4→17.3；speed p50 17.3→12.1。中位改善小（视频不在控制链路），尾部抖动明显降。当时电压 10.68V 过不了 power 门，真实按键→车动未测。

@@ -428,3 +428,22 @@
   2. 接管中：横幅 `正在进入极速直驱… 已等待 N 秒（预检约 7 秒…请保持按住按键）`，按钮禁用并显示「接管中…」；完成后「极速直驱已就绪」。
   3. 待机/保持横幅文案改为准确 7 秒，并说明按 WASD 会自动复位接管。
 - 验证：idle → 点接管 → 倒计时 0→6 秒 → armed → estop 按钮出现；holding 时 estop 隐藏、复位按钮可用；无 JS 异常。最后状态复位为 idle（can_arm=true, errors=[]）。
+
+## 32. 2026-12-30 11:50 「无画面」操作模式（盲操）+ 影响实测
+
+- 需求：设计一个无视频显示的操作模式，评估是否降低操作延迟。
+- 实现：
+  - `btf_sensor.py`：CAMERA_MODES 增加 `off`（无画面）。切到 off 时 **销毁 /camera/color/image_raw 订阅**（省掉 921KB/帧 DDS 拷贝+回调）、`_cam_jpeg=None`、worker 丢弃在途帧、MJPEG handler 写 `0\r\n\r\n` 正常结束；切回 smooth/hd 会重建订阅。
+  - UI：画面模式按钮新增「无画面」（smooth / hd / off）；`drive.js v9`：off 时清掉 `<img>.src`、显示“无画面操作模式 · 视频流已停止，CPU / Wi-Fi 让给驾驶”，停 `refreshCamera` 轮询，切回自动恢复推流。
+  - 状态：`camera_stream.mode=off`、`available=false`，`modes` 含 off。
+- 实测（车端）：
+  - sensor 进程 CPU **46% → 22%**；整体 load 仍 ~10（4 核被其它进程占满），腾出的是调度余量。
+  - 无画面后 MJPEG 立即结束（0 字节）；切回 smooth 恢复 25–30fps；无 JS 报错。
+  - HTTP 延迟对比（Mac→hub 各 200 次，间隔 20ms）：
+    - `/api/direct/manual`（校验路径，409）：p50 5.68→**4.59** ms（-19%）、p90 10.78→7.71（-28%）、p99 18.85→**10.81**（-43%）、max 20.71→12.28
+    - `/api/speed`：p50 17.32→12.08（-30%）、p90 35.18→19.07、p99 79.71→41.93
+    - `/api/state`：p50 10.25→8.96（-13%）、p90 16.31→12.45、p99 25.45→17.29（-32%）
+    - `/api/heartbeat`：p50 9.26→8.63（-7%），p99 24.62→25.11（无差）
+  - 结论：视频不在控制指令链路（按键→fetch→hub→direct node→/cmd_vel→串口）上，**中位延迟只改善 ~1ms**；但省出的 CPU / Wi-Fi 带宽让**尾部抖动明显下降（p99 −43%）**。真正答题：会小幅降、主要是降抖动；代价是没有画面反馈，注意安全、建议低速 + 场地已知。
+  - 未测真实「按键→车动」：当时电压 10.68 V < 10.8 V 动力门，can_arm=false（测试耗电），充电后可再测。
+  - 备份：Mac `/tmp/btf_sensor.before_off.py`；当前已恢复 camera=smooth、state=idle。

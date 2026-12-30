@@ -34,6 +34,9 @@ SENSOR_PORT = 18812
 CAMERA_MODES = {
     "smooth": {"label": "无敌流畅", "width": 640, "height": 480, "quality": 88, "fps_cap": 60.0},
     "hd": {"label": "无敌高清", "width": 640, "height": 480, "quality": 96, "fps_cap": 60.0},
+    # off: 无画面操作 — the image subscription is destroyed (no 921 KB/frame DDS
+    # copy, no JPEG encode, no MJPEG upload); CPU + Wi-Fi go to the control loop.
+    "off": {"label": "无画面", "width": 0, "height": 0, "quality": 0, "fps_cap": 60.0},
 }
 DEFAULT_CAMERA_MODE = "smooth"
 
@@ -108,7 +111,7 @@ class SensorBridge(Node):
         self.create_subscription(CameraInfo, "/camera/color/camera_info", self.on_color_info, qos)
         self.create_subscription(CameraInfo, "/camera/depth/camera_info", self.on_depth_info, qos)
         # Live RGB for the new WASD drive page (read-only subscriber; JPEG for the browser).
-        self.create_subscription(Image, "/camera/color/image_raw", self.on_image, qos_profile_sensor_data)
+        self._img_sub = self.create_subscription(Image, "/camera/color/image_raw", self.on_image, qos_profile_sensor_data)
         self.create_timer(1.0, self.poll_graph)
 
     # ---- subscriptions (no publishers are ever created here) -----------------
@@ -251,7 +254,10 @@ class SensorBridge(Node):
         rclpy executor stays free for odom/scan/lidar callbacks."""
         now = time.monotonic()
         with self.lock:
-            mode = CAMERA_MODES.get(self._cam_mode) or CAMERA_MODES[DEFAULT_CAMERA_MODE]
+            cur = self._cam_mode
+            mode = CAMERA_MODES.get(cur) or CAMERA_MODES[DEFAULT_CAMERA_MODE]
+        if cur == "off":
+            return
         if now - self._cam_last < (1.0 / float(mode["fps_cap"])) - 1e-4:
             return
         self._cam_last = now
@@ -296,6 +302,9 @@ class SensorBridge(Node):
                 q_got = time.monotonic()
             except Exception:
                 continue
+            with self.lock:
+                if self._cam_mode == "off":
+                    continue
             try:
                 arr = np.frombuffer(data, dtype=np.uint8)   # data is array('B') buffer (no copy)
                 if len(arr) < h * step:
@@ -323,6 +332,8 @@ class SensorBridge(Node):
                     continue
                 now = time.monotonic()
                 with self.lock:
+                    if self._cam_mode == "off":
+                        continue          # an in-flight frame finished after switching off
                     self._cam_jpeg = jenc.tobytes()
                     self._cam_at = now
                     self._cam_cap_ts = cap_ts
@@ -359,12 +370,37 @@ class SensorBridge(Node):
                 self.cmd_vel = {"publishers": [], "subscribers": [], "publisher_count": 0,
                                 "subscriber_count": 0, "unique": False, "error": str(exc)[:200]}
 
+    def _attach_camera(self):
+        """(Re)subscribe to /camera/color/image_raw."""
+        if getattr(self, "_img_sub", None) is None:
+            self._img_sub = self.create_subscription(
+                Image, "/camera/color/image_raw", self.on_image, qos_profile_sensor_data)
+
+    def _detach_camera(self):
+        """Drop the image subscription -> no DDS image copy, no JPEG encode."""
+        sub = getattr(self, "_img_sub", None)
+        self._img_sub = None
+        if sub is not None:
+            try:
+                self.destroy_subscription(sub)
+            except Exception:
+                pass
+
     def set_camera_mode(self, mode):
         mode = str(mode or "").strip().lower()
         if mode not in CAMERA_MODES:
             raise ValueError("unknown camera mode: %r" % (mode,))
         with self.lock:
+            prev = self._cam_mode
             self._cam_mode = mode
+            if mode == "off":
+                self._cam_jpeg = None
+                self._cam_seq += 1        # wake any MJPEG stream handlers
+            self._cam_cond.notify_all()
+        if mode == "off":
+            self._detach_camera()
+        elif prev == "off":
+            self._attach_camera()
         # wake the worker so the next frame uses the new profile immediately
         return self.snapshot()
 
@@ -395,8 +431,8 @@ class SensorBridge(Node):
                                "frame_id": c["frame_id"], "age_ms": self._age(c["at"], now),
                                "rate_hz": round(rate, 2)}
             cmd_vel = dict(self.cmd_vel)
-            cam_stream = {"available": self._cam_jpeg is not None, "error": self._cam_err}
-            if self._cam_jpeg is not None and self._cam_at is not None:
+            cam_stream = {"available": (self._cam_jpeg is not None and self._cam_mode != "off"), "error": self._cam_err}
+            if cam_stream["available"] and self._cam_at is not None:
                 times = list(self._cam_times)
                 rate = ((len(times) - 1) / (times[-1] - times[0])) if len(times) > 1 and times[-1] > times[0] else 0.0
                 cam_stream.update({"width": self._cam_size[0], "height": self._cam_size[1],
@@ -524,6 +560,17 @@ class Handler(BaseHTTPRequestHandler):
                             bridge._cam_cond.wait(timeout=1.0)
                         seq = bridge._cam_seq
                         body = bridge._cam_jpeg
+                        cam_off = bridge._cam_mode == "off"
+                    if cam_off:
+                        # no-video mode: end the chunked stream cleanly so the
+                        # browser <img> stops downloading (no retry loop).
+                        try:
+                            self.wfile.write(b"0\r\n\r\n")
+                            self.wfile.flush()
+                        except Exception:
+                            pass
+                        self.close_connection = True
+                        return
                     if body is None:
                         time.sleep(0.05)
                         continue
