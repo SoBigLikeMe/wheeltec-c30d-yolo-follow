@@ -3,6 +3,9 @@
    一屏：左侧摄像头（占满剩余高度）+ 右侧驾驶/折叠选项；无页面滚动（小屏可滚）
    ========================================================================== */
 
+.drv-state-label { font: 600 9.5px/1 var(--mono); letter-spacing: .12em; color: var(--faint); margin-right: -4px; }
+/* 只有真正驾驶中才显示急停按钮，避免被误读成“当前状态是紧急停止” */
+body:not([data-state="armed"]):not([data-state="tracking"]) #drvEstopTop { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 html, body.drv-page { height: 100%; }

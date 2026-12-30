@@ -9,6 +9,7 @@
   let sendBusy = false;
   let cmdRtt = null;     // last /api/direct/manual round-trip (ms)
   let armPromise = null;
+  let armBusySince = 0;   // >0 while /api/direct/arm precheck is running (~7 s)
   let speed = 1.0;
   let spin = 4.0;   // user-set rotation rate (rad/s) used by A/D
   let maxLinear = 1.0, maxReverse = 1.0, maxTurnMoving = 2.5, maxSpin = 4.0;
@@ -141,12 +142,17 @@
       let text = '', cls = '';
       const reason = m.reason || '';
       if (mode === 'estop') { text = '急停锁存：已释放控制权。请先点“复位保持”，再按 WASD 或“进入极速直驱”。'; cls = 'is-error'; }
-      else if (mode === 'holding') { text = '安全停车保持：' + reason + '。点“复位保持”后可重新按 WASD（或再按一次 WASD 自动恢复）。'; cls = 'is-warn'; }
+      else if (mode === 'holding') { text = '安全停车保持：' + reason + '。按一次 W/A/S/D 会自动复位并接管（约 7 秒预检），或先点「复位保持」再点「进入极速直驱」。'; cls = 'is-warn'; }
       else if (mode === 'tracking') { text = '自动任务进行中：' + reason; }
       else if (mode === 'armed' && backend === 'direct' && unlimited) { text = '无上限模式已开启 · 软件不限速（协议上限 ±32.7 m/s / rad/s）；按住 WASD 行驶，松开即停。'; cls = 'is-error'; }
       else if (mode === 'armed' && backend === 'direct') { text = '极速直驱已就绪 · 按住 W/A/S/D 行驶，松开即停。'; }
       else if (mode === 'armed') { text = '当前是普通 lease（0.25 m/s 上限）；按 WASD 或点“进入极速直驱”切换到直驱 1.0 m/s。'; cls = 'is-warn'; }
-      else { text = '待机：按 WASD 会自动进入极速直驱（约 4 秒预检：停旧台 → 停旧执行器 → 启动直驱节点）。'; }
+      else { text = '待机：点「进入极速直驱」或按住 W/A/S/D 开始接管（约 7 秒预检：停旧台 → 停旧执行器 → 启动直驱节点）。'; }
+      if (armBusySince) {
+        const waited = Math.max(0, Math.round((Date.now() - armBusySince) / 1000));
+        text = `正在进入极速直驱… 已等待 ${waited} 秒（预检约 7 秒：停旧台 → 停旧执行器 → 启动直驱节点，请保持按住按键）`;
+        cls = '';
+      }
       bn.textContent = text; bn.className = 'ctl-banner' + (cls ? ' ' + cls : '');
     }
     // stats
@@ -181,6 +187,8 @@
       const c = $('drvCamChip'); if (c) { c.textContent = '等待画面'; c.className = 'chip chip--quiet'; }
     }
     const rst = $('drvResetBtn'); if (rst) rst.disabled = !(mode === 'holding' || mode === 'estop');
+    const ab = $('drvArmBtn');
+    if (ab) { ab.disabled = !!armBusySince; ab.textContent = armBusySince ? '接管中…' : '进入极速直驱'; }
     const ub = $('drvUnlimitedBtn');
     if (ub) {
       ub.textContent = unlimited ? '无上限模式：开（软件不限速）' : '无上限模式：关';
@@ -248,6 +256,7 @@
 
   async function enterDirect() {
     if (armPromise) return armPromise;
+    armBusySince = Date.now();
     armPromise = (async () => {
       let s = state && state.motion ? state.motion : null;
       if (s && s.mode === 'estop') throw new Error('急停锁存：请先点“复位保持”');
@@ -265,7 +274,7 @@
       }
       return true;
     })();
-    try { return await armPromise; } finally { armPromise = null; }
+    try { return await armPromise; } finally { armPromise = null; armBusySince = 0; }
   }
 
   async function sendOnce() {

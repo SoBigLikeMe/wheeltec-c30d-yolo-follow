@@ -418,3 +418,9 @@ systemctl --user daemon-reload
 
 - 12345 /drive 重写为单页：摄像头铺满左侧、右侧驾驶+4 个 `<details>` 折叠框（速度与画面/遥测/事件/说明）。桌面 1440×900、1280×800 一页不滚（scrollH==vh），手机可滚。修 `syncCamModeUI` 未定义 `mode` bug 与 `#drvCamChip` 被 className 覆盖的定位问题。截图 qa/ui-shots/。
 - 修复“执行器 503”：根因 23:41:24 usb1-port1 EMI 断开→CH343 重枚举→wheeltec_robot_node 死→launch 父进程在→boot 不重启。修：base_serial.launch.py 加 respawn=True/respawn_delay=2（install+src）；wheeltec-follow-boot 加 watchdog（launch>25s 无 node 就 pkill 重启）；重启后 health ok/can_arm true。已实测 kill -9 后 7s 自动恢复。
+
+## 34. 2026-12-30 09:35 “还是显示紧急停止”复查修复
+
+- 服务端无 estop；“紧急停止”= 顶栏红色按钮被误读为状态。CDP 实测 W→direct/manual 40Hz→odom vx 0.21 m/s 正常。
+- 真问题：arm 预检 ~7s 无进度提示；提前松键不补发。修：状态标签；急停按钮仅 armed/tracking 显示（改「急停」）；接管倒计时横幅 + 按钮「接管中…」禁用；文案 4s→7s。JS v=8。
+- 最后状态 idle can_arm=true。

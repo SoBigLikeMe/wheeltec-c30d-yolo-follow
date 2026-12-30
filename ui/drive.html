@@ -27,9 +27,10 @@
       </span>
     </a>
     <div class="topbar__right">
+      <span class="drv-state-label">状态</span>
       <span class="state-pill" id="drvStatePill"><span class="state-pill__dot" aria-hidden="true"></span><span id="drvStateText">连接中</span></span>
       <span class="live-badge" id="drvBatteryBadge">— V</span>
-      <button class="btn btn--stop ctl-estop-top" id="drvEstopTop" type="button">紧急停止</button>
+      <button class="btn btn--stop ctl-estop-top" id="drvEstopTop" type="button" title="紧急停止：立即 /stop 并释放控制权（仅驾驶时显示）">急停</button>
       <time class="clock" id="drvClock">--:--:--</time>
     </div>
   </header>
@@ -180,6 +181,6 @@
     </div>
   </main>
 
-  <script src="/drive.js?v=7"></script>
+  <script src="/drive.js?v=8"></script>
 </body>
 </html>

@@ -415,3 +415,16 @@
   2. `/usr/local/libexec/wheeltec-follow-boot` 加兜底 watchdog：base launch 存活 >25s 但 `wheeltec_robot_node` 不见了 → pkill launch，让 `start_missing` 重启（备份 `wheeltec-follow-boot.bak-20261229`）；重启 `wheeltec-follow-boot.service`。
   3. 重启 base launch 后节点恢复；**手动 `pkill -9` 节点，7 秒内自动 respawn**，18768 `/health` → `ok:true, active:false, 11.71V`；12345 `can_arm=true, errors=[]`。
 - 注意：EMI 导致 USB 重枚举是该车已知偶发问题（17:20 也发生过）；现在会自愈，无需再手动重启。
+
+## 31. 2026-12-30 09:35 “还是显示紧急停止、无法使用”复查 + 交互修复
+
+- 复查结论（实测）：
+  - 服务端没有 estop：`state=armed/holding`，**唯一写着“紧急停止”的是顶栏红色按钮**（不是状态）。用户把它误读为状态。
+  - **接管与行驶链路正常**：CDP 模拟 W → 40Hz `POST /api/direct/manual 0.25` 全发出；odom vx 0 → 0.10 → 0.21 → 0.13 m/s（车真的动了）；无 JS 异常。
+  - 真正的问题：**接管预检要 ~7 秒**（原横幅写 4 秒），这 7 秒页面没有任何进度提示；按键如果提前松开，接管完成后不会补发指令 → 看起来“无法使用”。
+  - 另外只要页面心跳断 2.5 秒（切走/锁屏/关标签）就进入 `holding`，必须重新接管（设计如此）。
+- 界面修改（`drive.js` v=8、`drive.html`、`drive.css`）：
+  1. 顶栏状态 pill 前加「状态」标签；**红色急停按钮只在 armed/tracking 时显示**（idle/holding/estop 隐藏），文字改为「急停」，title 说明用途 → 不再被误读。
+  2. 接管中：横幅 `正在进入极速直驱… 已等待 N 秒（预检约 7 秒…请保持按住按键）`，按钮禁用并显示「接管中…」；完成后「极速直驱已就绪」。
+  3. 待机/保持横幅文案改为准确 7 秒，并说明按 WASD 会自动复位接管。
+- 验证：idle → 点接管 → 倒计时 0→6 秒 → armed → estop 按钮出现；holding 时 estop 隐藏、复位按钮可用；无 JS 异常。最后状态复位为 idle（can_arm=true, errors=[]）。
