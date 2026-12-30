@@ -429,3 +429,8 @@ systemctl --user daemon-reload
 
 - sensor CAMERA_MODES 加 off：切 off 销毁图像订阅（省 921KB/帧 DDS）、不编码、MJPEG 结束；UI 加「无画面」按钮（drive.js v9）→ img.src 清掉+提示，切回恢复。
 - 实测：sensor CPU 46→22%；direct/manual 校验路径 p50 5.68→4.59ms、p99 18.85→10.81（-43%）；state p99 25.4→17.3；speed p50 17.3→12.1。中位改善小（视频不在控制链路），尾部抖动明显降。当时电压 10.68V 过不了 power 门，真实按键→车动未测。
+
+## 36. 2026-12-30 13:35 8769 视频流恢复
+
+- 根因：8769 页 fresh() 依赖 img.onload，Chrome 对 MJPEG 不逐帧触发 → 850ms 后判过期（画面暂停）。修：refresh() 用 state.sensor.camera_stream.age_ms 更新 lastFrame；改 templates/direct.js 后需重启 wheeltec-lan（有模板缓存）。
+- 验证：8769 /direct 实时画面 27–29fps · 20–37ms，img naturalWidth 640。备份 ~/.local/share/btf-backups/8769-video-fix-20261230/。

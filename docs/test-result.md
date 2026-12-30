@@ -447,3 +447,12 @@
   - 结论：视频不在控制指令链路（按键→fetch→hub→direct node→/cmd_vel→串口）上，**中位延迟只改善 ~1ms**；但省出的 CPU / Wi-Fi 带宽让**尾部抖动明显下降（p99 −43%）**。真正答题：会小幅降、主要是降抖动；代价是没有画面反馈，注意安全、建议低速 + 场地已知。
   - 未测真实「按键→车动」：当时电压 10.68 V < 10.8 V 动力门，can_arm=false（测试耗电），充电后可再测。
   - 备份：Mac `/tmp/btf_sensor.before_off.py`；当前已恢复 camera=smooth、state=idle。
+
+## 33. 2026-12-30 13:35 8769 视频流“消失”修复
+
+- 现象：8769 `/direct` 页面显示“画面暂停 / 等待最新相机画面…”，`img.hidden=true`；但 `camera.mjpg` 返回 200、`naturalWidth=640`。
+- 根因：8769 页面 `fresh() = !document.hidden && performance.now()-lastFrame < 850`，`lastFrame` 只在 `img.onload` 更新。**Chrome 对 multipart MJPEG 的 `<img>` 不会逐帧触发 onload**（实测 hook 后 2s 内 0 次）→ 850ms 后永远判“过期”。12345 页不依赖该判据。
+- 修复（`~/.wheeltec-lan/versions/console-2NpDFHMh/templates/direct.js` + 本地 `dist/lan8769/direct.js`）：`refresh()`（480ms 轮询）改为用 `state.sensor.camera_stream`：`available && age_ms<=750 → lastFrame=performance.now()`，否则 `-Infinity`。
+- 生效：8769 网关启动时缓存模板，改文件后需 `systemctl --user restart wheeltec-lan`（当时 idle，安全）。
+- 验证（无头 Chrome）：`img.hidden=false, naturalWidth=640, feed=实时画面, stream=27.3–28.9 FPS · 20–37 ms`，无 JS 异常。
+- 备份：`~/.local/share/btf-backups/8769-video-fix-20261230/direct.js.bak`、`direct.html.bak`。
