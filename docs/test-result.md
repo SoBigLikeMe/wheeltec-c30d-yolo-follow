@@ -456,3 +456,12 @@
 - 生效：8769 网关启动时缓存模板，改文件后需 `systemctl --user restart wheeltec-lan`（当时 idle，安全）。
 - 验证（无头 Chrome）：`img.hidden=false, naturalWidth=640, feed=实时画面, stream=27.3–28.9 FPS · 20–37 ms`，无 JS 异常。
 - 备份：`~/.local/share/btf-backups/8769-video-fix-20261230/direct.js.bak`、`direct.html.bak`。
+
+## 34. 2026-12-31 23:56 “突然延迟很高”排查
+
+- 现象：Mac→车 `/api/state` 延迟 p50 38ms、p90 287ms、p99 881ms（21/72 >100ms）；ping 曾 5–35% 丢包；车端 `/api/direct/manual` RTT p90 220ms。
+- 排除：车端 loopback `/api/state` 2–9ms（`build_ms` 4.3）；Mac→网关 0% 丢包；关 Mac Wi-Fi(en1) 无变化；PMTU 正常（DF 1472 通）；ping 大小包/突发 0% 丢包。
+- 定位：大响应（13KB state / 23KB js / 46KB 8769）TTFB 7–16ms 但 body 250–460ms；车端 `Tcp.RetransSegs` 阵发 +550/s（TcpExt: TCPFastRetrans +211、TCPLostRetransmit +67 / 20 req）。`ss -tin`：8769 网关 ↔ **192.168.1.54** 两条连接 rtt 119–153ms、cwnd 2、retrans 902/1008、bytes_retrans ~1MB 各 → 另一台设备（6c:24:08:86:cc:ee）在拉 8769 视频流且链路极差。另 `wheeltec-follow-edge`(camera_viewer.py, PID 2982484) 自 18:48 起 150% CPU，load 8.5；`brcmfmac` 有 SDIO timeout。
+- 处置：`systemctl --user stop wheeltec-follow-edge`（load 8.5→1.7）；`btf-observe-hub` 重启；`ss -K dst 192.168.1.54` 尝试；camera 恢复 smooth。
+- 结果：延迟 p50 24ms、p90 39ms、p99 233ms（2–4/90 慢），基本恢复；.54 连接仍在但只小流量；load 1.7–2.1。
+- 结论：共享 Wi‑Fi 空中时间被 .54 的两路视频流 + 重传占满；旧 follow-edge 150% CPU 拖累 Pi（Wi‑Fi 驱动被饿）。建议：关掉 .54 设备上的 8769 页面；必要时用「无画面」模式；AP 5GHz ch40 160MHz 有同频邻网可换信道。
