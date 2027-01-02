@@ -1,6 +1,6 @@
 # 2026-12-28 真实控制平台测试记录（最终）
 
-环境：小车 `192.168.1.204`（mDNS `wheeltec.local`），电量 12.08–12.17 V。SSH 控制通道 `~/deepseek-harness/default-workspace/.robot-ssh/control.sock`。
+环境：小车 `192.168.1.246`（mDNS `wheeltec.local`），电量 12.08–12.17 V。SSH 控制通道 `~/deepseek-harness/default-workspace/.robot-ssh/control.sock`。
 新平台端口：**`127.0.0.1:12345`**（独立端口，仅回环；经 SSH 隧道在本机同端口访问）。旧 8769/18769/18768 未改。
 
 ## 1. 服务状态
@@ -122,7 +122,7 @@
 - 现象：按 A（左转）实际右转，按 D（右转）实际左转。
 - 原因：`drive.js` 的 `vector()` 用了 `t = right - left`，而 ROS 的 `angular.z` 正方向是逆时针（左转）；于是 D 发正角速度 → 左转、A 发负角速度 → 右转。
 - 修复：改为 `t = left - right`（A→正→左转，D→负→右转）；`drive.html` 的脚本加 `?v=2` 避免缓存；静止状态不变、无需重启 Hub。
-- 其他：同一轮已线上部署「无上限模式」（`POST /api/direct/unlimited {on:true}`，`/api/state.motion.unlimited`，limits 变 32.7 m/s / 32.7 rad/s；直驱节点 `/unlimited`）与 LAN 访问（Hub 绑 `0.0.0.0:12345`，局域网 `http://192.168.1.204:12345/drive` 直接可操作，systemd ExecStart 加 `--host 0.0.0.0`）。实测从 Mac 直连 LAN 地址 200、摄像头 200；无上限开关开启后 limits 32.7、节点 max_linear=32.7，关闭后回 1.0/2.5/4.0；验证期间未发非零速度指令（未做高速实跑）。
+- 其他：同一轮已线上部署「无上限模式」（`POST /api/direct/unlimited {on:true}`，`/api/state.motion.unlimited`，limits 变 32.7 m/s / 32.7 rad/s；直驱节点 `/unlimited`）与 LAN 访问（Hub 绑 `0.0.0.0:12345`，局域网 `http://192.168.1.246:12345/drive` 直接可操作，systemd ExecStart 加 `--host 0.0.0.0`）。实测从 Mac 直连 LAN 地址 200、摄像头 200；无上限开关开启后 limits 32.7、节点 max_linear=32.7，关闭后回 1.0/2.5/4.0；验证期间未发非零速度指令（未做高速实跑）。
 
 ## 12. 2026-12-28 19:35 删除蓝牙寻迹，仅保留手动驾驶 + 无上限模式
 
@@ -210,14 +210,14 @@
 
 ## 17. 2026-12-29 12:30 按 GitHub 仓库信息 → 8769 网关 /direct 解除限速（接入无上限模式）
 
-- **网络事实**：小车在实验室 Wi‑Fi `PDCN-5G` 上，实际 IP 仍为 **192.168.1.204**（`wheeltec.local` → 192.168.1.204）；用户给的 `192.168.1.4:8769` 从本机不通（应为另一网段/旧记录）。8769 是 **HTTPS**（TLS 网关 `wheeltec-lan.service` → `~/.wheeltec-lan/versions/console-2NpDFHMh/lan_console.py`），`https://192.168.1.204:8769/` → 200。
+- **网络事实**：小车在实验室 Wi‑Fi `PDCN-5G` 上，实际 IP 仍为 **192.168.1.246**（`wheeltec.local` → 192.168.1.246）；用户给的 `192.168.1.4:8769` 从本机不通（应为另一网段/旧记录）。8769 是 **HTTPS**（TLS 网关 `wheeltec-lan.service` → `~/.wheeltec-lan/versions/console-2NpDFHMh/lan_console.py`），`https://192.168.1.246:8769/` → 200。
 - **GitHub `ltwxxx/wheeltec-c30d-yolo-follow`**：YOLO 跟随/找物应用（v2.3.1，Python/ROS2/Flask），不含 STM32 固件。其限速：`ros2_ws/src/follow_bridges/follow_bridges/follow_settings.py` 里 `max_speed_mps<=0.25`、`unlocked_cruise_mps<=0.25` 断言；`follow_actuator.py` 的 `MAX_FORWARD_MPS=0.25`、`MAX_TURN_RAD_S=0.25`、遥操作 `TELEOP_*`（旧应用自身文件未动，按“不改旧系统”约束）。
 - **8769 `/direct` 极速直驱页**（旧平台网关注入的新页面，调 12345 的 `/api/direct/*`）此前硬限 1.0 m/s 且无无上限入口：
   - 修改 `drive_session.py`：`DRIVE_ACTIONS` 加 `'unlimited': 'direct/unlimited'`；`vector()` 支持参数化上限；`DriveSession` 记录 `_unlimited`（arm 后由 `unlimited` 动作开关，stop/estop/release 清回普通）；`_limits()` 普通 1.0/2.5/4.0、无上限 32.7/32.7/32.7；`unlimited` 也要求 owner（与 manual/heartbeat 同）。
   - 修改 `templates/direct.js`：读 `state.motion.unlimited` 同步 `unlimited`；`maxSpeed/maxTurn/maxSpin` 动态（1.0/2.5/4.0 ↔ 32.7）；`choose()` 上限放宽；新增 `#unlimited` 按钮（需 owner + confirm 二次确认，调 `api('unlimited',{on})`，同步按钮文字/速度文字/滑杆 max）。
   - 修改 `templates/direct.html`：档位加 `无上限 32.7`，滑杆 max 32.7，新增 `<button id="unlimited">无上限模式：关</button>` 与说明。
 - **逻辑单测**（车端 `DriveSession` + 假 send）：无 owner 409；arm 得 owner；普通 1.0→200、2.0→400；`unlimited on`→200；之后 30 m/s→200、原地 spin 20→200、33 m/s→400；stop→清权限，再 manual→409。`node --check direct.js` JS_OK；`drive_session.py` py_compile OK。
-- 部署：`systemctl --user restart wheeltec-lan.service` → active，`https://192.168.1.204:8769/direct` 200 且页面含“无上限模式：开/关”；`/direct/api/unlimited` 无登录时返回未授权（网关鉴权正常）。
+- 部署：`systemctl --user restart wheeltec-lan.service` → active，`https://192.168.1.246:8769/direct` 200 且页面含“无上限模式：开/关”；`/direct/api/unlimited` 无登录时返回未授权（网关鉴权正常）。
 - **12345 `/drive`**：本轮未改（其自身已有无上限按钮，普通 1.0 m/s、无上限 32.7）；重启 hub 清 holding → idle、can_arm=true、5 门全过、legacy idle、errors=[]、12.02 V。
 - 备份（8769 改前）：车端 `/home/wheeltec/.local/share/btf-backups/8769-direct-20261229-122324/{drive_session.py,templates/direct.{html,js}}`；改后副本在 `dist/lan8769/`。
 - 说明：旧 YOLO 跟随应用（8769 的 `/`、`/teleop` 页面）自身的 0.25 m/s 限速未改（按约束）；要更快请用 8769 的「极速直驱」或 12345 的 `/drive` + 无上限模式。
@@ -300,9 +300,9 @@
 - 现象：8769 `/direct` 页面已有「无上限模式」按钮（12:30 加的），但点下去提示 `此页面没有直驱控制权`（409）。
 - 根因：8769 网关 `DriveSession.execute()` 对 `manual/heartbeat/release/unlimited` 都要求 `body.owner == self.owner`；`templates/direct.js` 里 `unlimited` 的调用只发了 `{on: want}`，**没带 owner** → 每次被 409 拒。
 - 修复：`templates/direct.js` line 235 改为 `api('unlimited', {owner, on: want}, 8000)`（车端 + `dist/lan8769/direct.js` 同步）；重启 `wheeltec-lan.service`（active，8769 /direct 200）。
-- 验证（带心跳的 curl 脚本，Mac → https://192.168.1.204:8769/direct/api/*）：arm 200（拿到 owner）→ `unlimited {owner,on:true}` → **200 `{"ok":true,"unlimited":true}`**；hub 日志 `无上限模式已开启（软件限速解除，仅受协议/电机物理极限约束）`。脚本停心跳后 hub 自动 `holding`（安全），随后 /api/reset → idle。
+- 验证（带心跳的 curl 脚本，Mac → https://192.168.1.246:8769/direct/api/*）：arm 200（拿到 owner）→ `unlimited {owner,on:true}` → **200 `{"ok":true,"unlimited":true}`**；hub 日志 `无上限模式已开启（软件限速解除，仅受协议/电机物理极限约束）`。脚本停心跳后 hub 自动 `holding`（安全），随后 /api/reset → idle。
 - 备注：8769 的 0.25 m/s 旧跟随页（`/`、`/teleop`）未改；须用 `/direct` 页面的「无上限模式」按钮。  
-- 另：**12345 连不上的排查**：`192.168.1.4` 是另一台设备（80 有页面，12345 不通）；小车 IP 是 **192.168.1.204**，`http://192.168.1.204:12345/` 与 8769 均实测 200 正常。
+- 另：**12345 连不上的排查**：`192.168.1.4` 是另一台设备（80 有页面，12345 不通）；小车 IP 是 **192.168.1.246**，`http://192.168.1.246:12345/` 与 8769 均实测 200 正常。
 
 ## 24. 2026-12-29 19:05 视频降延迟（MJPEG 推流）+ 网页可调「最高速度 / 旋转角速度」
 
@@ -313,7 +313,7 @@
   - hub：`/api/camera.mjpg` 直通代理（原样转发 multipart，不再二次缓冲）。
   - 前端 drive.js：`<img src=/api/camera.mjpg>` 直接收流；失败回退旧轮询（`refreshCamera` 140ms 仅在流不可用时才跑）。
   - 实测：**3 秒收 43 帧 ≈14 fps（原 7.4）**，`camera_stream.age_ms` 24.5 ms（原 81.5），3 s 流量 606 KB。
-  - 注意：页面 `img` 用同一个 origin（http://192.168.1.204:12345），无需改 CORS；8769 的 `/direct` 仍用旧 `/api/camera.jpg` 轮询（未改）。
+  - 注意：页面 `img` 用同一个 origin（http://192.168.1.246:12345），无需改 CORS；8769 的 `/direct` 仍用旧 `/api/camera.jpg` 轮询（未改）。
 - 部署：`btf_sensor.py`（宿主 + 容器同一文件 `/home/wheeltec/ros2_shared_dir/btf_observe/btf_sensor.py`）、`btf_hub.py`、`btf_motion.py`、`ui/drive.js|html`；备份 `~/.local/share/btf-backups/12345-camlimits-20261229-1855/`。
 - 坑：重启 sensor 服务时旧的容器内 btf_sensor 进程（PID 423，旧代码）没退 → 新进程 `Address already in use`，`pkill -f btf_sensor.py` 会连自身 shell 一起杀；最后按 PID 精确 kill 后重启成功。
 
@@ -465,3 +465,12 @@
 - 处置：`systemctl --user stop wheeltec-follow-edge`（load 8.5→1.7）；`btf-observe-hub` 重启；`ss -K dst 192.168.1.54` 尝试；camera 恢复 smooth。
 - 结果：延迟 p50 24ms、p90 39ms、p99 233ms（2–4/90 慢），基本恢复；.54 连接仍在但只小流量；load 1.7–2.1。
 - 结论：共享 Wi‑Fi 空中时间被 .54 的两路视频流 + 重传占满；旧 follow-edge 150% CPU 拖累 Pi（Wi‑Fi 驱动被饿）。建议：关掉 .54 设备上的 8769 页面；必要时用「无画面」模式；AP 5GHz ch40 160MHz 有同频邻网可换信道。
+
+## 35. 2027-01-02 18:20 小车重启后 IP 变了：.204 → .246
+
+- 用户重启小车后，`192.168.1.204` 不响应（ARP incomplete），局域网扫描（nmap 22/12345/8769）在 **192.168.1.246** 上找到 12345/8769/22，MAC 同为 `88:a2:9e:5b:ee:f1` → 就是同一台车（DHCP 重新分配）。
+- 重建 SSH master：`ssh -M -S $SOCK -fN wheeltec@192.168.1.246`（askpass：ROBOT_SSH_PASSWORD=dongguan）。
+- 状态：uptime 3min，load 9.8（刚启动还在爬升），用户单元 btf-observe-hub/sensor/wheeltec-lan active，wheeltec-follow-edge inactive（之前手动停的，重启后未自动起），wheeltec-follow-boot active；`/api/state` idle、can_arm=true、11.90V、camera smooth 29.8fps。
+- **avahi 已起来：`wheeltec.local` 现在可以解析**（12345 / 8769 / ssh 都通）→ 以后优先用 `wheeltec.local`，不用记 IP。
+- 文档里的 192.168.1.204 已全部替换为 192.168.1.246；8769 自签证书 SAN 仍写 IP 192.168.1.204（域名 wheeltec.local 也在 SAN 里，所以用域名访问证书是匹配的）。
+- 注意：DHCP 可能再变，优先 `wheeltec.local`；若不通就 nmap 找 12345 端口。

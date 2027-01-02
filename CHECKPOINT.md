@@ -1,13 +1,13 @@
 # 蓝牙寻迹（BTF）项目检查点
 
 **状态：已恢复并完成只读观察版部署与验证（2026-12-28 13:49–13:54 CST）。运动控制未启用。**
-小车重启后 DHCP 地址为 `192.168.1.204`；旧系统全部恢复 active；新只读单元 active 但未 enable。
+小车重启后 DHCP 地址为 `192.168.1.246`；旧系统全部恢复 active；新只读单元 active 但未 enable。
 
 ---
 
 ## 1. 当前结论（恢复时先看这一段）
 
-- 小车已于 2026-12-28 13:49 重新上线：`wheeltec.local` / mDNS 解析到 **`192.168.1.204`**（原 `.4` 释放给 ZTE 设备）；SSH 控制 socket 已重建在 `~/deepseek-harness/default-workspace/.robot-ssh/control.sock`，登录取证用户 `wheeltec`。
+- 小车已于 2026-12-28 13:49 重新上线：`wheeltec.local` / mDNS 解析到 **`192.168.1.246`**（原 `.4` 释放给 ZTE 设备）；SSH 控制 socket 已重建在 `~/deepseek-harness/default-workspace/.robot-ssh/control.sock`，登录取证用户 `wheeltec`。
 - **电量已恢复**：13:50 实测 `/PowerVoltage` 12.15–12.17 V，执行器 `battery.latched=false`、`percent≈80`、`available_forward_mps=0.07`、`active=false`。小车重启后旧系统（8769/18769/18768、wheeltec-follow-boot）自动恢复，全部 active。
 - 已启动两个新只读单元并验证：
   - `btf-observe-sensor.service` active（127.0.0.1:18812）
@@ -222,7 +222,7 @@ systemctl --user daemon-reload
 
 ## 7. 2026-12-28 恢复记录
 
-- 13:49 `wheeltec.local` 在 mDNS 解析到 `192.168.1.204`；重建 ControlMaster socket（`wheeltec@192.168.1.204`）。
+- 13:49 `wheeltec.local` 在 mDNS 解析到 `192.168.1.246`；重建 ControlMaster socket（`wheeltec@192.168.1.246`）。
 - 13:50 小车 uptime 2 min；旧系统 8769/18769/18768、wheeltec-follow-boot 全部恢复 active；`/PowerVoltage` 12.17 V、latched=false、available_forward_mps=0.07。
 - 13:51 `systemctl --user daemon-reload` 后启动 `btf-observe-sensor.service`、`btf-observe-hub.service`；`/snapshot` 显示 `cmd_vel.unique=true`（修复补丁生效）、warnings=[]。
 - 13:52 建立 SSH 转发：`127.0.0.1:18772 → 127.0.0.1:8772`（UI/API）、`127.0.0.1:18771 → 127.0.0.1:18812`（快照）。验证 `/`、`/api/state`、`/api/health`、`/demo/`、静态资源。
@@ -284,7 +284,7 @@ systemctl --user daemon-reload
 ## 14. 2026-12-28 19:16 无上限模式 + LAN 暴露 + 修复 A/D 反向
 
 - 无上限：`POST /api/direct/unlimited {"on":true}`（需已 armed direct）；`motion.unlimited=true`，limits `direct_max_*` 变 32.7 m/s / 32.7 rad/s；节点 `/unlimited` 同时把 `max_linear/max_angular` 提到 32.7（协议 int16 mm/s 上限）；关闭后回 1.0/2.5/4.0。`stop/estop/trip_hold/arm_direct` 自动复位 unlimited=False。UI `/drive` 有「无上限模式：关/开」按钮 + 32.7 档 + 二次确认。
-- LAN：`btf_hub.py` 增 `--host`（默认 0.0.0.0），unit `ExecStart ... --port 12345 --host 0.0.0.0`；`http://192.168.1.204:12345/drive` 与 `/` 局域网直接可访问（无鉴权）。从 Mac 直连 200；旧本地隧道仍通。`ss` 显示 0.0.0.0:12345。
+- LAN：`btf_hub.py` 增 `--host`（默认 0.0.0.0），unit `ExecStart ... --port 12345 --host 0.0.0.0`；`http://192.168.1.246:12345/drive` 与 `/` 局域网直接可访问（无鉴权）。从 Mac 直连 200；旧本地隧道仍通。`ss` 显示 0.0.0.0:12345。
 - 修复：`drive.js` 转向符号 `t=left-right`（原来 right-left，导致 A 右转/D 左转）；drive.html 引 `drive.js?v=2`。已部署静态文件，无需重启 hub。
 - 当次最终状态：用户在页面操作后 idle（unlimited False）；服务器端文件与本地同步；未跑高速验证。
 
@@ -340,7 +340,7 @@ systemctl --user daemon-reload
 
 ## 22. 2026-12-29 12:30 8769 网关 /direct 解除限速（无上限模式接入）
 
-- 车在 `PDCN-5G`，实际 IP 192.168.1.204（wheeltec.local 同）；`192.168.1.4:8769` 从本机不通；8769 为 HTTPS（wheeltec-lan / lan_console.py / console-2NpDFHMh）。
+- 车在 `PDCN-5G`，实际 IP 192.168.1.246（wheeltec.local 同）；`192.168.1.4:8769` 从本机不通；8769 为 HTTPS（wheeltec-lan / lan_console.py / console-2NpDFHMh）。
 - GitHub ltwxx/wheeltec-c30d-yolo-follow 是 YOLO 应用（无 STM32 固件）；其 `follow_settings.py`/`follow_actuator.py` 0.25 限速属旧应用，未动。
 - 改 8769 `/direct`：`drive_session.py` 加 `unlimited` 动作+参数化上限+owner 校验+_unlimited；`direct.js` 动态 maxSpeed/maxTurn/maxSpin、`#unlimited` 按钮（confirm）；`direct.html` 32.7 档/滑杆/按钮。备份 `/home/wheeltec/.local/share/btf-backups/8769-direct-20261229-122324/`；改后副本 `dist/lan8769/`。
 - 单测通过（普通 1.0/2.0 拒、无上限 30/20 放行、33 拒、stop 清权限）；`node --check` OK；重启 wheeltec-lan active，8769 /direct 200 含“无上限模式”。12345 /drive 未改，重启 hub → idle/can_arm/5 门/legacy/errors=[]/12.02V。
@@ -389,7 +389,7 @@ systemctl --user daemon-reload
 
 - 8769 `templates/direct.js` 调 `api('unlimited',{on:want})` 未带 owner → DriveSession 409「此页面没有直驱控制权」。
 - 改为 `{owner, on: want}`（车端 + dist/lan8769 副本），重启 wheeltec-lan；实测 arm→unlimited ON 返回 200 {ok,unlimited:true}，hub 日志「无上限模式已开启」。停心跳自动 holding → reset idle。
-- 12345 排查：192.168.1.4 是别的设备（80 有页，无 12345）；小车是 192.168.1.204，12345/8769 均 200。
+- 12345 排查：192.168.1.4 是别的设备（80 有页，无 12345）；小车是 192.168.1.246，12345/8769 均 200。
 
 ## 29. 2026-12-29 19:25 修复无上限被 1.0 m/s 截断
 

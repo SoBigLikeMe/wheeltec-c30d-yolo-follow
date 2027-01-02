@@ -18,13 +18,13 @@
 
 | 入口 | 地址 | 说明 |
 |---|---|---|
-| **12345 直驱控制台** | `http://192.168.1.204:12345/drive` | 推荐。`/` 同 `/drive` |
-| 8769 `/direct` | `https://192.168.1.204:8769/direct` | 原网关直驱页（自签 HTTPS 证书） |
-| 8769 控制台 | `https://192.168.1.204:8769/` | 原控制台（遥控/建图等） |
+| **12345 直驱控制台** | `http://wheeltec.local:12345/drive`（或 `http://192.168.1.246:12345/drive`） | 推荐。`/` 同 `/drive` |
+| 8769 `/direct` | `https://192.168.1.246:8769/direct` | 原网关直驱页（自签 HTTPS 证书） |
+| 8769 控制台 | `https://192.168.1.246:8769/` | 原控制台（遥控/建图等） |
 
 **驾驶步骤**
 
-1. 打开 `http://192.168.1.204:12345/drive`，确认状态是「待机」；
+1. 打开 `http://192.168.1.246:12345/drive`，确认状态是「待机」；
 2. 点 **「进入极速直驱」** → 预检约 5–8 秒（横幅显示倒计时，按钮变「接管中…」）；
 3. 状态变 **「极速直驱 · 已接管」** 后按住 **W / A / S / D**（或方向键）行驶，**松开即停**；
    - W/S 前进后退，A/D 原地转向；W+A / W+D 行进转向；
@@ -205,10 +205,10 @@ qa/final_drive_desktop.png · final_drive_mobile.png   12345 页面截图
 
 ```bash
 # 12345 hub（改 btf_hub.py / btf_motion.py 后）
-ssh wheeltec@192.168.1.204 'systemctl --user restart btf-observe-hub'
+ssh wheeltec@192.168.1.246 'systemctl --user restart btf-observe-hub'
 # sensor（改 btf_sensor.py 后：两处文件都要 scp，先杀容器里的旧进程再重启单元）
 # 8769 网关（改 direct.js 模板后——进程启动时缓存模板，必须重启）
-ssh wheeltec@192.168.1.204 'systemctl --user restart wheeltec-lan'
+ssh wheeltec@192.168.1.246 'systemctl --user restart wheeltec-lan'
 ```
 
 - 部署副本在 `dist/`，车端在 `/home/wheeltec/phone-bt-follow/`；`ui/` 改完**不用重启 hub**（每次读盘 + `Cache-Control: no-store`）。
